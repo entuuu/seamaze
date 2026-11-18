@@ -1,0 +1,12 @@
+﻿P: 10 tasks to run (0 already done), 5 workers
+[1/10      79s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto Ellipsoid          s=0 ok=1 f=9.93e-09 evals=  326502 r=  5.5 k= 1.9 t=  22.6s FITNESS_BELOW_THRESH
+[2/10      96s] CMA-ES korr. | lam=17 | s0=0.3 | int=1           Ellipsoid          s=0 ok=1 f=9.92e-09 evals=  302209 r=100.0 k= 1.0 t=  33.8s FITNESS_BELOW_THRESH
+[3/10      96s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1 Ellipsoid          s=0 ok=1 f=9.97e-09 evals=  202368 r=  4.3 k= 1.0 t=  17.2s FITNESS_BELOW_THRESH
+[4/10     148s] DLR | lam=17 | s0=0.3 | full | int=1             Ellipsoid          s=0 ok=1 f=9.83e-09 evals=  203609 r=100.0 k= 1.0 t=  51.4s FITNESS_BELOW_THRESH
+[5/10     158s] DLR | lam=544 | s0=0.3 | adaptive | tol=0.01 | int=auto Rastrigin          s=0 ok=0 f=4.97e+00 evals= 2401760 r= 41.0 k= 3.4 t= 103.4s SIGMA_BELOW_THRESH
+[6/10     183s] DLR | lam=17 | s0=0.3 | full | int=auto          Ellipsoid          s=0 ok=1 f=1.00e-08 evals= 1001997 r=100.0 k= 6.0 t=  86.8s FITNESS_BELOW_THRESH
+[7/10     211s] CMA-ES korr. | lam=17 | s0=0.3 | int=1           Rosenbrock         s=0 ok=1 f=8.02e-09 evals=  403410 r=100.0 k= 1.0 t=  46.7s FITNESS_BELOW_THRESH
+[8/10     320s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto Rastrigin          s=0 ok=0 f=2.53e+02 evals= 3000007 r=  8.0 k= 2.0 t= 265.5s MAX_ITER_REACHED
+[9/10     327s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto Rosenbrock         s=0 ok=0 f=3.99e+00 evals= 3000007 r=  3.6 k= 1.6 t= 179.7s MAX_ITER_REACHED
+[10/10     375s] CMA-ES korr. | lam=17 | s0=0.3 | int=1           Rastrigin          s=0 ok=0 f=2.59e+02 evals= 3000007 r=100.0 k= 1.0 t= 314.9s MAX_ITER_REACHED
+done in 377s

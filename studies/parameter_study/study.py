@@ -129,9 +129,13 @@ def dlr(group, funcs, rank='adaptive', lam=LAM0, s0=S0_DEFAULT,
 
 FIXED_RANKS = [1, 2, 5, 10, 25, 50]
 
-# Best fixed rank r* per function from stage A (adaptive interval; ties ->
-# smaller rank). Fill in after the stage A analysis; stages B and E need it.
-R_STAR = {}
+# Best fixed rank r* per function from stage A (adaptive interval; most
+# successes, then fewest evaluations, ties within 3 % -> smaller rank).
+# Written by analysis/analyze_A.py; stages B and E need it.
+_R_STAR_FILE = HERE / 'results' / 'A' / 'r_star.json'
+R_STAR = ({k: int(v) for k, v in __import__('json').loads(
+    _R_STAR_FILE.read_text(encoding='utf-8')).items()}
+    if _R_STAR_FILE.exists() else {})
 
 
 def _r_star(fname):

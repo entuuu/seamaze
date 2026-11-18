@@ -350,12 +350,21 @@ Konfigurationen. Für $n=300$ rechnet ein Lauf 1–2 h (Pilot v0.0.12)
 
 | Stufe | Läufe | Dauer (5 Prozesse) |
 |---|---|---|
-| 0 | Pilot ~6 | < 1 h |
-| A | ~620 | nach Stufe 0 eintragen |
-| B | ~495 | nach Stufe 0 eintragen |
-| C | ~600 | nach Stufe 0 eintragen |
-| D | ~240 | nach Stufe 0 eintragen |
-| E | ~500 + 70 sequenziell | nach Stufe 0 eintragen |
+| 0 | Pilot 10 (Stufe `P`) | 6 min (erledigt 18.11.2026) |
+| A | ~620 | 2–3 h |
+| B | ~495 | 2–3 h |
+| C | ~600 | 2–3 h |
+| D | ~240 | 1–1,5 h |
+| E | ~500 + 70 sequenziell | 2–3 h + ~1 h |
+
+Schätzung aus dem Zeitpilot (Seed 0, 5 Prozesse parallel, `results/P/`). Die
+teuersten Einzelläufe dauerten:
+- Läufe bis zum vollen Budget: Rastrigin 265–315 s (CMA-ES korr. und DLR,
+  $\lambda=17$), Rastrigin mit $\lambda=544$ 103 s, Rosenbrock im lokalen
+  Minimum 180 s.
+- Ellipsoid mit Erfolg: 17–87 s. Bei Intervall 1 kostete eine Iteration
+  4,3 ms mit vollem Rang, 1,4 ms mit adaptivem Rang und 1,9 ms bei CMA-ES
+  korr.
 
 Ergebnisse nach `results/<stufe>/<stufe>.csv`, Logs nach `results/logs/`,
 Verläufe nach `results/traces/<stufe>/`.
@@ -394,7 +403,12 @@ Nach Stufe E, auf Deutsch, als `BERICHT.md` (+ PDF bei Bedarf):
 - **numba-Version:** v0.0.13 verlangt `numba>=0.68.1`, installiert ist
   0.68.0. Tests und Läufe funktionieren; ein Upgrade nur auf Wunsch.
 - **Ruhezustand:** `run_study.py` verhindert ihn unter Windows für die Dauer
-  des Laufs. Den Rechner trotzdem nicht zuklappen oder herunterfahren.
+  des Laufs. Zusätzlich am 18.11.2026 auf Wunsch des Nutzers im
+  Energieschema „AMD Ryzen Balanced“ abgeschaltet
+  (`powercfg /change standby-timeout-ac 0`, ebenso `-dc`). Vorher: 15 min
+  Netz, 10 min Akku. Nach der Studie zurücksetzen mit
+  `powercfg /change standby-timeout-ac 15` und
+  `powercfg /change standby-timeout-dc 10`.
 - **CMA-ES korr.** kann zusätzlich mit `NO_EFFECT_AXIS` abbrechen. Vor dem
   Deuten eines Misserfolgs die Spalte `stop` prüfen.
 - **Rosenbrock:** Ob ein Lauf im lokalen Minimum landet, hängt am Startpunkt.

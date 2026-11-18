@@ -13,7 +13,6 @@ from math import inf
 from numba import njit, types
 from numba.core.errors import NumbaPerformanceWarning
 from numpy import (
-    ascontiguousarray,
     arange, argmax, argmin, argsort, array, ceil, clip, exp, eye, float64,
     full, isfinite, isinf, isnan, log, maximum, minimum, ones, outer, ptp,
     sqrt, where, zeros)
@@ -807,7 +806,7 @@ def _tell(
 
     # Transform the elite mean step
     latent_step = basis.T @ elite_mean_step
-    elite_mean_step_tr = ascontiguousarray(basis) @ (inv_root_core * latent_step)
+    elite_mean_step_tr = basis @ (inv_root_core * latent_step)
 
     # Update the step size evolution path
     path_sigma *= (1.0 - lr_sigma)
