@@ -629,8 +629,10 @@ vorher in `STAGE2_FUNCTIONS` auskommentieren; dabei das Label-Schema nicht
 
 ### Schritt 4: Skalierung über die Dimension (Stufe 3)
 
-**Status 18.11.2026: fertig vorbereitet, wird vom Nutzer auf einem anderen
-(stärkeren) Rechner ausgeführt.** Hier lokal nicht starten.
+**Status 18.11.2026: läuft auf dem neuen Rechner** (Ryzen 5 2600, 6 physische
+Kerne, 16 GB): `run_study.py stage3 5 3` (216 Läufe, 3 Seeds, 5 Prozesse, Log
+`results/logs/stage3.log`). Danach auf 5 Seeds erweitern (`stage3 5 5`) und
+anschließend `stage3_timing 1 1` auf sonst leerem Rechner.
 
 Vorgeschichte:
 
@@ -736,6 +738,9 @@ Wenn Schritt 1 die Rangwahl als Ursache zeigt (Ellipsoid: Rang ~60 statt 1):
   1}, jeweils einzeln.
 
 ### Schritt 6: Abschlussbericht
+
+**Status 18.11.2026:** Zwischenbericht ohne Stufe 3 in `ZWISCHENBERICHT.md`.
+Nach Stufe 3 um die Skalierung ergänzen.
 
 Für den Nutzer, auf Deutsch, in dieser Reihenfolge:
 
