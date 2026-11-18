@@ -4,6 +4,28 @@ Stand: 16.11.2026. Dieses Dokument enthält alles, um die Studie ohne den
 bisherigen Gesprächsverlauf fortzusetzen. Lies es einmal ganz, bevor du etwas
 startest.
 
+> **Code-Stand-Wechsel 18.11.2026.** Alle Ergebnisse in den Abschnitten 6
+> und 7 stammen von seamaze `55e4c75` (v0.0.12) und liegen jetzt in
+> `results_v0012/`. Dort gilt: feste Rauschschwelle 0,02, lineare Energie,
+> Rang ±1 je Update, Decay $1-c_1-c_\mu$.
+>
+> Der Branch hat seitdem upstream `9c36985` (v0.0.13) gemergt. Dort gelten:
+> - Bootstrap-Rauschschwelle statt der festen Schwelle;
+> - quadrierte Energie;
+> - Hysterese 5/2;
+> - Decay $1-c_1-c_\mu\sum_j w_j^\circ$.
+>
+> Nach dem Merge geprüft:
+> - `variants/` neu erzeugt; beide Patches greifen weiterhin;
+> - `dlr_variant_ident` reproduziert die Bibliothek exakt;
+> - `repro` ergibt REPRODUCIBLE;
+> - Tests: 1 bekannter Fehlschlag, 337 bestanden.
+>
+> Abschnitt 3.3 (`threshold = 0.02`) gilt für den neuen Code nicht mehr. Neue
+> Läufe schreiben nach `results/`. Die Läufe müssen auf dem neuen Stand
+> wiederholt werden (Reihenfolge: ladder + ladder_ref + psifold, stage2,
+> stage3). Der Fehler im $p_\sigma$-Pfad von `CMAES` besteht auch in v0.0.13.
+
 ## 1. Ziel
 
 Der Nutzer (Masterarbeit) will den Algorithmus DLR-CMA-ES **besser verstehen**.
