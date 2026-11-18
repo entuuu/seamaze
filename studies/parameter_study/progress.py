@@ -6,10 +6,10 @@ overall progress and a rough remaining-time estimate from the log.
 Only reads the result CSV and the log; does not disturb the running stage.
 
 Usage (from studies/parameter_study):
-    python progress.py stage2 5          (stage, number of seeds)
-    python progress.py stage2 5 --png    (no window: write
-                                          results/<stage>/progress.png
-                                          every 20 s, e.g. to open in VS Code)
+    python progress.py A           (stage)
+    python progress.py A --png     (no window: write
+                                    results/<stage>/progress.png
+                                    every 20 s, e.g. to open in VS Code)
 Close the window or press Ctrl+C to stop.
 """
 
@@ -30,10 +30,6 @@ from matplotlib.colors import LinearSegmentedColormap
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / 'results'
-STAGE_CSV = {'stage2_rosenbrock': 'stage2'}      # same as run_study.py
-STAGE_DIR = {'ladder_ref': 'ladder', 'psifold': 'ladder',
-             'stage2_rosenbrock': 'stage2',
-             'rotpilot': 'archiv_rotpilot'}       # same as run_study.py
 REFRESH = 20
 INK, MUTED = '#1f1f1e', '#6b6a63'
 CMAP = LinearSegmentedColormap.from_list('prog', ['#f0efec', '#86b6ef',
@@ -64,27 +60,27 @@ def fmt(sec):
     return f'{h} h {m:02d} min' if h else f'{m} min'
 
 
-def load_tasks(stage, n_seeds):
+def load_tasks(stage):
     """Task list (label, function) per run from the manifest written by
-    run_study.py. Without a manifest it is built once via run_study (slow:
+    run_study.py. Without a manifest it is built once via study (slow:
     imports the library) and saved."""
-    folder = RESULTS / STAGE_DIR.get(stage, stage)
-    path = folder / f'{stage}_tasks_{n_seeds}seeds.json'
+    folder = RESULTS / stage
+    path = folder / f'{stage}_tasks.json'
     if not path.exists():
         print('Kein Manifest gefunden, erzeuge es einmalig '
               '(Import der Bibliothek, kann 1-2 min dauern) ...', flush=True)
-        import run_study as rs
-        tasks = [[t[1], t[4]] for t in rs.build_tasks(stage, n_seeds)]
+        import study
+        tasks = [[t[1], t[4]] for t in study.build_tasks(stage)]
         folder.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(tasks), encoding='utf-8')
     return [tuple(t) for t in json.loads(path.read_text(encoding='utf-8'))]
 
 
-def draw(fig, stage, n_seeds, tasks):
+def draw(fig, stage, tasks):
     labels = list(dict.fromkeys(t[0] for t in tasks))
     funcs = list(dict.fromkeys(t[1] for t in tasks))
-    folder = RESULTS / STAGE_DIR.get(stage, stage)
-    csv = folder / f'{STAGE_CSV.get(stage, stage)}.csv'
+    folder = RESULTS / stage
+    csv = folder / f'{stage}.csv'
     df = (pd.read_csv(csv) if csv.exists()
           else pd.DataFrame(columns=['label', 'function', 'success']))
     seeds_per = set(tasks)
@@ -137,13 +133,12 @@ def draw(fig, stage, n_seeds, tasks):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    stage = args[0] if args else 'stage2'
-    n_seeds = int(args[1]) if len(args) > 1 else 5
-    tasks = load_tasks(stage, n_seeds)
-    fig = plt.figure(figsize=(10, 7.5))
-    folder = RESULTS / STAGE_DIR.get(stage, stage)
+    stage = args[0] if args else 'A'
+    tasks = load_tasks(stage)
+    fig = plt.figure(figsize=(12, 9))
+    folder = RESULTS / stage
     while True:
-        finished = draw(fig, stage, n_seeds, tasks)
+        finished = draw(fig, stage, tasks)
         if PNG:
             folder.mkdir(parents=True, exist_ok=True)
             fig.savefig(folder / 'progress.png', dpi=110)

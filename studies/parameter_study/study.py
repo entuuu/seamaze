@@ -1,4 +1,14 @@
-"""DLR-CMA-ES parameter study: configurations and single-run worker."""
+"""DLR-CMA-ES parameter study (seamaze v0.0.13): settings, configurations
+of stages A-E and the single-run worker. See PLAN.md.
+
+A configuration is a tuple (group, label, kwargs, s0, functions):
+    group      stage name ('A', 'B', ...)
+    label      unique label, see make_label()
+    kwargs     solver keyword arguments; '_solver' selects the solver class
+    s0         initial step size as a fraction of the search range width
+    functions  list of function names
+A task is (group, label, kwargs, s0, function, n, seed).
+"""
 
 import os
 
@@ -10,11 +20,14 @@ for _var in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
 import sys
 from pathlib import Path
 
-# Diagnostic solver copies live in ./variants
-_VARIANTS = str(Path(__file__).resolve().parent / 'variants')
+HERE = Path(__file__).resolve().parent
+
+# Solver copies (corrected CMA-ES, DLR variants) live in ./variants
+_VARIANTS = str(HERE / 'variants')
 if _VARIANTS not in sys.path:
     sys.path.insert(0, _VARIANTS)
 
+import csv
 from math import ceil, log
 from time import perf_counter
 
@@ -24,41 +37,18 @@ from numba import njit
 from seamaze.benchmarks import (
     BentCigar, Discus, Ellipsoid, Rastrigin, Rosenbrock, RotatedEllipsoid,
     Sphere)
-from seamaze.optimizers import CMAES, DLRCMAES
+from seamaze.optimizers import DLRCMAES
 
-# %% Global settings
+# %% Global settings (PLAN.md, section 3)
 
 NDIM = 100
 TARGET = 1e-8
-BUDGET_FACTOR = 1e4          # evaluation budget = BUDGET_FACTOR * n
-WALL_CAP = 900               # safety cap per run at n = 100 (seconds)
-
-
-def wall_cap(n):
-    """Safety cap per run, grows with n^2 (unchanged 900 s at n <= 100)."""
-    return max(WALL_CAP, WALL_CAP * (n / 100) ** 2)
-SIGMA_FRACTION = 0.3         # sigma0 = fraction of the search range width
-
-class Rotated:
-    """f(Q x) with a fixed random orthogonal Q (seeded per function name)."""
-
-    def __init__(self, base_cls, n):
-        self.base = base_cls(n)
-        self.name = f'Rot-{self.base.name}'
-        self.ndim = n
-        self.bounds = self.base.bounds
-        seed = sum(map(ord, self.base.name)) + 7919 * n
-        gauss = np.random.default_rng(seed).standard_normal((n, n))
-        q, r = np.linalg.qr(gauss)
-        self.q = q * np.sign(np.diag(r))      # Haar-distributed rotation
-
-    def __call__(self, x):
-        return self.base(self.q @ np.asarray(x))
-
-
-def _rotated(base_cls):
-    return lambda n: Rotated(base_cls, n)
-
+BUDGET_FACTOR = 3e4            # evaluation budget = BUDGET_FACTOR * n
+WALL_CAP = 2700                # safety cap per run at n = 100 (seconds)
+S0_DEFAULT = 0.3               # sigma0 = S0 * width of the search range
+TOL_DEFAULT = 1e-2             # library default low_rank_energy_tolerance
+TRACE_EVERY = 10               # trace interval (iterations), seed 0 only
+TRACE_SEEDS = {0}
 
 FUNCTIONS = {
     'Sphere': Sphere,
@@ -68,238 +58,318 @@ FUNCTIONS = {
     'Rotated Ellipsoid': RotatedEllipsoid,
     'Rosenbrock': Rosenbrock,
     'Rastrigin': Rastrigin,
-    'Rot-Bent-Cigar': _rotated(BentCigar),
-    'Rot-Discus': _rotated(Discus),
-    'Rot-Ellipsoid': _rotated(Ellipsoid),
     }
+SMOOTH = ['Sphere', 'Bent-Cigar', 'Discus', 'Ellipsoid', 'Rotated Ellipsoid',
+          'Rosenbrock']
+ALL = SMOOTH + ['Rastrigin']
 
-ROTATED_FUNCTIONS = ['Rot-Bent-Cigar', 'Rot-Discus', 'Rot-Ellipsoid']
-MAIN_FUNCTIONS = ['Sphere', 'Bent-Cigar', 'Discus', 'Ellipsoid',
-                  'Rotated Ellipsoid', 'Rosenbrock']
+# Seeds per function (Rosenbrock depends strongly on the start point)
+SEEDS = {'Rosenbrock': 10}
+DEFAULT_SEEDS = 5
+
+
+def n_seeds(fname):
+    return SEEDS.get(fname, DEFAULT_SEEDS)
+
+
+def wall_cap(n):
+    """Safety cap per run, grows with n^2."""
+    return WALL_CAP * max(1.0, (n / 100) ** 2)
 
 
 def default_pop(n):
     return 4 + int(3 * log(n))
 
 
-# %% Configurations (stage 1: one factor at a time around the default)
-# Each config: (group, label, kwargs, sigma_scale, functions)
-# kwargs may contain the placeholder 'n' via callables (resolved per n).
+LAM0 = default_pop(NDIM)       # 17
 
-def stage1_configs(n=NDIM):
-    lam = default_pop(n)
-    cfgs = [('default', 'default', {}, 1.0, MAIN_FUNCTIONS + ['Rastrigin'])]
-    for tol in [1e-4, 1e-3, 5e-2, 1e-1, 3e-1]:
-        cfgs.append(('energy_tol', f'tol={tol:g}',
-                     {'low_rank_energy_tolerance': tol}, 1.0,
-                     MAIN_FUNCTIONS))
-    for frac in [20, 10, 4, 2]:
-        r = max(1, n // frac)
-        cfgs.append(('max_dim', f'rmax={r}',
-                     {'low_rank_max_dimension': r}, 1.0, MAIN_FUNCTIONS))
-    for r in [1, 2, 5, 10, 25, 50]:
-        cfgs.append(('fixed_rank', f'fixed r={r}',
-                     {'low_rank_is_adaptive': False,
-                      'low_rank_init_dimension': r}, 1.0, MAIN_FUNCTIONS))
-    for r in [5, 20, n // 2]:
-        cfgs.append(('init_dim', f'r0={r}',
-                     {'low_rank_init_dimension': r}, 1.0, MAIN_FUNCTIONS))
-    for k in [1, 2, 5, 10, 20]:
-        cfgs.append(('update_interval', f'interval={k}',
-                     {'update_interval': k}, 1.0, MAIN_FUNCTIONS))
-    for mult in [2, 4, 8]:
-        cfgs.append(('pop_size', f'pop={mult * lam}',
-                     {'number_of_individuals': mult * lam}, 1.0,
-                     MAIN_FUNCTIONS + ['Rastrigin']))
-    # Larger populations only for the multimodal Rastrigin function
-    for mult in [16, 32]:
-        cfgs.append(('pop_size', f'pop={mult * lam}',
-                     {'number_of_individuals': mult * lam}, 1.0,
-                     ['Rastrigin']))
-    for scale in [0.1, 10.0]:
-        cfgs.append(('sigma0', f'sigma0 x{scale:g}', {}, scale,
-                     MAIN_FUNCTIONS))
+
+# %% Labels and configurations
+
+def make_label(solver, lam, s0, interval, rank=None, tol=None):
+    """Unique label, e.g. 'DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 |
+    int=auto' or 'CMA-ES korr. | lam=17 | s0=0.3 | int=1'."""
+    parts = [solver, f'lam={lam}', f's0={s0:g}']
+    if rank is not None:
+        parts.append(rank)
+    if tol is not None:
+        parts.append(f'tol={tol:g}')
+    parts.append(f'int={"auto" if interval is None else interval}')
+    return ' | '.join(parts)
+
+
+def cma(group, funcs, lam=LAM0, s0=S0_DEFAULT, interval=1):
+    """Corrected CMA-ES (variants/cmaes_path_variant.py). interval=None:
+    library default (ceil(sqrt(1/c_c)) = 6 at n = 100)."""
+    kw = {'_solver': 'cmaes_fixed', 'number_of_individuals': lam}
+    if interval is not None:
+        kw['update_interval'] = interval
+    return (group, make_label('CMA-ES korr.', lam, s0, interval), kw, s0,
+            funcs)
+
+
+def dlr(group, funcs, rank='adaptive', lam=LAM0, s0=S0_DEFAULT,
+        interval=None, tol=TOL_DEFAULT, n=NDIM):
+    """Library DLR-CMA-ES. rank: 'adaptive', 'full' or an int (fixed rank).
+    interval=None: adaptive interval (library default)."""
+    kw = {'number_of_individuals': lam}
+    if rank == 'adaptive':
+        kw['low_rank_energy_tolerance'] = tol
+        rank_txt, tol_txt = 'adaptive', tol
+    else:
+        r = n if rank == 'full' else int(rank)
+        kw['low_rank_is_adaptive'] = False
+        kw['low_rank_init_dimension'] = r
+        rank_txt, tol_txt = ('full' if rank == 'full' else f'r={r}'), None
+    if interval is not None:
+        kw['update_interval'] = interval
+    return (group, make_label('DLR', lam, s0, interval, rank_txt, tol_txt),
+            kw, s0, funcs)
+
+
+FIXED_RANKS = [1, 2, 5, 10, 25, 50]
+
+# Best fixed rank r* per function from stage A (adaptive interval; ties ->
+# smaller rank). Fill in after the stage A analysis; stages B and E need it.
+R_STAR = {}
+
+
+def _r_star(fname):
+    if fname not in R_STAR:
+        raise RuntimeError(f'R_STAR[{fname!r}] missing: run and analyse '
+                           'stage A first (PLAN.md, stage B)')
+    return R_STAR[fname]
+
+
+def stageA_configs():
+    """Rank ladder: CMA-ES, full rank, fixed ranks, adaptive rank; every DLR
+    configuration with adaptive interval and with interval 1."""
+    cfgs = [cma('A', ALL)]
+    for interval in (None, 1):
+        cfgs.append(dlr('A', ALL, 'full', interval=interval))
+        for r in FIXED_RANKS:
+            cfgs.append(dlr('A', SMOOTH, r, interval=interval))
+        cfgs.append(dlr('A', ALL, 'adaptive', interval=interval))
     return cfgs
 
 
-def ladder_configs(n=NDIM):
-    """Attribution ladder: CMA-ES -> full-rank DLR -> fixed rank -> adaptive.
-
-    Complements stage 1, which already holds 'default' (adaptive rank, auto
-    interval), 'interval=1' (adaptive rank) and 'fixed r=k' (auto interval).
-    """
-    funcs = MAIN_FUNCTIONS
-    cfgs = [
-        ('ladder', 'CMA-ES', {'_solver': 'cmaes'}, 1.0,
-         funcs + ['Rastrigin']),
-        ('ladder', 'CMA-ES, interval=1',
-         {'_solver': 'cmaes', 'update_interval': 1}, 1.0, funcs),
-        ('ladder', 'full rank',
-         {'low_rank_is_adaptive': False, 'low_rank_init_dimension': n},
-         1.0, funcs),
-        ('ladder', 'full rank, interval=1',
-         {'low_rank_is_adaptive': False, 'low_rank_init_dimension': n,
-          'update_interval': 1}, 1.0, funcs),
-        ]
-    for r in [1, 2, 5, 10, 25, 50]:
-        cfgs.append(('ladder', f'fixed r={r}, interval=1',
-                     {'low_rank_is_adaptive': False,
-                      'low_rank_init_dimension': r, 'update_interval': 1},
-                     1.0, funcs))
-    return cfgs
+LAMS_B = [34, 68, 136]
+LAMS_B_RASTRIGIN = [34, 68, 136, 272, 544]
 
 
-def ref_configs():
-    """Corrected CMA-ES reference (step-size path in original coordinates,
-    see cmaes_path_variant.py)."""
-    return [
-        ('ladder_ref', 'CMA-ES korr., interval=1',
-         {'_solver': 'cmaes_fixed', 'update_interval': 1}, 1.0,
-         MAIN_FUNCTIONS),
-        ('ladder_ref', 'CMA-ES korr.', {'_solver': 'cmaes_fixed'}, 1.0,
-         MAIN_FUNCTIONS),
-        ]
-
-
-def psifold_configs(n=NDIM):
-    """Diagnosis: psi projected into the core update (dlr_variant_psifold),
-    full rank and update interval 1. Library counterpart: 'full rank,
-    interval=1' in ladder.csv."""
-    return [('psifold', 'psifold full rank, interval=1',
-             {'_solver': 'dlr_psifold', 'low_rank_is_adaptive': False,
-              'low_rank_init_dimension': n, 'update_interval': 1}, 1.0,
-             MAIN_FUNCTIONS)]
-
-
-STAGE2_TOLS = [1e-3, 1e-2, 5e-2, 1e-1, 3e-1]
-STAGE2_INTERVALS = [None, 1, 2, 3]          # None = automatic (default)
-STAGE2_FUNCTIONS = ['Ellipsoid', 'Rotated Ellipsoid', 'Rosenbrock',
-                    'Bent-Cigar', 'Discus']
-
-
-def stage2_label(tol, interval):
-    return f'tol={tol:g}, interval={"auto" if interval is None else interval}'
-
-
-def stage2_configs():
-    """Stage 2: full grid low_rank_energy_tolerance x update_interval.
-    'tol=0.01, interval=auto' is the library default."""
+def stageB_configs():
+    """Population size: CMA-ES, full rank, adaptive rank, r* (adaptive
+    interval for DLR)."""
     cfgs = []
-    for tol in STAGE2_TOLS:
-        for interval in STAGE2_INTERVALS:
-            kw = {'low_rank_energy_tolerance': tol}
-            if interval is not None:
-                kw['update_interval'] = interval
-            cfgs.append(('stage2', stage2_label(tol, interval), kw, 1.0,
-                         STAGE2_FUNCTIONS))
+    for lam in LAMS_B:
+        cfgs += [cma('B', SMOOTH, lam=lam),
+                 dlr('B', SMOOTH, 'full', lam=lam),
+                 dlr('B', SMOOTH, 'adaptive', lam=lam)]
+        for f in SMOOTH:
+            cfgs.append(dlr('B', [f], _r_star(f), lam=lam))
+    for lam in LAMS_B_RASTRIGIN:
+        cfgs += [cma('B', ['Rastrigin'], lam=lam),
+                 dlr('B', ['Rastrigin'], 'full', lam=lam),
+                 dlr('B', ['Rastrigin'], 'adaptive', lam=lam)]
     return cfgs
 
 
-STAGE3_DIMS = [30, 100, 300]
-STAGE3_FUNCTIONS = ['Ellipsoid', 'Rotated Ellipsoid', 'Rosenbrock',
-                    'Bent-Cigar']
-# 1e4*n is not enough at n = 300 (pilot 18.11.2026: all runs failed);
-# stage 3 is self-contained with a 3e4*n budget at every n.
-STAGE3_BUDGET_FACTOR = 3e4
-# Sequential timing runs (stage3_timing): subset, see PLAN.md
-STAGE3_TIMING_FUNCTIONS = ['Ellipsoid', 'Bent-Cigar']
+S0_C = [0.001, 0.01, 0.1, 1.0, 3.0]
 
 
-def stage3_configs():
-    """Stage 3: scaling over n (own CSV, budget STAGE3_BUDGET_FACTOR * n).
-    Labels follow stage 2 / ladder_ref; results are not mixed with them
-    because the budget differs."""
-    funcs = STAGE3_FUNCTIONS
-    extra = {'_budget_factor': STAGE3_BUDGET_FACTOR}
+def stageC_configs():
+    """Initial step size: CMA-ES, full rank, adaptive rank."""
     cfgs = []
-    for tol, interval in [(1e-2, None), (5e-2, None), (3e-1, None),
-                          (1e-2, 1)]:
-        kw = {'low_rank_energy_tolerance': tol, **extra}
-        if interval is not None:
-            kw['update_interval'] = interval
-        cfgs.append(('stage3', stage2_label(tol, interval), kw, 1.0, funcs))
-    cfgs.append(('stage3', 'CMA-ES korr.',
-                 {'_solver': 'cmaes_fixed', **extra}, 1.0, funcs))
-    cfgs.append(('stage3', 'CMA-ES korr., interval=1',
-                 {'_solver': 'cmaes_fixed', 'update_interval': 1, **extra},
-                 1.0, funcs))
+    for s0 in S0_C:
+        cfgs += [cma('C', ALL, s0=s0),
+                 dlr('C', ALL, 'full', s0=s0),
+                 dlr('C', ALL, 'adaptive', s0=s0)]
     return cfgs
 
 
-def stage2_rosenbrock_configs():
-    """Stage 2 grid on Rosenbrock only (to extend it to more seeds; results
-    go into the stage2 CSV, same labels)."""
-    return [(g, lab, kw, sc, ['Rosenbrock'])
-            for g, lab, kw, sc, _ in stage2_configs()]
+TOLS_D = [1e-3, 5e-2, 1e-1, 3e-1]
+LAMS_D = [LAM0, 68]
+FUNCS_D = ['Ellipsoid', 'Rotated Ellipsoid', 'Rosenbrock', 'Rastrigin',
+           'Bent-Cigar']
 
+
+def stageD_configs():
+    """Energy tolerance x population size (adaptive rank and interval)."""
+    return [dlr('D', FUNCS_D, 'adaptive', lam=lam, tol=tol)
+            for tol in TOLS_D for lam in LAMS_D]
+
+
+INTERVALS_E = [2, 5, 10]
+TIMING_FUNCS_E = ['Ellipsoid', 'Rotated Ellipsoid', 'Bent-Cigar']
+
+
+def stageE_configs():
+    """Fixed update intervals 2, 5, 10 (1 and adaptive come from stage A),
+    plus CMA-ES with the library default interval (6)."""
+    cfgs = [cma('E', ALL, interval=None)]
+    for k in INTERVALS_E:
+        cfgs += [cma('E', ALL, interval=k),
+                 dlr('E', SMOOTH, 'full', interval=k),
+                 dlr('E', ALL, 'adaptive', interval=k)]
+        for f in SMOOTH:
+            cfgs.append(dlr('E', [f], _r_star(f), interval=k))
+    return cfgs
+
+
+def stageE_timing_configs():
+    """Clean timing (seed 0, 1 worker): all interval settings of stage E
+    including interval 1 and adaptive, on TIMING_FUNCS_E."""
+    base = [cma('Et', [], interval=None)]
+    for k in [None, 1] + INTERVALS_E:
+        if k is not None:
+            base.append(cma('Et', [], interval=k))
+        base += [dlr('Et', [], 'full', interval=k),
+                 dlr('Et', [], 'adaptive', interval=k)]
+    cfgs = [(g, lab, kw, s0, TIMING_FUNCS_E) for g, lab, kw, s0, _ in base]
+    for k in [None, 1] + INTERVALS_E:
+        for f in TIMING_FUNCS_E:
+            cfgs.append(dlr('Et', [f], _r_star(f), interval=k))
+    return cfgs
+
+
+def pilot_configs():
+    """Stage 0 timing pilot (seed 0): the most expensive combinations."""
+    heavy = ['Ellipsoid', 'Rosenbrock', 'Rastrigin']
+    return [dlr('P', heavy, 'adaptive'),
+            cma('P', heavy),
+            dlr('P', ['Ellipsoid'], 'adaptive', interval=1),
+            dlr('P', ['Ellipsoid'], 'full'),
+            dlr('P', ['Ellipsoid'], 'full', interval=1),
+            dlr('P', ['Rastrigin'], 'adaptive', lam=544)]
+
+
+STAGES = {
+    'P': pilot_configs,
+    'A': stageA_configs,
+    'B': stageB_configs,
+    'C': stageC_configs,
+    'D': stageD_configs,
+    'E': stageE_configs,
+    'E_timing': stageE_timing_configs,
+    }
+
+
+def build_tasks(stage, max_seeds=None, n=NDIM):
+    """All tasks of a stage. Seeds per function from SEEDS (optionally capped
+    by max_seeds); E_timing uses seed 0 only."""
+    tasks = []
+    for group, label, kwargs, s0, funcs in STAGES[stage]():
+        for fname in funcs:
+            k = 1 if stage in ('E_timing', 'P') else n_seeds(fname)
+            if max_seeds is not None:
+                k = min(k, max_seeds)
+            for seed in range(k):
+                tasks.append((group, label, kwargs, s0, fname, n, seed))
+    return tasks
+
+
+def task_key(task):
+    group, label, _, _, fname, n, seed = task
+    return f'{label}|{fname}|{n}|{seed}'
+
+
+# %% Solver classes
 
 def _solver_class(name):
     """Map a solver key to its class (variants are imported lazily)."""
-    if name == 'cmaes':
-        return CMAES
     if name == 'cmaes_fixed':
         from cmaes_path_variant import CMAES as CMAESFixed
         return CMAESFixed
     if name.startswith('dlr_'):
         import importlib
         return importlib.import_module(f'dlr_variant_{name[4:]}').DLRCMAES
-    return DLRCMAES
+    if name == 'dlr':
+        return DLRCMAES
+    raise ValueError(name)
 
 
-# %% Reproducibility helpers
+# %% Reproducibility and callback
 
 @njit
 def _seed_numba(seed):
     np.random.seed(seed)
 
 
-class _RankTracker:
-    """Minimal callback: track rank statistics without extra linear algebra."""
+class _Tracker:
+    """Callback that only reads solver attributes (no RNG, no linear
+    algebra, so the trajectory is unchanged). Collects rank and interval
+    statistics and, if trace is set, a sparse trajectory."""
 
-    def __init__(self):
-        self.sum = 0
-        self.max = 0
+    def __init__(self, trace=False):
+        self.rank_sum = self.int_sum = 0
+        self.rank_max = 0
         self.count = 0
+        self.rows = [] if trace else None
 
     def __call__(self, solver):
-        r = getattr(solver, 'rank', solver._number_of_variables)
-        self.sum += r
+        n = solver._number_of_variables
+        r = getattr(solver, 'rank', n)
+        k = solver._update_interval
+        self.rank_sum += r
+        self.int_sum += k
         self.count += 1
-        if r > self.max:
-            self.max = r
+        if r > self.rank_max:
+            self.rank_max = r
+        if self.rows is not None and solver._opt_iter % TRACE_EVERY == 0:
+            psi = getattr(solver, '_psi', None)
+            self.rows.append((
+                solver._opt_iter,
+                solver._opt_iter * solver._pop_size,
+                float(solver._result['optimal_value']),
+                float(solver._sigma), r, k,
+                float(psi.min()) if psi is not None else float('nan'),
+                float(psi.max()) if psi is not None else float('nan')))
+
+
+TRACE_COLS = ('iteration', 'evals', 'f_best', 'sigma', 'rank', 'interval',
+              'psi_min', 'psi_max')
+
+
+def _trace_path(group, label, fname, seed):
+    safe = (label.replace(' | ', '__').replace(' ', '_').replace('=', '-')
+            .replace('.', 'p'))
+    return (HERE / 'results' / 'traces' / group /
+            f'{fname.replace(" ", "_")}__{safe}__s{seed}.csv')
 
 
 # %% Single run
 
-def run_single(task):
-    """Run one (config, function, n, seed) task and return a result row."""
+def run_single(task, trace=None):
+    """Run one task and return a result row. trace=None: write a trace for
+    seeds in TRACE_SEEDS; True/False forces it on/off (no file is written
+    when forced on, the rows are returned under '_trace')."""
 
-    group, label, kwargs, sigma_scale, fname, n, seed = task
+    group, label, kwargs, s0, fname, n, seed = task
     kwargs = dict(kwargs)
     solver_cls = _solver_class(kwargs.pop('_solver', 'dlr'))
 
     problem = FUNCTIONS[fname](n)
     lower, upper = np.asarray(problem.bounds[0]), np.asarray(problem.bounds[1])
     width = float(np.mean(upper - lower))
-    sigma0 = SIGMA_FRACTION * width * sigma_scale
+    sigma0 = s0 * width
 
     # Seed all RNGs used by the solver (own RNG, global numpy, numba)
     np.random.seed(seed)
     _seed_numba(seed)
     x0 = np.random.default_rng(10_000 + seed).uniform(lower, upper)
 
-    pop = kwargs.get('number_of_individuals', default_pop(n))
-    budget_factor = kwargs.pop('_budget_factor', BUDGET_FACTOR)
-    budget = int(budget_factor * n)
+    pop = kwargs.get('number_of_individuals') or default_pop(n)
+    budget = int(BUDGET_FACTOR * n)
     max_iter = ceil(budget / pop)
 
-    tracker = _RankTracker()
+    write_trace = trace is None and seed in TRACE_SEEDS
+    tracker = _Tracker(trace=bool(trace) or write_trace)
     solver = solver_cls(
         number_of_variables=n,
         objective=problem.__call__,
         initial_sigma=sigma0,
         maximum_iterations=max_iter,
-        maximum_wall_time=wall_cap(n) * budget_factor / BUDGET_FACTOR,
+        maximum_wall_time=wall_cap(n),
         fitness_threshold=TARGET,
         fitness_window_size=50,
         tolerance=0.0,               # disables both plateau criteria
@@ -313,25 +383,33 @@ def run_single(task):
     res = solver.optimize(x0)
     wall = perf_counter() - t0
 
+    if write_trace:
+        path = _trace_path(group, label, fname, seed)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, 'w', newline='') as fh:
+            w = csv.writer(fh)
+            w.writerow(TRACE_COLS)
+            w.writerows(tracker.rows)
+
     iters = res['iterations']
-    return {
+    cnt = max(tracker.count, 1)
+    row = {
         'group': group, 'label': label, 'function': fname, 'n': n,
-        'seed': seed, 'pop': pop, 'sigma0': sigma0,
+        'seed': seed, 'pop': pop, 's0': s0, 'sigma0': sigma0,
         'success': int(res['optimal_value'] < TARGET),
         'f_best': float(res['optimal_value']),
         'iterations': iters,
         'evals': iters * pop,     # evaluations = iterations x population
         'budget': budget,
         'final_rank': getattr(solver, 'rank', n),
-        'mean_rank': tracker.sum / max(tracker.count, 1),
-        'max_rank': tracker.max,
+        'mean_rank': tracker.rank_sum / cnt,
+        'max_rank': tracker.rank_max,
+        'mean_interval': tracker.int_sum / cnt,
         'final_sigma': float(solver._sigma),
         'wall_time': wall,
         'time_per_iter_ms': 1e3 * wall / max(iters, 1),
         'stop': res['solver_info'],
         }
-
-
-def task_key(task):
-    group, label, _, _, fname, n, seed = task
-    return f'{label}|{fname}|{n}|{seed}'
+    if trace:
+        row['_trace'] = tracker.rows
+    return row
