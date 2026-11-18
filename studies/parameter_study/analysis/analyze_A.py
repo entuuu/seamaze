@@ -128,8 +128,8 @@ def plot_ladder(df, s, r_star, title):
     """One panel per function: CMA-ES, full, best fixed, adaptive; DLR with
     adaptive interval (blue) and interval 1 (orange); dots = seeds."""
     fig, axes = plt.subplots(2, 3, figsize=(12, 7.2))
-    cats = ['CMA-ES\nkorr.', 'DLR\nvoller Rang', 'DLR bester\nfester Rang',
-            'DLR\nadaptiver Rang']
+    cats = ['CMA-ES\nkorr.', 'voller\nRang', 'bester fester\nRang r={r}',
+            'adaptiver\nRang']
     for ax, f in zip(axes.flat, SMOOTH):
         r = r_star.get(f)
         specs = [(0, 'cma', '1', CMA_GRAY, 0)]
@@ -155,9 +155,7 @@ def plot_ladder(df, s, r_star, title):
                             ha='center', fontsize=7, color=MUTED)
         lo, hi = bounds(vals, 1.3)
         log_axis(ax, 'y', lo, hi)
-        ax.set_xticks(range(4), [c.replace('fester Rang',
-                                           f'fester Rang (r={r})')
-                                 for c in cats], fontsize=7.5)
+        ax.set_xticks(range(4), [c.format(r=r) for c in cats], fontsize=7.5)
         ax.set_xlim(-0.5, 3.5)
         ax.grid(axis='x', visible=False)
         ax.set_title(f, loc='left')
@@ -169,13 +167,14 @@ def plot_ladder(df, s, r_star, title):
                           label='DLR, adaptives Intervall (Standard)'),
                plt.Line2D([], [], color=COLOR_INT1, lw=2.5,
                           label='DLR, Intervall 1')]
-    fig.legend(handles=handles, loc='upper right', ncol=3, fontsize=8.5)
+    fig.legend(handles=handles, loc='upper left', bbox_to_anchor=(0.005, 0.95),
+               ncol=3, fontsize=8.5)
     fig.suptitle(title, x=0.01, ha='left', fontsize=11.5, color=INK)
     fig.text(0.01, 0.005, 'Strich: Median erfolgreicher Läufe, Punkte: '
              'einzelne Seeds (5, Rosenbrock 10). k/N: nicht alle Läufe '
              'erfolgreich. Jedes Panel hat eine eigene y-Achse.',
              fontsize=7.5, color=MUTED)
-    fig.tight_layout(rect=(0, 0.02, 1, 0.93))
+    fig.tight_layout(rect=(0, 0.02, 1, 0.91))
     fig.savefig(PLOTS / 'ladder.png')
     plt.close(fig)
 
@@ -226,8 +225,9 @@ def plot_traces(title):
     """Rank and update interval of the default configuration (seed 0) over
     evaluations; one column per function, rank on top, interval below."""
     label = 'DLR__lam-17__s0-0p3__adaptive__tol-0p01__int-auto'
-    funcs = [f for f in FUNC_ORDER
-             if (RESULTS / 'traces' / 'A' /
+    # Sphere stays at rank 1 and interval 1 throughout: panel would be empty
+    funcs = [f for f in FUNC_ORDER if f != 'Sphere'
+             and (RESULTS / 'traces' / 'A' /
                  f'{f.replace(" ", "_")}__{label}__s0.csv').exists()]
     fig, axes = plt.subplots(2, len(funcs), figsize=(2.2 * len(funcs), 4.6),
                              sharex='col', squeeze=False)
@@ -254,12 +254,17 @@ def plot_traces(title):
 
 # Plot titles state the finding; set after looking at the data
 TITLES = {
-    'ladder': 'Stufe A: Evaluierungen je Rangkonfiguration',
-    'fixed_rank': 'Stufe A: Evaluierungen über festem Rang',
-    'traces': 'Stufe A: Rang und Update-Intervall der Standardeinstellung '
-              '(Seed 0)',
+    'ladder': ('Mit Intervall 1 liegt DLR bei CMA-ES (Ausnahme Rotated '
+               'Ellipsoid, 3,5x); das adaptive Intervall kostet beim vollen '
+               'Rang bis Faktor 4,8'),
+    'fixed_rank': ('Das adaptive Intervall wächst mit dem Rang und macht hohe '
+                   'Ränge teuer; mit Intervall 1 hängt vor allem der Rotated '
+                   'Ellipsoid vom Rang ab'),
+    'traces': ('Die Standardeinstellung hält Rang und Update-Intervall klein '
+               '(Seed 0)'),
     }
-FIXED_RANK_FUNCS = SMOOTH
+FIXED_RANK_FUNCS = ['Bent-Cigar', 'Discus', 'Ellipsoid', 'Rotated Ellipsoid',
+                    'Rosenbrock']
 
 
 def main():
