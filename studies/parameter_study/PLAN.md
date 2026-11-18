@@ -453,3 +453,31 @@ Dateien: `results/A/A_table.txt`, `A_summary.csv`, `r_star.json`,
 - Rastrigin: alle Konfigurationen 0/5, Median f 241–270, also (c).
 - r* (adaptives Intervall): Sphere, Bent-Cigar, Discus, Ellipsoid 1;
   Rotated Ellipsoid 50; Rosenbrock 5.
+
+### Stufe B (abgeschlossen 18.11.2026, 495 Läufe, 47 min)
+
+Dateien: `results/B/B_table.txt`, `B_summary.csv`, `plots/ratio.png`,
+`plots/rastrigin.png`. λ = 17 aus Stufe A.
+
+- Sphere, Bent-Cigar, Discus, Ellipsoid: DLR mit adaptivem Rang und r*
+  reagiert auf λ wie CMA-ES korr. (Verhältnis 0,96–1,08 über λ = 17…136),
+  also (c). Auf dem Ellipsoid schrumpft der Vorteil von r = 1 mit λ
+  (0,69 → 0,84).
+- Voller Rang mit adaptivem Intervall (5–6) kostet 2–4× bei jedem λ, leicht
+  fallend mit λ (Intervall sinkt ab λ = 68 von 6 auf 5).
+- Rotated Ellipsoid: DLR / CMA-ES wächst mit λ von ~5 auf 8,4–9,6, für
+  vollen Rang, r* = 50 und adaptiven Rang gleich. Da der adaptive Rang mit
+  Intervall ~1,7 genauso wächst wie der volle Rang mit Intervall 5–6, liegt
+  es nicht am Intervall und nicht an der Rangwahl, sondern an der
+  Darstellung, also (a) (Vermutung: ψ-Befund, der mit λ stärker wird).
+- Rosenbrock: λ ≥ 34 beseitigt die Misserfolge des adaptiven Rangs
+  (7/10 → 10/10). DLR / CMA-ES 1,3–1,9×; beim adaptiven Rang sinkt der
+  Abstand mit λ (1,63 → 1,28).
+- Rastrigin: Median f fällt mit λ bei allen gleich (≈ 270 → 4–8 bei
+  λ = 544), kein Erfolg, also (c). Der adaptive Rang steigt erst bei
+  λ ≥ 272 (19 bzw. 38).
+- Der adaptive Rang hängt auf den glatten Funktionen kaum von λ ab (z. B.
+  Ellipsoid 4,0–4,8). Die Vermutung, die λ-abhängige Bootstrap-Schwelle
+  ändere den Rang, ist dort nicht bestätigt.
+- Laufzeit: Größeres λ verkürzt sie auf Ellipsoid und Discus (DLR adaptiv
+  Ellipsoid 17 s → 8 s), auf Rotated Ellipsoid und Rosenbrock kaum.
