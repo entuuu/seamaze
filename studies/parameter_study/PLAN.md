@@ -428,3 +428,28 @@ Aus `studies/parameter_study/`:
 ```
 
 Fortsetzen: denselben Befehl erneut starten.
+
+## 10. Ergebnisse (laufend ergänzen)
+
+### Stufe A (abgeschlossen 18.11.2026, 620 Läufe, 68 min)
+
+Dateien: `results/A/A_table.txt`, `A_summary.csv`, `r_star.json`,
+`plots/ladder.png`, `plots/fixed_rank.png`, `plots/traces_default.png`.
+
+- Mit Intervall 1 ist DLR mit vollem Rang gleich CMA-ES korr. (0,96–1,00×),
+  außer Ellipsoid 0,68× und Rotated Ellipsoid 3,45× (wie v0.0.12, ψ-Befund).
+- Das adaptive Intervall ist der größte Kostenfaktor: beim vollen Rang
+  (Intervall 6) Bent-Cigar 2,5×, Discus 4,2×, Ellipsoid 4,8×, Rosenbrock
+  1,7× gegenüber Intervall 1. Bei festem Rang wächst der Faktor mit dem Rang
+  (Intervall 2–4). Bei adaptivem Rang: Ellipsoid 1,50×, Rosenbrock 1,36×,
+  sonst ≈ 1.
+- Neue Rangwahl (v0.0.13) bleibt klein: mittlerer Rang 1,0–4,8 (Rastrigin
+  5,9). Auf dem Ellipsoid trifft sie mit Intervall 1 den besten festen Rang
+  (0,96×); v0.0.12 wählte dort ~60.
+- Rotated Ellipsoid: Rang 4,7 statt der nötigen ~50–100; adaptiv / bester
+  fester Rang 1,36× (Intervall 1), 1,09× (auto), also (b).
+- Rosenbrock: Seeds 0, 3, 4 scheitern bei r = 1 und adaptivem Rang (beide
+  7/10); Ränge ≥ 5 schaffen 9–10/10, CMA-ES korr. 8/10.
+- Rastrigin: alle Konfigurationen 0/5, Median f 241–270, also (c).
+- r* (adaptives Intervall): Sphere, Bent-Cigar, Discus, Ellipsoid 1;
+  Rotated Ellipsoid 50; Rosenbrock 5.
