@@ -483,3 +483,35 @@ Dateien: `results/B/B_table.txt`, `B_summary.csv`, `plots/`.
 - Rastrigin: kein Erfolg, f fällt mit λ bei allen ähnlich, also (c); DLR
   Standard liegt ab λ = 34 12–28 % über CMA-ES, bei λ = 544 74 % (5 Seeds,
   nicht belastbar). Der Rang steigt bei λ ≥ 272 nicht mehr (2–3 statt 19/38).
+
+### Stufe C (600 Läufe, 25.11.2026, 2 h 20 min)
+
+Dateien: `results/C/C_table.txt`, `C_summary.csv`, `plots/`. Alles
+`[numerical]`, soweit nicht anders markiert. Spanne = größter / kleinster
+Median der Evaluierungen über $\sigma_0$ = 0,001…3 × Breite.
+
+- Sphere, Bent-Cigar, Discus: Spanne 1,04–1,21 bei allen drei Verfahren, DLR
+  Standard / CMA-ES 0,96–1,02 bei jedem $\sigma_0$. Voller Rang (Intervall 6)
+  konstant 2,4× bzw. 4× auf Bent-Cigar und Discus.
+- Ellipsoid: Spanne 1,07 (CMA-ES), 1,06 (voll), 1,13 (Standard). DLR Standard
+  / CMA-ES 1,55–1,64, also kaum von $\sigma_0$ abhängig.
+- Rotated Ellipsoid: einzige Funktion mit deutlich größerer Abhängigkeit bei
+  DLR. Spanne CMA-ES 1,13, voller Rang 1,27, Standard 1,43; DLR Standard /
+  CMA-ES 4,6 → 6,0. Kleinstes gegen größtes $\sigma_0$: alle 5 Seeds
+  getrennt, bei beiden DLR-Varianten. Der volle Rang zeigt den Anstieg auch
+  (4,4 → 5,1), die Rangwahl allein erklärt ihn also nicht. Ob Darstellung (a)
+  oder Intervall (b), ist offen: kein DLR-Lauf mit Intervall 1 in Stufe C.
+- Rosenbrock: Evaluierungen unabhängig von $\sigma_0$ (Spanne ≤ 1,03).
+  Erfolge über alle $\sigma_0$: CMA-ES 50/60, voll 54/60, Standard 48/60; alle
+  28 Fehlläufe enden bei f = 3,987. Standard hat 5/10 bei $\sigma_0$ = 3 und
+  28/30 gegen 20/30 (≤ 0,1 gegen ≥ 0,3); die Teilung ist nachträglich
+  gewählt, bei 10 Seeds je Punkt nicht belastbar.
+- Rastrigin: 0/90. Median f ≈ 820 bei $\sigma_0$ ≤ 0,01, ≈ 260–300 ab 0,1,
+  bei allen drei Verfahren, also (c).
+- Rangverlauf (Seed 0): in den ersten 10000 Evaluierungen bei jedem
+  $\sigma_0$ Rang 1–2 (Mittel ≤ 1,24). Kein Hinweis, dass ein falsches
+  $\sigma_0$ früh Rang vortäuscht. Ellipsoid: ähnlicher Verlauf für
+  alle $\sigma_0$. Rotated Ellipsoid: 10–11 am Ende bei 0,001, 4–5 bei 3;
+  über 5 Seeds (Endrang-Median 8 / 8 / 7 / 6 / 8 / 5) nicht monoton.
+- Zeiten über $\sigma_0$ nicht verglichen: $\sigma_0$ = 0,3 lief in Stufe A
+  unter anderer Last.

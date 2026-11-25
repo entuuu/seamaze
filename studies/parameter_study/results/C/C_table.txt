@@ -1,0 +1,93 @@
+Stufe C, n = 100, lambda = 17. s0 = 0.3 aus Stufe A. DLR mit adaptivem Intervall, CMA-ES korr. mit Intervall 1.
+Evaluierungen bis f < 1e-8 (Median erfolgreicher Laeufe), [k/N] wenn nicht alle erfolgreich.
+Spanne = groesster / kleinster Median ueber s0. Zeiten nicht aufgefuehrt: s0 = 0.3 lief in einer anderen Stufe.
+
+== Sphere ==
+Konfiguration | s0=0.001 | s0=0.01 | s0=0.1 | s0=0.3 | s0=1 | s0=3 | Spanne
+CMA-ES korr. (Intervall 1) | 13.4k | 12.3k | 11.8k | 12.1k | 13.0k | 13.9k | 1.18
+DLR voller Rang | 13.2k | 12.3k | 11.6k | 11.9k | 12.8k | 14.0k | 1.21
+DLR adaptiver Rang (Standard) | 13.4k | 12.6k | 11.8k | 11.9k | 12.9k | 14.1k | 1.19
+  full / CMA-ES | 0.99 | 1.00 | 0.98 | 0.98 | 0.98 | 1.01
+  adaptive / CMA-ES | 1.00 | 1.02 | 1.00 | 0.98 | 0.99 | 1.01
+  adaptive / full | 1.01 | 1.02 | 1.02 | 1.00 | 1.01 | 1.00
+  adaptiv: mittlerer Rang | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0
+  adaptiv: mittleres Intervall | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0
+  adaptiv: Endrang (Median) | 1 | 1 | 1 | 1 | 1 | 1
+
+== Bent-Cigar ==
+Konfiguration | s0=0.001 | s0=0.01 | s0=0.1 | s0=0.3 | s0=1 | s0=3 | Spanne
+CMA-ES korr. (Intervall 1) | 38.3k | 37.3k | 36.7k | 36.9k | 38.0k | 38.7k | 1.06
+DLR voller Rang | 92.0k | 91.7k | 90.4k | 91.2k | 92.7k | 93.7k | 1.04
+DLR adaptiver Rang (Standard) | 38.1k | 37.0k | 36.2k | 36.6k | 37.9k | 38.9k | 1.07
+  full / CMA-ES | 2.40 | 2.46 | 2.46 | 2.47 | 2.44 | 2.42
+  adaptive / CMA-ES | 1.00 | 0.99 | 0.99 | 0.99 | 1.00 | 1.00
+  adaptive / full | 0.41 | 0.40 | 0.40 | 0.40 | 0.41 | 0.42
+  adaptiv: mittlerer Rang | 1.6 | 1.6 | 1.6 | 1.6 | 1.6 | 1.6
+  adaptiv: mittleres Intervall | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0
+  adaptiv: Endrang (Median) | 2 | 2 | 2 | 2 | 2 | 2
+
+== Discus ==
+Konfiguration | s0=0.001 | s0=0.01 | s0=0.1 | s0=0.3 | s0=1 | s0=3 | Spanne
+CMA-ES korr. (Intervall 1) | 88.6k | 88.3k | 88.4k | 89.1k | 92.3k | 93.2k | 1.06
+DLR voller Rang | 349.3k | 354.1k | 359.5k | 366.9k | 370.5k | 375.4k | 1.07
+DLR adaptiver Rang (Standard) | 86.7k | 85.7k | 85.5k | 86.5k | 88.7k | 90.0k | 1.05
+  full / CMA-ES | 3.94 | 4.01 | 4.07 | 4.12 | 4.02 | 4.03
+  adaptive / CMA-ES | 0.98 | 0.97 | 0.97 | 0.97 | 0.96 | 0.97
+  adaptive / full | 0.25 | 0.24 | 0.24 | 0.24 | 0.24 | 0.24
+  adaptiv: mittlerer Rang | 1.7 | 1.7 | 1.6 | 1.6 | 1.7 | 1.7
+  adaptiv: mittleres Intervall | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0
+  adaptiv: Endrang (Median) | 2 | 2 | 2 | 2 | 2 | 2
+
+== Ellipsoid ==
+Konfiguration | s0=0.001 | s0=0.01 | s0=0.1 | s0=0.3 | s0=1 | s0=3 | Spanne
+CMA-ES korr. (Intervall 1) | 300.7k | 298.2k | 297.6k | 307.9k | 308.2k | 318.7k | 1.07
+DLR voller Rang | 989.8k | 994.6k | 992.3k | 1.00 Mio. | 1.03 Mio. | 1.05 Mio. | 1.06
+DLR adaptiver Rang (Standard) | 465.6k | 471.6k | 461.3k | 480.0k | 495.4k | 522.9k | 1.13
+  full / CMA-ES | 3.29 | 3.34 | 3.33 | 3.25 | 3.33 | 3.29
+  adaptive / CMA-ES | 1.55 | 1.58 | 1.55 | 1.56 | 1.61 | 1.64
+  adaptive / full | 0.47 | 0.47 | 0.46 | 0.48 | 0.48 | 0.50
+  adaptiv: mittlerer Rang | 18.6 | 19.9 | 17.9 | 19.3 | 20.4 | 21.4
+  adaptiv: mittleres Intervall | 2.5 | 2.6 | 2.5 | 2.6 | 2.6 | 2.7
+  adaptiv: Endrang (Median) | 34 | 35 | 33 | 34 | 33 | 36
+
+== Rotated Ellipsoid ==
+Konfiguration | s0=0.001 | s0=0.01 | s0=0.1 | s0=0.3 | s0=1 | s0=3 | Spanne
+CMA-ES korr. (Intervall 1) | 66.3k | 66.3k | 64.8k | 66.7k | 68.9k | 73.0k | 1.13
+DLR voller Rang | 289.8k | 290.4k | 297.3k | 326.7k | 344.7k | 368.5k | 1.27
+DLR adaptiver Rang (Standard) | 305.5k | 324.0k | 319.9k | 386.9k | 375.6k | 435.8k | 1.43
+  full / CMA-ES | 4.37 | 4.38 | 4.59 | 4.90 | 5.00 | 5.05
+  adaptive / CMA-ES | 4.61 | 4.88 | 4.94 | 5.80 | 5.45 | 5.97
+  adaptive / full | 1.05 | 1.12 | 1.08 | 1.18 | 1.09 | 1.18
+  adaptiv: mittlerer Rang | 4.5 | 4.6 | 4.5 | 3.8 | 4.9 | 4.3
+  adaptiv: mittleres Intervall | 1.7 | 1.7 | 1.7 | 1.5 | 1.8 | 1.7
+  adaptiv: Endrang (Median) | 8 | 8 | 7 | 6 | 8 | 5
+
+== Rosenbrock ==
+Konfiguration | s0=0.001 | s0=0.01 | s0=0.1 | s0=0.3 | s0=1 | s0=3 | Spanne
+CMA-ES korr. (Intervall 1) | 395.8k [9/10] | 397.7k [7/10] | 392.2k [8/10] | 393.8k [8/10] | 395.4k | 402.1k [8/10] | 1.03
+DLR voller Rang | 686.3k [9/10] | 682.0k | 683.9k | 686.0k [9/10] | 683.8k [8/10] | 685.5k [8/10] | 1.01
+DLR adaptiver Rang (Standard) | 662.6k | 648.9k [8/10] | 653.6k | 660.8k [7/10] | 656.5k [8/10] | 656.8k [5/10] | 1.02
+  full / CMA-ES | 1.73 | 1.71 | 1.74 | 1.74 | 1.73 | 1.70
+  adaptive / CMA-ES | 1.67 | 1.63 | 1.67 | 1.68 | 1.66 | 1.63
+  adaptive / full | 0.97 | 0.95 | 0.96 | 0.96 | 0.96 | 0.96
+  adaptiv: mittlerer Rang | 4.8 | 4.7 | 4.8 | 5.0 | 4.7 | 5.6
+  adaptiv: mittleres Intervall | 1.9 | 1.9 | 1.9 | 1.9 | 1.9 | 1.9
+  adaptiv: Endrang (Median) | 3 | 4.5 | 3 | 4.5 | 3 | 3
+
+== Rotated Ellipsoid: kleinster-groesster Wert der Evaluierungen ueber 5 Seeds ==
+CMA-ES korr. (Intervall 1) | 65.5k-67.9k | 65.5k-67.1k | 64.4k-65.4k | 66.2k-67.8k | 68.2k-70.6k | 71.8k-73.5k
+DLR voller Rang | 279.3k-306.6k | 282.9k-298.1k | 293.3k-313.9k | 316.7k-331.4k | 330.8k-349.1k | 363.3k-378.2k
+DLR adaptiver Rang (Standard) | 284.1k-332.5k | 294.7k-339.4k | 302.4k-345.1k | 347.1k-413.8k | 357.5k-399.1k | 414.1k-452.3k
+
+== Rosenbrock: f_best der 28 nicht erfolgreichen Laeufe: 3.987 bis 3.987 ==
+Erfolge ueber alle s0: cma 50/60, full 54/60, adaptive 48/60
+
+== Rastrigin: Median f (Minimum-Maximum) ==
+CMA-ES korr. (Intervall 1) | 823 (710-962) | 828 (710-949) | 259 (244-272) | 267 (232-301) | 265 (237-293) | 260 (210-299)
+DLR voller Rang | 818 (718-971) | 818 (706-949) | 300 (231-337) | 269 (240-278) | 304 (276-358) | 291 (232-349)
+DLR adaptiver Rang (Standard) | 830 (703-970) | 822 (700-956) | 259 (231-325) | 270 (249-366) | 296 (276-332) | 297 (271-319)
+  Erfolge gesamt: 0/90
+
+== DLR Standard, Seed 0: Rang in den ersten 10000 Evaluierungen (Mittel / Maximum) ==
+Ellipsoid | 1.09 / 2 | 1.10 / 2 | 1.22 / 2 | 1.16 / 2 | 1.24 / 2 | 1.12 / 2
+Rotated Ellipsoid | 1.00 / 1 | 1.00 / 1 | 1.05 / 2 | 1.02 / 2 | 1.00 / 1 | 1.05 / 2
