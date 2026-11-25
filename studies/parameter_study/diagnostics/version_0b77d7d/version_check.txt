@@ -1,0 +1,64 @@
+180 runs
+                                                  label          function identical success  evals_old  evals_new  ratio  rank_old  rank_new
+                 CMA-ES korr. | lam=17 | s0=0.3 | int=1            Sphere       2/3    3->3    12291.0    12291.0   1.00    100.00    100.00
+                 CMA-ES korr. | lam=17 | s0=0.3 | int=1        Bent-Cigar       2/3    3->3    36856.0    36856.0   1.00    100.00    100.00
+                 CMA-ES korr. | lam=17 | s0=0.3 | int=1            Discus       3/3    3->3    89148.0    89148.0   1.00    100.00    100.00
+                 CMA-ES korr. | lam=17 | s0=0.3 | int=1         Ellipsoid       2/3    3->3   307513.0   307513.0   1.00    100.00    100.00
+                 CMA-ES korr. | lam=17 | s0=0.3 | int=1 Rotated Ellipsoid       0/3    3->3    66742.0    66742.0   1.00    100.00    100.00
+                 CMA-ES korr. | lam=17 | s0=0.3 | int=1        Rosenbrock       1/3    2->2   396644.0   396644.0   1.00    100.00    100.00
+                DLR | lam=17 | s0=0.3 | full | int=auto            Sphere       0/3    3->3    12155.0    12206.0   1.00    100.00    100.00
+                DLR | lam=17 | s0=0.3 | full | int=auto        Bent-Cigar       0/3    3->3    91154.0    91018.0   1.00    100.00    100.00
+                DLR | lam=17 | s0=0.3 | full | int=auto            Discus       0/3    3->3   366894.0   418132.0   1.14    100.00    100.00
+                DLR | lam=17 | s0=0.3 | full | int=auto         Ellipsoid       0/3    3->3  1001997.0  1104252.0   1.10    100.00    100.00
+                DLR | lam=17 | s0=0.3 | full | int=auto Rotated Ellipsoid       0/3    3->3   326723.0   293760.0   0.90    100.00    100.00
+                DLR | lam=17 | s0=0.3 | full | int=auto        Rosenbrock       0/3    2->3   676659.5   684522.0   1.01    100.00    100.00
+                DLR | lam=17 | s0=0.3 | r=50 | int=auto            Sphere       0/3    3->3    11985.0    12206.0   1.02     50.00     50.00
+                DLR | lam=17 | s0=0.3 | r=50 | int=auto        Bent-Cigar       0/3    3->3    69683.0    69751.0   1.00     50.00     50.00
+                DLR | lam=17 | s0=0.3 | r=50 | int=auto            Discus       0/3    3->3   261647.0   263058.0   1.01     50.00     50.00
+                DLR | lam=17 | s0=0.3 | r=50 | int=auto         Ellipsoid       0/3    3->3   751230.0   747201.0   0.99     50.00     50.00
+                DLR | lam=17 | s0=0.3 | r=50 | int=auto Rotated Ellipsoid       0/3    3->3   319311.0   325805.0   1.02     50.00     50.00
+                DLR | lam=17 | s0=0.3 | r=50 | int=auto        Rosenbrock       0/3    3->2   591821.0   593376.5   1.00     50.00     50.00
+ DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto            Sphere       0/3    3->3    12274.0    12274.0   1.00      1.00      1.00
+ DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto        Bent-Cigar       0/3    3->3    37111.0    36550.0   0.98      1.19      1.60
+ DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto            Discus       0/3    3->3    87312.0    85850.0   0.98      1.65      1.68
+ DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto         Ellipsoid       0/3    3->3   309043.0   467228.0   1.51      4.84     19.11
+ DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto Rotated Ellipsoid       0/3    3->3   348874.0   344403.0   0.99      4.95      4.82
+ DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto        Rosenbrock       0/3    2->2   641418.5   651287.0   1.02      4.36      5.24
+                   DLR | lam=17 | s0=0.3 | full | int=1            Sphere       0/3    3->3    11730.0    11900.0   1.01    100.00    100.00
+                   DLR | lam=17 | s0=0.3 | full | int=1        Bent-Cigar       0/3    3->3    36584.0    36754.0   1.00    100.00    100.00
+                   DLR | lam=17 | s0=0.3 | full | int=1            Discus       0/3    3->3    86904.0   116926.0   1.35    100.00    100.00
+                   DLR | lam=17 | s0=0.3 | full | int=1         Ellipsoid       0/3    3->3   210698.0   321963.0   1.53    100.00    100.00
+                   DLR | lam=17 | s0=0.3 | full | int=1 Rotated Ellipsoid       0/3    3->3   231489.0   122842.0   0.53    100.00    100.00
+                   DLR | lam=17 | s0=0.3 | full | int=1        Rosenbrock       0/3    3->2   395556.0   398165.5   1.01    100.00    100.00
+                   DLR | lam=17 | s0=0.3 | r=50 | int=1            Sphere       0/3    3->3    11968.0    11968.0   1.00     50.00     50.00
+                   DLR | lam=17 | s0=0.3 | r=50 | int=1        Bent-Cigar       0/3    3->3    36397.0    36227.0   1.00     50.00     50.00
+                   DLR | lam=17 | s0=0.3 | r=50 | int=1            Discus       0/3    3->3    88451.0    88604.0   1.00     50.00     50.00
+                   DLR | lam=17 | s0=0.3 | r=50 | int=1         Ellipsoid       0/3    3->3   287232.0   290768.0   1.01     50.00     50.00
+                   DLR | lam=17 | s0=0.3 | r=50 | int=1 Rotated Ellipsoid       0/3    3->3   259726.0   256581.0   0.99     50.00     50.00
+                   DLR | lam=17 | s0=0.3 | r=50 | int=1        Rosenbrock       0/3    3->3   392275.0   386818.0   0.99     50.00     50.00
+    DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1            Sphere       0/3    3->3    12274.0    12274.0   1.00      1.00      1.00
+    DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1        Bent-Cigar       0/3    3->3    37111.0    36550.0   0.98      1.19      1.60
+    DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1            Discus       0/3    3->3    87312.0    85850.0   0.98      1.65      1.68
+    DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1         Ellipsoid       0/3    3->3   204238.0   267121.0   1.31      3.99     20.39
+    DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid       0/3    3->3   314262.0   324003.0   1.03      5.59      5.13
+    DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1        Rosenbrock       0/3    2->2   466063.5   469914.0   1.01      4.48      8.16
+                 DLR | lam=17 | s0=0.3 | r=1 | int=auto            Sphere       0/3    3->3    12274.0    12274.0   1.00      1.00      1.00
+                 DLR | lam=17 | s0=0.3 | r=1 | int=auto        Bent-Cigar       0/3    3->3    36720.0    36720.0   1.00      1.00      1.00
+                 DLR | lam=17 | s0=0.3 | r=1 | int=auto            Discus       0/3    3->3    87108.0    87108.0   1.00      1.00      1.00
+                 DLR | lam=17 | s0=0.3 | r=1 | int=auto         Ellipsoid       0/3    3->3   212177.0   212177.0   1.00      1.00      1.00
+                 DLR | lam=17 | s0=0.3 | r=1 | int=auto Rotated Ellipsoid       0/3    3->3   451180.0   451180.0   1.00      1.00      1.00
+                 DLR | lam=17 | s0=0.3 | r=1 | int=auto        Rosenbrock       0/3    2->2   641597.0   641597.0   1.00      1.00      1.00
+                 DLR | lam=17 | s0=0.3 | r=5 | int=auto            Sphere       0/3    3->3    12019.0    12019.0   1.00      5.00      5.00
+                 DLR | lam=17 | s0=0.3 | r=5 | int=auto        Bent-Cigar       0/3    3->3    47889.0    47923.0   1.00      5.00      5.00
+                 DLR | lam=17 | s0=0.3 | r=5 | int=auto            Discus       0/3    3->3   150824.0   150263.0   1.00      5.00      5.00
+                 DLR | lam=17 | s0=0.3 | r=5 | int=auto         Ellipsoid       0/3    3->3   396508.0   396627.0   1.00      5.00      5.00
+                 DLR | lam=17 | s0=0.3 | r=5 | int=auto Rotated Ellipsoid       0/3    3->3   393720.0   397137.0   1.01      5.00      5.00
+                 DLR | lam=17 | s0=0.3 | r=5 | int=auto        Rosenbrock       0/3    3->3   678606.0   680136.0   1.00      5.00      5.00
+DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto            Sphere       0/3    3->3    45424.0    45424.0   1.00      1.00      1.00
+DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto        Bent-Cigar       0/3    3->3   128656.0   128112.0   1.00      1.30      1.63
+DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto            Discus       0/3    3->3   118728.0   119272.0   1.00      1.03      1.03
+DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto         Ellipsoid       0/3    3->3   432888.0   531896.0   1.23      4.35     10.31
+DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto Rotated Ellipsoid       0/3    3->3  1142944.0  1256640.0   1.10      5.39      4.86
+DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto        Rosenbrock       0/3    3->3  1149472.0  1113432.0   0.97      4.03      3.86
+
+[exited with code 0]

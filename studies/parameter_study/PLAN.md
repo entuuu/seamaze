@@ -431,6 +431,14 @@ Fortsetzen: denselben Befehl erneut starten.
 
 ## 10. Ergebnisse (laufend ergänzen)
 
+> **Code-Stand der Stufen A und B: upstream `9c36985`.** Am 25.11.2026 wurde
+> `upstream/develop` (`0b77d7d`) gemergt: CMA-ES-Pfad korrigiert, Bootstrap der
+> Rangwahl geweißt, Woodbury-Regularisierung. Nicht mit neuen Läufen mischen:
+> Die Labels sind gleich, fertige Läufe würden übersprungen. Vor jedem neuen
+> Lauf `results/A` und `results/B` archivieren.
+> `variants/make_cmaes_variant.py` nicht mehr ausführen: Die Bibliothek
+> enthält die Korrektur, der Patch würde $B$ doppelt anwenden.
+
 ### Stufe A (abgeschlossen 18.11.2026, 620 Läufe, 68 min)
 
 Dateien: `results/A/A_table.txt`, `A_summary.csv`, `r_star.json`,
@@ -449,7 +457,8 @@ Dateien: `results/A/A_table.txt`, `A_summary.csv`, `r_star.json`,
 - Rotated Ellipsoid: Rang 4,7 statt der nötigen ~50–100; adaptiv / bester
   fester Rang 1,36× (Intervall 1), 1,09× (auto), also (b).
 - Rosenbrock: Seeds 0, 3, 4 scheitern bei r = 1 und adaptivem Rang (beide
-  7/10); Ränge ≥ 5 schaffen 9–10/10, CMA-ES korr. 8/10.
+  7/10); feste Ränge ≥ 2 schaffen 8–10/10, CMA-ES korr. 8/10. Bei 10 Seeds
+  sind Unterschiede von 1–3 Erfolgen nicht belastbar.
 - Rastrigin: alle Konfigurationen 0/5, Median f 241–270, also (c).
 - r* (adaptives Intervall): Sphere, Bent-Cigar, Discus, Ellipsoid 1;
   Rotated Ellipsoid 50; Rosenbrock 5.
@@ -466,15 +475,15 @@ Dateien: `results/B/B_table.txt`, `B_summary.csv`, `plots/ratio.png`,
 - Voller Rang mit adaptivem Intervall (5–6) kostet 2–4× bei jedem λ, leicht
   fallend mit λ (Intervall sinkt ab λ = 68 von 6 auf 5).
 - Rotated Ellipsoid: DLR / CMA-ES wächst mit λ von ~5 auf 8,4–9,6, für
-  vollen Rang, r* = 50 und adaptiven Rang gleich. Da der adaptive Rang mit
-  Intervall ~1,7 genauso wächst wie der volle Rang mit Intervall 5–6, liegt
-  es nicht am Intervall und nicht an der Rangwahl, sondern an der
-  Darstellung, also (a) (Vermutung: ψ-Befund, der mit λ stärker wird).
+  vollen Rang, r* = 50 und adaptiven Rang ähnlich. Das spricht gegen Rangwahl
+  und Intervall als Ursache und für die Darstellung (a), ist aber nur eine
+  Vermutung: Für λ > 17 gibt es keinen DLR-Lauf mit Intervall 1.
 - Rosenbrock: λ ≥ 34 beseitigt die Misserfolge des adaptiven Rangs
   (7/10 → 10/10). DLR / CMA-ES 1,3–1,9×; beim adaptiven Rang sinkt der
   Abstand mit λ (1,63 → 1,28).
-- Rastrigin: Median f fällt mit λ bei allen gleich (≈ 270 → 4–8 bei
-  λ = 544), kein Erfolg, also (c). Der adaptive Rang steigt erst bei
+- Rastrigin: Median f fällt mit λ bei allen ähnlich (≈ 270 → 4–8 bei
+  λ = 544), kein Erfolg, also (c). DLR adaptiv liegt bei λ = 34…136
+  12–28 % über CMA-ES (5 Seeds, Streuung nicht geprüft). Der adaptive Rang steigt erst bei
   λ ≥ 272 (19 bzw. 38).
 - Der adaptive Rang hängt auf den glatten Funktionen kaum von λ ab (z. B.
   Ellipsoid 4,0–4,8). Die Vermutung, die λ-abhängige Bootstrap-Schwelle

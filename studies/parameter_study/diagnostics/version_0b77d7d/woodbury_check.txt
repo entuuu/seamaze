@@ -1,0 +1,10 @@
+r=  5 nonzero core=  5 old: median q/exact     1.000, mean weight factor exact 0.960 -> 0.960
+r=  5 nonzero core=  5 new: median q/exact     1.000, mean weight factor exact 0.960 -> 0.960
+r=  5 nonzero core=  4 old: median q/exact     1.000, mean weight factor exact 0.945 -> 0.945
+r=  5 nonzero core=  4 new: median q/exact     3.295, mean weight factor exact 0.945 -> 0.348
+r= 50 nonzero core= 18 old: median q/exact     1.000, mean weight factor exact 0.953 -> 0.953
+r= 50 nonzero core= 18 new: median q/exact    10.503, mean weight factor exact 0.953 -> 0.105
+r=100 nonzero core= 18 old: median q/exact     1.000, mean weight factor exact 0.954 -> 0.954
+r=100 nonzero core= 18 new: median q/exact    13.931, mean weight factor exact 0.954 -> 0.078
+r=100 nonzero core=100 old: median q/exact     1.000, mean weight factor exact 0.945 -> 0.945
+r=100 nonzero core=100 new: median q/exact     1.000, mean weight factor exact 0.945 -> 0.945

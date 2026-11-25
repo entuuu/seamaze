@@ -1,0 +1,23 @@
+60 runs
+
+evals (median, 3 seeds)
+variant                                           old 9c36985   neither   nowhite    nowood       dlr
+label                          function                                                              
+adaptive | tol=0.01 | int=1    Ellipsoid             204238.0  204238.0  210562.0  281877.0  267121.0
+adaptive | tol=0.01 | int=auto Ellipsoid             309043.0  309043.0  293012.0  480029.0  467228.0
+full | int=1                   Discus                 86904.0   86904.0  116926.0   86904.0  116926.0
+                               Ellipsoid             210698.0  210698.0  321963.0  210698.0  321963.0
+                               Rotated Ellipsoid     231489.0  231489.0  122842.0  231489.0  122842.0
+
+mean_rank (median, 3 seeds)
+variant                                           old 9c36985  neither  nowhite  nowood    dlr
+label                          function                                                       
+adaptive | tol=0.01 | int=1    Ellipsoid                  4.0      4.0      4.2    23.3   20.1
+adaptive | tol=0.01 | int=auto Ellipsoid                  4.5      4.5      5.1    19.0   19.1
+full | int=1                   Discus                   100.0    100.0    100.0   100.0  100.0
+                               Ellipsoid                100.0    100.0    100.0   100.0  100.0
+                               Rotated Ellipsoid        100.0    100.0    100.0   100.0  100.0
+
+neither == old 9c36985 exactly: 15 / 15
+
+[exited with code 0]
