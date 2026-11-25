@@ -135,7 +135,7 @@ def plot_ratio(s, title):
     leg_ax = axes.flat[-1]
     leg_ax.axis('off')
     leg_ax.legend(h, l, loc='center left', fontsize=9)
-    fig.suptitle(title, x=0.01, ha='left', fontsize=11.5, color=INK)
+    fig.suptitle(title, x=0.01, ha='left', fontsize=10.5, color=INK)
     fig.text(0.01, 0.005, 'Verhältnis der Mediane erfolgreicher Läufe (5 '
              'Seeds, Rosenbrock 10); k/N: nicht alle Läufe erfolgreich (CMA-ES auf '
              'Rosenbrock: 8/10 bei λ=17, 9/10 bei λ=34).\nSphere ohne Panel: '
@@ -169,10 +169,10 @@ def plot_rastrigin(s, title):
 
 
 TITLES = {
-    'ratio': ('Stufe B: DLR folgt CMA-ES über λ, außer auf dem Rotated '
-              'Ellipsoid, wo der Abstand mit λ wächst'),
-    'rastrigin': ('Rastrigin: größeres λ hilft CMA-ES und DLR gleich '
-                  '(kein Lauf erreicht 1e-8)'),
+    'ratio': ('Stufe B: DLR Standard folgt CMA-ES auf Bent-Cigar und Discus; '
+              'auf dem Ellipsoid sinkt der Abstand mit λ, auf dem Rotated '
+              'Ellipsoid wächst er'),
+    'rastrigin': ('Größeres λ senkt f bei CMA-ES und DLR ähnlich; kein Erfolg'),
     }
 
 

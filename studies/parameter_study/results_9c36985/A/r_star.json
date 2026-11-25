@@ -1,0 +1,8 @@
+{
+ "Sphere": 1,
+ "Bent-Cigar": 1,
+ "Discus": 1,
+ "Ellipsoid": 1,
+ "Rotated Ellipsoid": 50,
+ "Rosenbrock": 5
+}

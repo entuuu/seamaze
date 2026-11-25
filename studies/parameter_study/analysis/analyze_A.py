@@ -254,14 +254,14 @@ def plot_traces(title):
 
 # Plot titles state the finding; set after looking at the data
 TITLES = {
-    'ladder': ('Mit Intervall 1 liegt DLR bei CMA-ES (Ausnahme Rotated '
-               'Ellipsoid, 3,5x); das adaptive Intervall kostet beim vollen '
-               'Rang bis Faktor 4,8'),
-    'fixed_rank': ('Das adaptive Intervall wächst mit dem Rang und macht hohe '
-                   'Ränge teuer; mit Intervall 1 hängt vor allem der Rotated '
-                   'Ellipsoid vom Rang ab'),
-    'traces': ('Die Standardeinstellung hält Rang und Update-Intervall klein '
-               '(Seed 0)'),
+    'ladder': ('Voller Rang mit Intervall 1 braucht 0,7-1,0x so viel wie '
+               'CMA-ES (Rotated Ellipsoid 3,5x); das adaptive Intervall '
+               'kostet bis Faktor 4,8'),
+    'fixed_rank': ('Das adaptive Intervall macht hohe Ränge teuer; mit '
+                   'Intervall 1 helfen hohe Ränge auf Rotated Ellipsoid und '
+                   'Rosenbrock'),
+    'traces': ('Der Rang wächst auf dem Ellipsoid bis 36 und bei Rosenbrock im '
+               'lokalen Minimum bis 18 (Standardeinstellung, Seed 0)'),
     }
 FIXED_RANK_FUNCS = ['Bent-Cigar', 'Discus', 'Ellipsoid', 'Rotated Ellipsoid',
                     'Rosenbrock']

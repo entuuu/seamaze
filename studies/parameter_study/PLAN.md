@@ -49,11 +49,10 @@ Rang und Toleranz gibt es nur in DLR. Sie werden gegen den vollen Rang
 2. Branch `parameter-study`. Er enthält upstream `9c36985` (v0.0.13) per
    Merge. Commits nur auf Wunsch, nie auf `master`. Nie nach `upstream`
    pushen (Push-URL ist gesperrt), nie force-pushen.
-3. **CMA-ES-Vergleiche nur gegen `CMA-ES korr.`**
-   (`variants/cmaes_path_variant.py`). Die Bibliotheks-`CMAES` aktualisiert
-   $p_\sigma$ mit $D^{-1}B^\top y$ statt $C^{-1/2}y=BD^{-1}B^\top y$. Richtig
-   wäre Hansen, arXiv:1604.00772, Gl. (31). Der Fehler besteht auch in
-   v0.0.13 `[code]`.
+3. **CMA-ES-Bezug ist die Bibliotheks-`CMAES`.** Sie enthält seit `ec782a1` die
+   Korrektur des $p_\sigma$-Pfads (Hansen, arXiv:1604.00772, Gl. (31)) und ist
+   bitgleich mit der früheren Kopie (`archiv_9c36985/variants/`). Das Label
+   `CMA-ES korr.` bleibt, damit fertige Läufe erkannt werden.
 4. Keine rotierten Zusatzfunktionen (Klasse `Rotated` in `study.py`). Nur
    auf ausdrücklichen Wunsch.
 5. Nie zwei Studienläufe gleichzeitig. Dieser Rechner: Ryzen 5 2600, 6
@@ -72,7 +71,7 @@ Rang und Toleranz gibt es nur in DLR. Sie werden gegen den vollen Rang
 
 | Größe | Wert | Begründung |
 |---|---|---|
-| Code-Stand | seamaze v0.0.13 (`9c36985`) | aktueller upstream-Stand |
+| Code-Stand | seamaze `ec782a1` (upstream develop) | CMA-ES-Fix und Whitening, ohne Woodbury-Regularisierung (Abschnitt 10) |
 | Dimension | $n=100$ | wie bisher; Skalierung höchstens am Ende (Stufe E) |
 | Ziel | $f<10^{-8}$ | Erfolg |
 | Budget | $3\cdot10^4\,n=3\cdot10^6$ Evaluierungen | Mit $\lambda$ bis $8\times$ reichte $10^4n$ nicht (v0.0.12: Rosenbrock $\lambda=136$ 1/5, Budgetende) |
@@ -431,62 +430,55 @@ Fortsetzen: denselben Befehl erneut starten.
 
 ## 10. Ergebnisse (laufend ergänzen)
 
-> **Code-Stand der Stufen A und B: upstream `9c36985`.** Am 25.11.2026 wurde
-> `upstream/develop` (`0b77d7d`) gemergt: CMA-ES-Pfad korrigiert, Bootstrap der
-> Rangwahl geweißt, Woodbury-Regularisierung. Nicht mit neuen Läufen mischen:
-> Die Labels sind gleich, fertige Läufe würden übersprungen. Vor jedem neuen
-> Lauf `results/A` und `results/B` archivieren.
-> `variants/make_cmaes_variant.py` nicht mehr ausführen: Die Bibliothek
-> enthält die Korrektur, der Patch würde $B$ doppelt anwenden.
+> **Code-Stand: upstream `ec782a1`** (seit 25.11.2026, vom Nutzer gewählt).
+> `seamaze/` und `tests/` sind auf diesen Stand gesetzt, obwohl der Branch
+> `0b77d7d` gemergt hat: Die Woodbury-Regularisierung aus `968ee8f` liefert
+> bei Null-Eigenwerten im Kern falsche Werte
+> (`diagnostics/version_0b77d7d/`).
+>
+> Läufe mit adaptivem Rang in A (80) und B (130) sind auf `ec782a1` neu
+> gerechnet, alle übrigen stammen von `9c36985`. Für diese ist der Code
+> gleich: 72 von 72 Kontrolläufen bitgleich
+> (`diagnostics/version_ec782a1/`). Alter Stand: `results_9c36985/`.
 
-### Stufe A (abgeschlossen 18.11.2026, 620 Läufe, 68 min)
+### Stufe A (620 Läufe; adaptive Läufe neu gerechnet 25.11.2026)
 
 Dateien: `results/A/A_table.txt`, `A_summary.csv`, `r_star.json`,
-`plots/ladder.png`, `plots/fixed_rank.png`, `plots/traces_default.png`.
+`plots/`. Alles `[numerical]`, soweit nicht anders markiert.
 
-- Mit Intervall 1 ist DLR mit vollem Rang gleich CMA-ES korr. (0,96–1,00×),
-  außer Ellipsoid 0,68× und Rotated Ellipsoid 3,45× (wie v0.0.12, ψ-Befund).
-- Das adaptive Intervall ist der größte Kostenfaktor: beim vollen Rang
-  (Intervall 6) Bent-Cigar 2,5×, Discus 4,2×, Ellipsoid 4,8×, Rosenbrock
-  1,7× gegenüber Intervall 1. Bei festem Rang wächst der Faktor mit dem Rang
-  (Intervall 2–4). Bei adaptivem Rang: Ellipsoid 1,50×, Rosenbrock 1,36×,
-  sonst ≈ 1.
-- Neue Rangwahl (v0.0.13) bleibt klein: mittlerer Rang 1,0–4,8 (Rastrigin
-  5,9). Auf dem Ellipsoid trifft sie mit Intervall 1 den besten festen Rang
-  (0,96×); v0.0.12 wählte dort ~60.
-- Rotated Ellipsoid: Rang 4,7 statt der nötigen ~50–100; adaptiv / bester
-  fester Rang 1,36× (Intervall 1), 1,09× (auto), also (b).
-- Rosenbrock: Seeds 0, 3, 4 scheitern bei r = 1 und adaptivem Rang (beide
-  7/10); feste Ränge ≥ 2 schaffen 8–10/10, CMA-ES korr. 8/10. Bei 10 Seeds
-  sind Unterschiede von 1–3 Erfolgen nicht belastbar.
-- Rastrigin: alle Konfigurationen 0/5, Median f 241–270, also (c).
-- r* (adaptives Intervall): Sphere, Bent-Cigar, Discus, Ellipsoid 1;
-  Rotated Ellipsoid 50; Rosenbrock 5.
+- Voller Rang mit Intervall 1 gegen CMA-ES: 0,96–1,00×, außer Ellipsoid 0,68×
+  und Rotated Ellipsoid 3,45×, also (a).
+- Das adaptive Intervall kostet beim vollen Rang (Intervall 6) Bent-Cigar
+  2,5×, Discus 4,2×, Ellipsoid 4,8×, Rosenbrock 1,7×; bei festem Rang wächst
+  der Faktor mit dem Rang, also (b). Vergleich mit CMA-ES in Stufe E.
+- Rangwahl (Whitening): Auf dem Ellipsoid wächst der mittlere Rang auf 19
+  (adaptives Intervall) bzw. 24 (Intervall 1), vor dem Whitening ~4–5. Das
+  kostet 2,25× bzw. 1,32× gegenüber r = 1, und die Laufzeit steigt von 17 auf
+  120 s (grobe Zeiten), also (b).
+- Rotated Ellipsoid: Rang 4–5; adaptiv / bester fester Rang (r = 50) 1,21×
+  (auto) bzw. 1,38× (Intervall 1), also (b).
+- Rosenbrock: adaptiv 7/10 wie r = 1, feste Ränge ≥ 2 8–10/10, CMA-ES 8/10.
+  Bei 10 Seeds nicht belastbar. Mit Intervall 1 sinken die Evaluierungen mit
+  dem festen Rang bis auf CMA-ES-Niveau.
+- Rastrigin: alle 0/5, Median f 241–270, also (c).
+- r* (adaptives Intervall) unverändert: Rotated Ellipsoid 50, Rosenbrock 5,
+  sonst 1.
 
-### Stufe B (abgeschlossen 18.11.2026, 495 Läufe, 47 min)
+### Stufe B (495 Läufe; adaptive Läufe neu gerechnet 25.11.2026)
 
-Dateien: `results/B/B_table.txt`, `B_summary.csv`, `plots/ratio.png`,
-`plots/rastrigin.png`. λ = 17 aus Stufe A.
+Dateien: `results/B/B_table.txt`, `B_summary.csv`, `plots/`.
 
-- Sphere, Bent-Cigar, Discus, Ellipsoid: DLR mit adaptivem Rang und r*
-  reagiert auf λ wie CMA-ES korr. (Verhältnis 0,96–1,08 über λ = 17…136),
-  also (c). Auf dem Ellipsoid schrumpft der Vorteil von r = 1 mit λ
-  (0,69 → 0,84).
-- Voller Rang mit adaptivem Intervall (5–6) kostet 2–4× bei jedem λ, leicht
-  fallend mit λ (Intervall sinkt ab λ = 68 von 6 auf 5).
-- Rotated Ellipsoid: DLR / CMA-ES wächst mit λ von ~5 auf 8,4–9,6, für
-  vollen Rang, r* = 50 und adaptiven Rang ähnlich. Das spricht gegen Rangwahl
-  und Intervall als Ursache und für die Darstellung (a), ist aber nur eine
-  Vermutung: Für λ > 17 gibt es keinen DLR-Lauf mit Intervall 1.
-- Rosenbrock: λ ≥ 34 beseitigt die Misserfolge des adaptiven Rangs
-  (7/10 → 10/10). DLR / CMA-ES 1,3–1,9×; beim adaptiven Rang sinkt der
-  Abstand mit λ (1,63 → 1,28).
-- Rastrigin: Median f fällt mit λ bei allen ähnlich (≈ 270 → 4–8 bei
-  λ = 544), kein Erfolg, also (c). DLR adaptiv liegt bei λ = 34…136
-  12–28 % über CMA-ES (5 Seeds, Streuung nicht geprüft). Der adaptive Rang steigt erst bei
-  λ ≥ 272 (19 bzw. 38).
-- Der adaptive Rang hängt auf den glatten Funktionen kaum von λ ab (z. B.
-  Ellipsoid 4,0–4,8). Die Vermutung, die λ-abhängige Bootstrap-Schwelle
-  ändere den Rang, ist dort nicht bestätigt.
-- Laufzeit: Größeres λ verkürzt sie auf Ellipsoid und Discus (DLR adaptiv
-  Ellipsoid 17 s → 8 s), auf Rotated Ellipsoid und Rosenbrock kaum.
+- Sphere, Bent-Cigar, Discus: DLR Standard / CMA-ES 0,97–1,01 über
+  λ = 17…136, also (c). Voller Rang (Intervall 5–6) dort bis 4,1×.
+- Ellipsoid: DLR Standard / CMA-ES 1,56 → 1,32, r* = 1 0,69 → 0,84. Der
+  adaptive Rang fällt mit λ von 19 auf 9,5. Die Vermutung, λ ändere über die
+  Bootstrap-Schwelle den Rang, passt hier dazu `[conjecture]`: den Mechanismus
+  habe ich nicht getrennt gemessen.
+- Rotated Ellipsoid: der Abstand wächst mit λ, Standard 5,8 → 10,1, voller
+  Rang 4,9 → 8,4, r* = 50 4,8 → 9,3. Spricht für die Darstellung (a), bleibt
+  Vermutung: für λ > 17 gibt es keinen DLR-Lauf mit Intervall 1.
+- Rosenbrock: ab λ = 34 schafft DLR Standard 10/10 (vorher 7/10); DLR /
+  CMA-ES 1,68 → 1,20.
+- Rastrigin: kein Erfolg, f fällt mit λ bei allen ähnlich, also (c); DLR
+  Standard liegt ab λ = 34 12–28 % über CMA-ES, bei λ = 544 74 % (5 Seeds,
+  nicht belastbar). Der Rang steigt bei λ ≥ 272 nicht mehr (2–3 statt 19/38).

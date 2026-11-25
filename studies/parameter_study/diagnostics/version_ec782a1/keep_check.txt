@@ -1,0 +1,4 @@
+﻿72 runs, 72 matched, bitwise identical 72
+Empty DataFrame
+Columns: [label, function, iterations_x, iterations_y, f_best_x, f_best_y]
+Index: []

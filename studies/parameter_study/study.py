@@ -37,7 +37,7 @@ from numba import njit
 from seamaze.benchmarks import (
     BentCigar, Discus, Ellipsoid, Rastrigin, Rosenbrock, RotatedEllipsoid,
     Sphere)
-from seamaze.optimizers import DLRCMAES
+from seamaze.optimizers import CMAES, DLRCMAES
 
 # %% Global settings (PLAN.md, section 3)
 
@@ -99,7 +99,7 @@ def make_label(solver, lam, s0, interval, rank=None, tol=None):
 
 
 def cma(group, funcs, lam=LAM0, s0=S0_DEFAULT, interval=1):
-    """Corrected CMA-ES (variants/cmaes_path_variant.py). interval=None:
+    """Library CMA-ES (path fix included since ec782a1). interval=None:
     library default (ceil(sqrt(1/c_c)) = 6 at n = 100)."""
     kw = {'_solver': 'cmaes_fixed', 'number_of_individuals': lam}
     if interval is not None:
@@ -282,8 +282,10 @@ def task_key(task):
 def _solver_class(name):
     """Map a solver key to its class (variants are imported lazily)."""
     if name == 'cmaes_fixed':
-        from cmaes_path_variant import CMAES as CMAESFixed
-        return CMAESFixed
+        # Library CMAES contains the step-size path fix since upstream
+        # ec782a1; bitwise identical to the former corrected copy
+        # (archiv_9c36985/variants), so the label 'CMA-ES korr.' is kept.
+        return CMAES
     if name.startswith('dlr_'):
         import importlib
         return importlib.import_module(f'dlr_variant_{name[4:]}').DLRCMAES
