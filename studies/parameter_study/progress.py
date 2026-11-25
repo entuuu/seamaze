@@ -30,6 +30,7 @@ from matplotlib.colors import LinearSegmentedColormap
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / 'results'
+CSV = HERE / 'csv_data' / 'results'     # git-ignored raw data
 REFRESH = 20
 INK, MUTED = '#1f1f1e', '#6b6a63'
 CMAP = LinearSegmentedColormap.from_list('prog', ['#f0efec', '#86b6ef',
@@ -80,7 +81,7 @@ def draw(fig, stage, tasks):
     labels = list(dict.fromkeys(t[0] for t in tasks))
     funcs = list(dict.fromkeys(t[1] for t in tasks))
     folder = RESULTS / stage
-    csv = folder / f'{stage}.csv'
+    csv = CSV / stage / f'{stage}.csv'
     df = (pd.read_csv(csv) if csv.exists()
           else pd.DataFrame(columns=['label', 'function', 'success']))
     seeds_per = set(tasks)

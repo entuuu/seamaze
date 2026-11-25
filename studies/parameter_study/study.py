@@ -339,7 +339,7 @@ TRACE_COLS = ('iteration', 'evals', 'f_best', 'sigma', 'rank', 'interval',
 def _trace_path(group, label, fname, seed):
     safe = (label.replace(' | ', '__').replace(' ', '_').replace('=', '-')
             .replace('.', 'p'))
-    return (HERE / 'results' / 'traces' / group /
+    return (HERE / 'csv_data' / 'results' / 'traces' / group /
             f'{fname.replace(" ", "_")}__{safe}__s{seed}.csv')
 
 

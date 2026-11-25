@@ -1,6 +1,6 @@
 """Stage A analysis (rank ladder, PLAN.md stage A).
 
-Outputs (results/A/):
+Outputs (results/A/, CSV in csv_data/results/A/):
     A_summary.csv     per (label, function): k/N, median evals, ERT, time,
                       mean rank, mean interval
     A_table.txt       ladder table, attribution factors, interval factors,
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (CMA_GRAY, COLOR_AUTO, COLOR_INT1, FUNC_COLOR,
+from common import (CMA_GRAY, CSV, COLOR_AUTO, COLOR_INT1, FUNC_COLOR,
                     FUNC_ORDER, INK, MUTED, RESULTS, SMOOTH, bounds, fmt_k,
                     load, log_axis, plt, style, summarize)
 import numpy as np
@@ -227,12 +227,12 @@ def plot_traces(title):
     label = 'DLR__lam-17__s0-0p3__adaptive__tol-0p01__int-auto'
     # Sphere stays at rank 1 and interval 1 throughout: panel would be empty
     funcs = [f for f in FUNC_ORDER if f != 'Sphere'
-             and (RESULTS / 'traces' / 'A' /
+             and (CSV / 'traces' / 'A' /
                  f'{f.replace(" ", "_")}__{label}__s0.csv').exists()]
     fig, axes = plt.subplots(2, len(funcs), figsize=(2.2 * len(funcs), 4.6),
                              sharex='col', squeeze=False)
     for j, f in enumerate(funcs):
-        t = pd.read_csv(RESULTS / 'traces' / 'A' /
+        t = pd.read_csv(CSV / 'traces' / 'A' /
                         f'{f.replace(" ", "_")}__{label}__s0.csv')
         col = FUNC_COLOR[f]
         axes[0, j].plot(t.evals, t['rank'], color=col, lw=1.5)
@@ -273,7 +273,7 @@ def main():
     df = load('A')
     s = summarize(df).merge(
         df[['label', 'rank', 'interval']].drop_duplicates(), on='label')
-    s.to_csv(OUT / 'A_summary.csv', index=False)
+    s.to_csv(CSV / 'A' / 'A_summary.csv', index=False)
 
     lines, r_star = tables(s)
     fails = df[df.success == 0].groupby(['function', 'stop']).size()

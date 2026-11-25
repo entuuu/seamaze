@@ -3,7 +3,7 @@
 Combines stage B with the lambda = 17 runs of stage A (CMA-ES interval 1;
 DLR full rank, adaptive rank and r* with adaptive interval).
 
-Outputs (results/B/):
+Outputs (results/B/, CSV in csv_data/results/B/):
     B_summary.csv   per (function, configuration, lambda)
     B_table.txt     evaluations, successes, ratio DLR / CMA-ES, time, mean
                     rank and interval; Rastrigin median f
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (AQUA, BLUE, CMA_GRAY, INK, MUTED, ORANGE, RESULTS,
+from common import (AQUA, BLUE, CMA_GRAY, CSV, INK, MUTED, ORANGE, RESULTS,
                     SMOOTH, fmt_k, load, log_axis, plt, style, summarize)
 import numpy as np
 import pandas as pd
@@ -181,7 +181,7 @@ def main():
     PLOTS.mkdir(parents=True, exist_ok=True)
     df, r_star = combined()
     s = summarize(df, ('function', 'cfg', 'lam'))
-    s.to_csv(OUT / 'B_summary.csv', index=False)
+    s.to_csv(CSV / 'B' / 'B_summary.csv', index=False)
     lines = table(s, r_star)
     (OUT / 'B_table.txt').write_text('\n'.join(lines) + '\n',
                                      encoding='utf-8')

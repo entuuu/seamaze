@@ -3,7 +3,7 @@
 Combines stage C with the s0 = 0.3 runs of stage A (CMA-ES interval 1; DLR
 full rank and adaptive rank with adaptive interval).
 
-Outputs (results/C/):
+Outputs (results/C/, CSV in csv_data/results/C/):
     C_summary.csv   per (function, configuration, s0)
     C_table.txt     evaluations, successes, ratio DLR / CMA-ES, spread over
                     s0, seed ranges, mean rank and interval, final rank;
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (BLUE, CMA_GRAY, INK, MUTED, ORANGE, RESULTS, SMOOTH,
+from common import (BLUE, CMA_GRAY, CSV, INK, MUTED, ORANGE, RESULTS, SMOOTH,
                     fmt_k, load, log_axis, plt, style, summarize)
 import numpy as np
 import pandas as pd
@@ -61,7 +61,7 @@ def trace(func, s0):
     lab = f'DLR | lam=17 | s0={s0:g} | adaptive | tol=0.01 | int=auto'
     name = (lab.replace(' | ', '__').replace(' ', '_').replace('=', '-')
             .replace('.', 'p'))
-    return pd.read_csv(RESULTS / 'traces' / group /
+    return pd.read_csv(CSV / 'traces' / group /
                        f"{func.replace(' ', '_')}__{name}__s0.csv")
 
 
@@ -230,7 +230,7 @@ def main():
     PLOTS.mkdir(parents=True, exist_ok=True)
     df = combined()
     s = summarize(df, ('function', 'cfg', 's0'))
-    s.to_csv(OUT / 'C_summary.csv', index=False)
+    s.to_csv(CSV / 'C' / 'C_summary.csv', index=False)
     lines = table(df, s)
     (OUT / 'C_table.txt').write_text('\n'.join(lines) + '\n',
                                      encoding='utf-8')

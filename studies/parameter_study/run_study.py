@@ -7,8 +7,9 @@ Usage (from studies/parameter_study):
 
 Stages: see study.STAGES (A, B, C, D, E, E_timing). Seeds per function come
 from study.SEEDS; max_seeds caps them (e.g. 1 for a quick check).
-Results: results/<stage>/<stage>.csv, console output to
-results/logs/<stage>.log (redirect), traces to results/traces/<stage>/.
+Results: csv_data/results/<stage>/<stage>.csv, console output to
+results/logs/<stage>.log (redirect), traces to
+csv_data/results/traces/<stage>/ (csv_data/ is git-ignored).
 
 While a stage runs, Windows is asked not to enter sleep (only for the
 lifetime of this process; no power settings are changed).
@@ -35,6 +36,7 @@ from study import build_tasks, run_single, task_key, dlr, cma
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / 'results'
+CSV = HERE / 'csv_data' / 'results'     # git-ignored raw data
 
 # Expensive functions first for better load balancing
 ORDER = {'Rastrigin': 0, 'Ellipsoid': 1, 'Rosenbrock': 2,
@@ -61,7 +63,8 @@ def keep_awake(on):
 def run_stage(stage, workers, max_seeds):
     folder = RESULTS / stage
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f'{stage}.csv'
+    path = CSV / stage / f'{stage}.csv'
+    path.parent.mkdir(parents=True, exist_ok=True)
     done = load_done(path)
     all_tasks = build_tasks(stage, max_seeds)
     # Manifest for progress.py (avoids importing the library there)

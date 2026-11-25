@@ -12,6 +12,7 @@ from matplotlib.ticker import FixedLocator, NullLocator
 
 HERE = Path(__file__).resolve().parents[1]
 RESULTS = HERE / 'results'
+CSV = HERE / 'csv_data' / 'results'     # git-ignored raw data
 
 FUNC_ORDER = ['Sphere', 'Bent-Cigar', 'Discus', 'Ellipsoid',
               'Rotated Ellipsoid', 'Rosenbrock', 'Rastrigin']
@@ -59,7 +60,7 @@ def parse_label(label):
 
 
 def load(stage):
-    df = pd.read_csv(RESULTS / stage / f'{stage}.csv')
+    df = pd.read_csv(CSV / stage / f'{stage}.csv')
     meta = pd.DataFrame([parse_label(l) for l in df['label']])
     return pd.concat([df.reset_index(drop=True), meta], axis=1)
 

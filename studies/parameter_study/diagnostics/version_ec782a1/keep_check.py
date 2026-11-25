@@ -25,8 +25,8 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(5) as pool:
         n = pd.DataFrame(list(pool.map(run, tasks)))
     kw = dict(float_precision='round_trip')
-    o = pd.concat([pd.read_csv('results/A/A.csv', **kw),
-                   pd.read_csv('results/B/B.csv', **kw)])
+    o = pd.concat([pd.read_csv('csv_data/results/A/A.csv', **kw),
+                   pd.read_csv('csv_data/results/B/B.csv', **kw)])
     m = n.merge(o, on=['label', 'function', 'seed'])
     m['same'] = (m.iterations_x == m.iterations_y) & (m.f_best_x == m.f_best_y)
     print(f'{len(tasks)} runs, {len(m)} matched, bitwise identical '

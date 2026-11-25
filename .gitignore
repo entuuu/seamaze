@@ -134,3 +134,6 @@ flowcharts/
 # ==================================================
 !studies/parameter_study/results/logs/
 !studies/parameter_study/results/logs/*.log
+
+# Parameter study: raw CSV data (results and traces), kept locally only
+studies/parameter_study/csv_data/

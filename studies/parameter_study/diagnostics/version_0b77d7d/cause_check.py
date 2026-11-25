@@ -81,8 +81,8 @@ if __name__ == '__main__':
     print(len(tasks), 'runs', flush=True)
     with ProcessPoolExecutor(5) as pool:
         d = pd.DataFrame(list(pool.map(run, tasks)))
-    d.to_csv(OUT / 'cause_check.csv', index=False)
-    a = pd.read_csv('results/A/A.csv', float_precision='round_trip')
+    d.to_csv('csv_data/diagnostics/version_0b77d7d/cause_check.csv', index=False)
+    a = pd.read_csv('csv_data/results/A/A.csv', float_precision='round_trip')
     a = a[a.label.isin(d.label) & (a.seed < 3)].assign(variant='old 9c36985')
     al = pd.concat([a, d])
     al['label'] = al.label.str.replace('DLR | lam=17 | s0=0.3 | ', '')

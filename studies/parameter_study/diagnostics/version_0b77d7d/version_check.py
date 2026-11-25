@@ -39,10 +39,10 @@ def main():
     print(len(tasks), 'runs', flush=True)
     with ProcessPoolExecutor(5) as pool:
         new = pd.DataFrame(list(pool.map(run, tasks)))
-    new.to_csv(OUT / 'version_check.csv', index=False)
+    new.to_csv('csv_data/diagnostics/version_0b77d7d/version_check.csv', index=False)
 
-    old = pd.concat([pd.read_csv("results/A/A.csv", float_precision="round_trip"),
-                     pd.read_csv("results/B/B.csv", float_precision="round_trip")])
+    old = pd.concat([pd.read_csv("csv_data/results/A/A.csv", float_precision="round_trip"),
+                     pd.read_csv("csv_data/results/B/B.csv", float_precision="round_trip")])
     m = new.merge(old, on=['label', 'function', 'seed'],
                   suffixes=('_n', '_o'))
     m['same'] = ((m.iterations_n == m.iterations_o)

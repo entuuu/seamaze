@@ -365,8 +365,10 @@ teuersten Einzelläufe dauerten:
   4,3 ms mit vollem Rang, 1,4 ms mit adaptivem Rang und 1,9 ms bei CMA-ES
   korr.
 
-Ergebnisse nach `results/<stufe>/<stufe>.csv`, Logs nach `results/logs/`,
-Verläufe nach `results/traces/<stufe>/`.
+Ergebnisse nach `csv_data/results/<stufe>/<stufe>.csv`, Logs nach `results/logs/`,
+Verläufe nach `csv_data/results/traces/<stufe>/`. `csv_data/` (alle CSV-Dateien,
+auch die der archivierten Stände, in gleicher Ordnerstruktur) steht in
+`.gitignore` und liegt nur lokal; Skripte in `archiv_*` kennen den Ordner nicht.
 
 ## 6. Plots (gilt für alle Stufen)
 
