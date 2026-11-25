@@ -431,10 +431,11 @@ Fortsetzen: denselben Befehl erneut starten.
 ## 10. Ergebnisse (laufend ergänzen)
 
 > **Code-Stand: upstream `ec782a1`** (seit 25.11.2026, vom Nutzer gewählt).
-> `seamaze/` und `tests/` sind auf diesen Stand gesetzt, obwohl der Branch
-> `0b77d7d` gemergt hat: Die Woodbury-Regularisierung aus `968ee8f` liefert
-> bei Null-Eigenwerten im Kern falsche Werte
-> (`diagnostics/version_0b77d7d/`).
+> Neuere upstream-Commits sind bewusst nicht gemergt: Die
+> Woodbury-Regularisierung aus `968ee8f` liefert bei Null-Eigenwerten im Kern
+> falsche Werte (`diagnostics/version_0b77d7d/`). `7e9f4a4` enthält außerdem
+> ~5100 versehentlich eingecheckte Dateien (`rank_rule_study/`).
+> Sicherung des alten Branches: `backup/parameter-study-0b77d7d` (lokal).
 >
 > Läufe mit adaptivem Rang in A (80) und B (130) sind auf `ec782a1` neu
 > gerechnet, alle übrigen stammen von `9c36985`. Für diese ist der Code
