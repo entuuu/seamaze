@@ -21,7 +21,7 @@ Stand 26.11.2026, Code `ec782a1`. Notiz zur Parameterstudie, Stufe E
 
 ## 1. Was der Code macht `[code]`
 
-`DLRCMAES.tell` (`seamaze/optimizers/_dlrcmaes.py`, ab Zeile 618):
+`DLRCMAES.tell` (`seamaze/optimizers/_dlrcmaes.py`, ab Zeile 606):
 
 1. Jede Generation: `_tell` aktualisiert $m$, $p_\sigma$, $\sigma$ und $p_c$
    aus den Schritten `self._steps` dieser Generation.
