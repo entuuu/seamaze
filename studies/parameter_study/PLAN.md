@@ -517,3 +517,35 @@ Median der Evaluierungen über $\sigma_0$ = 0,001…3 × Breite.
   über 5 Seeds (Endrang-Median 8 / 8 / 7 / 6 / 8 / 5) nicht monoton.
 - Zeiten über $\sigma_0$ nicht verglichen: $\sigma_0$ = 0,3 lief in Stufe A
   unter anderer Last.
+
+### Stufe D (240 Läufe, 26.11.2026, 68 min)
+
+Dateien: `results/D/D_table.txt`, `plots/heatmap.png`; CSV in
+`csv_data/results/D/`. Alles `[numerical]`, soweit nicht anders markiert.
+Bezug: fester Rang r* (Stufe A) beim selben λ, adaptives Intervall.
+
+- Keine Toleranz erreicht überall r* (Faktor ≤ 1,15): Der Ellipsoid braucht
+  tol ≥ 0,1 (1,00 / 1,03 bei λ = 17 / 68; bei 0,001 2,75 / 2,21), der Rotated
+  Ellipsoid tol = 0,001 (1,04 / 1,06; bei 0,1 1,41 / 1,58). Nach dem
+  Kriterium aus Stufe D also (b) strukturell: Die Funktionen ziehen die
+  Toleranz in entgegengesetzte Richtungen.
+- Mittlerer Rang über tol = 0,001 → 0,3: Ellipsoid 39,6 → 1,9, Rotated
+  Ellipsoid 8,6 → 1,9 (λ = 17). Das Intervall folgt dem Rang (3,6 → 1,0).
+  Ellipsoid bei 0,001 dauert 311 s statt 13 s.
+- λ = 68 senkt den Rang bei gleicher Toleranz (Ellipsoid 0,01: 19,3 → 14,0),
+  wie in Stufe B. Die beste Toleranz je Funktion ändert sich dadurch nicht.
+- Rosenbrock: λ = 17 bei jeder Toleranz 7/10, immer dieselben Seeds 0, 3, 4
+  ohne Erfolg (f = 3,987); r* = 5 hatte 10/10. Erfolgreiche Läufe brauchen
+  0,84–1,04× r*. λ = 68: 10/10, 0,74–0,91×.
+- Bent-Cigar: unabhängig von tol (Rang 1,6, Faktor 0,99–1,01).
+- Rastrigin: f am Ende je Seed für alle Toleranzen gleich. Seed 0: Der
+  Endwert ist nach 18190 von 3 Mio. Evaluierungen erreicht, bei Rang 1 und
+  $\sigma \approx 2{,}7\cdot10^{-6}$; die Toleranz wirkt erst danach. Bis
+  zur ersten Rangänderung sind Läufe mit verschiedener Toleranz identisch,
+  weil tol nur in die Rangwahl eingeht `[code]`.
+- Folge für den Aufbau `[numerical]` (Seed 0), für alle Seeds nicht
+  geprüft: Läufe, die in einem lokalen Minimum stecken (Rastrigin,
+  Rosenbrock-Fehlläufe), laufen wegen `tolerance = 0` bis zum Budget weiter.
+  Ränge und Zeiten dieser Läufe beschreiben vor allem die Stagnation. Das
+  betrifft die Rangangaben zu Rastrigin in A–C und den Titel „Rosenbrock im
+  lokalen Minimum bis 18" in Stufe A.
