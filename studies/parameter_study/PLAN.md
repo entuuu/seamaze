@@ -584,3 +584,27 @@ Zeitmessung `E_timing` steht noch aus; Aussagen zur Rechenzeit fehlen daher.
   aufwiegt, zeigt erst `E_timing`.
 - Rastrigin: kein Erfolg, Median f 249–307 ohne Muster; Endwert schon früh
   erreicht (siehe Stufe D).
+
+### Stufe E, Zeitmessung (60 Läufe, 26.11.2026, 26 min, 1 Prozess)
+
+Dateien: `results/E/E_table.txt` (letzter Block), `plots/tradeoff.png`.
+Seed 0, Läufe nacheinander, Rechner sonst unbelastet `[numerical]`. Nur ein
+Seed: Zeiten einzelner Läufe, keine Streuung.
+
+- Ellipsoid: DLR adaptiv 186 s (Intervall 1) bzw. 100 s (auto) gegen 7,5 s
+  bei r* = 1 und 28 s bei CMA-ES korr. Pro Iteration 11,5 ms (Intervall 1,
+  Rang bis 66) gegen 0,6 ms bei r = 1. Auf dem Ellipsoid kostet also vor
+  allem die Rangwahl Zeit, (b).
+- Automatisches Intervall beim vollen Rang (= 6) gegen Intervall 1:
+  Ellipsoid 64 s gegen 40 s (langsamer, weil 4,9× mehr Evaluierungen),
+  Rotated Ellipsoid 21 s gegen 43 s (schneller), Bent-Cigar 5,8 s gegen
+  6,6 s.
+- DLR adaptiv: auto spart gegenüber Intervall 1 auf dem Ellipsoid 46 % und
+  auf dem Rotated Ellipsoid 27 % Zeit, bei 1,71× bzw. 1,08× Evaluierungen
+  (Seed 0). Bent-Cigar: auto = 1.
+- Rotated Ellipsoid: CMA-ES korr. ist bei jedem Intervall am schnellsten
+  (5–6 s); DLR braucht 11–44 s.
+- Pro Iteration bei Intervall 1: CMA-ES korr. 1,5 ms, DLR voller Rang
+  3,1–3,3 ms. DLR mit vollem Rang ist bei $n=100$ also teurer als CMA-ES.
+- Die Zielfunktionen sind billig; die Zeiten messen den Aufwand des
+  Algorithmus. Bei teuren Zielfunktionen zählen die Evaluierungen.

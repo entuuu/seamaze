@@ -1,9 +1,8 @@
-"""Stage E analysis (update interval, PLAN.md stage E), evaluation part.
+"""Stage E analysis (update interval, PLAN.md stage E).
 
 Combines stage E (fixed intervals 2, 5, 10; CMA-ES with the library default
 interval) with the lambda = 17 runs of stage A (interval 1 and adaptive).
-The time trade-off plot needs the sequential timing stage E_timing and is
-not part of this script yet.
+Times only from the sequential timing stage E_timing (seed 0, 1 process).
 
 Outputs (results/E/, CSV in csv_data/results/E/):
     E_summary.csv   per (function, configuration, interval)
@@ -12,6 +11,8 @@ Outputs (results/E/, CSV in csv_data/results/E/):
     plots/interval.png  evaluations over the interval, one panel per function
     plots/rank.png      rank over evaluations, DLR adaptive (seed 0),
                         interval 1, auto and 10
+    plots/tradeoff.png  evaluations over wall time (E_timing), one point
+                        per interval
 
 Usage (from studies/parameter_study): python analysis/analyze_E.py
 """
@@ -22,13 +23,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (AQUA, BLUE, CMA_GRAY, CSV, INK, MUTED, ORANGE, RESULTS,
-                    SMOOTH, fmt_k, load, log_axis, plt, style, summarize)
+                    SMOOTH, fmt_k, load, log_axis, parse_label, plt, style,
+                    summarize)
 import numpy as np
 import pandas as pd
 
 OUT = RESULTS / 'E'
 PLOTS = OUT / 'plots'
 IVS = ['1', '2', '5', '10']
+TIMING_FUNCS = ['Ellipsoid', 'Rotated Ellipsoid', 'Bent-Cigar']
 CFG = ['cma', 'full', 'r*', 'adaptive']
 NAME = {'cma': 'CMA-ES korr.', 'full': 'DLR voller Rang',
         'r*': 'DLR fester Rang r*', 'adaptive': 'DLR adaptiver Rang'}
@@ -177,7 +180,75 @@ def plot_rank(title):
     plt.close(fig)
 
 
+def timing(r_star):
+    """Sequential timing runs (seed 0, 1 process), E_timing."""
+    t = pd.read_csv(CSV / 'E_timing' / 'E_timing.csv')
+    meta = pd.DataFrame([parse_label(lab) for lab in t.label])
+    t = pd.concat([t.reset_index(drop=True), meta], axis=1)
+    t = t.loc[:, ~t.columns.duplicated()]
+    is_rstar = t.apply(
+        lambda r: r['rank'] == f"r={r_star.get(r.function)}", axis=1)
+    t['cfg'] = t['rank'].where(~is_rstar, 'r*')
+    assert len(t) == 60 and t.success.all()
+    return t
+
+
+def timing_table(t):
+    lines = ['', '== Zeitmessung E_timing: Seed 0, 1 Prozess, nacheinander. '
+             'Wandzeit [s] / ms pro Iteration / Evaluierungen ==']
+    for f in TIMING_FUNCS:
+        lines.append(f'-- {f} --')
+        lines.append('Konfiguration | ' + ' | '.join(
+            f'int={k}' for k in IVS + ['auto']))
+        for c in CFG:
+            g = t[(t.function == f) & (t.cfg == c)].set_index('interval')
+            lines.append(f'{NAME[c]} | ' + ' | '.join(
+                f'{g.wall_time[k]:.1f} / {g.time_per_iter_ms[k]:.2f} / '
+                f'{fmt_k(g.evals[k])}' for k in IVS + ['auto']))
+    return lines
+
+
+def plot_tradeoff(t, title):
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.6))
+    mk_iv = {'1': 'o', '2': 's', '5': 'D', '10': 'v', 'auto': '*'}
+    for ax, f in zip(axes, TIMING_FUNCS):
+        for c in CFG:
+            col = STYLE[c][0]
+            g = t[(t.function == f) & (t.cfg == c)].set_index(
+                'interval').loc[IVS]
+            ax.plot(g.wall_time, g.evals, color=col, lw=1.2,
+                    ls=STYLE[c][1], label=NAME[c])
+            for k in IVS + ['auto']:
+                r = t[(t.function == f) & (t.cfg == c) &
+                      (t.interval == k)].iloc[0]
+                ax.plot(r.wall_time, r.evals, color=col, marker=mk_iv[k],
+                        ms=9 if k == 'auto' else 5, ls='none',
+                        mfc='white' if k == 'auto' else col, mew=1.4)
+        g = t[t.function == f]
+        log_axis(ax, 'x', g.wall_time.min() / 1.3, g.wall_time.max() * 1.3)
+        log_axis(ax, 'y', g.evals.min() / 1.3, g.evals.max() * 1.3)
+        ax.set_title(f, loc='left')
+        ax.set_xlabel('Wandzeit [s] (1 Prozess, Seed 0)')
+    axes[0].set_ylabel('Evaluierungen bis f < 1e-8')
+    h, lab = axes[0].get_legend_handles_labels()
+    from matplotlib.lines import Line2D
+    h += [Line2D([], [], color=MUTED, marker=mk_iv[k], ls='none',
+                 ms=9 if k == 'auto' else 5,
+                 mfc='white' if k == 'auto' else MUTED)
+          for k in IVS + ['auto']]
+    lab += [f'Intervall {k}' for k in IVS] + ['auto (CMA-ES: 6)']
+    fig.legend(h, lab, loc='lower center', ncol=9, fontsize=8,
+               bbox_to_anchor=(0.5, 0.0))
+    fig.suptitle(title, x=0.01, ha='left', fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0.08, 1, 0.94))
+    fig.savefig(PLOTS / 'tradeoff.png')
+    plt.close(fig)
+
+
 TITLES = {
+    'tradeoff': 'Stufe E: Auf dem Ellipsoid kostet der adaptive Rang die '
+                'meiste Zeit; das automatische Intervall spart beim vollen '
+                'Rang nur auf dem Rotated Ellipsoid deutlich Zeit',
     'interval': 'Stufe E: Seltene Updates kosten CMA-ES und DLR fast gleich '
                 'viel; nur auf dem Rotated Ellipsoid ist DLR unempfindlicher',
     'rank': 'Stufe E: Mit größerem Intervall bleibt der adaptive Rang '
@@ -193,11 +264,14 @@ def main():
     (CSV / 'E').mkdir(parents=True, exist_ok=True)
     s.to_csv(CSV / 'E' / 'E_summary.csv', index=False)
     lines = table(s, r_star)
+    t = timing(r_star)
+    lines += timing_table(t)
     (OUT / 'E_table.txt').write_text('\n'.join(lines) + '\n',
                                      encoding='utf-8')
     print('\n'.join(lines))
     plot_interval(s, TITLES['interval'])
     plot_rank(TITLES['rank'])
+    plot_tradeoff(t, TITLES['tradeoff'])
 
 
 if __name__ == '__main__':
