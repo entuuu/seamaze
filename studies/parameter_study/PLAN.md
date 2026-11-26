@@ -549,3 +549,38 @@ Bezug: fester Rang r* (Stufe A) beim selben λ, adaptives Intervall.
   Ränge und Zeiten dieser Läufe beschreiben vor allem die Stagnation. Das
   betrifft die Rangangaben zu Rastrigin in A–C und den Titel „Rosenbrock im
   lokalen Minimum bis 18" in Stufe A.
+
+### Stufe E, Evaluierungen (490 Läufe, 26.11.2026, 73 min)
+
+Dateien: `results/E/E_table.txt`, `plots/interval.png`, `plots/rank.png`;
+CSV in `csv_data/results/E/`. Alles `[numerical]`, soweit nicht anders
+markiert. Faktor = Evaluierungen bei Intervall $k$ / bei Intervall 1. Die
+Zeitmessung `E_timing` steht noch aus; Aussagen zur Rechenzeit fehlen daher.
+
+- **Umsetzung des Intervalls** `[code]` + `[paper]`: In seamaze entfällt in
+  übersprungenen Generationen das ganze Kovarianz-Update, in `CMAES._tell`
+  und `DLRCMAES._tell` gleich (`if self._opt_iter % self._update_interval ==
+  0`). Nur die Schritte der Update-Generation gehen ein. Hansen aktualisiert
+  $C$ in jeder Generation und verzögert nur die Eigenzerlegung (Tutorial,
+  B.2, S. 33; Anhang C, Zeilen 69–83, S. 36). Der Verlust durch große
+  Intervalle ist daher eine Eigenschaft dieser Umsetzung, nicht von CMA-ES
+  nach Hansen. Die Zuordnung „(c)" aus der Tabelle in Stufe E passt so nicht.
+- Faktor bei CMA-ES korr. ≈ DLR voller Rang ≈ r* ≈ adaptiv auf Bent-Cigar
+  (Intervall 10: 3,63–3,65), Discus (6,14–6,30) und Rosenbrock (voller Rang
+  2,09 wie CMA-ES 2,05; r* und adaptiv 2,6–2,7). Der Verlust ist also nicht
+  DLR-spezifisch.
+- Ellipsoid: voller Rang empfindlicher (Intervall 10: 6,88 gegen 4,89),
+  weil er bei Intervall 1 besser ist (211k gegen 308k); bei Intervall 10
+  liegen alle bei 1,33–1,50 Mio.
+- Rotated Ellipsoid: DLR relativ unempfindlicher (Intervall 10: voll 1,51,
+  r* 1,44, adaptiv 1,23 gegen CMA-ES 3,09). Absolut kostet Intervall 10
+  ähnlich viel: +139k (CMA-ES), +119k (voll), +111k (r*), +80k (adaptiv).
+- Rang: Mit größerem Intervall bleibt der adaptive Rang kleiner (Ellipsoid
+  23,6 → 14,9, Rotated Ellipsoid 5,1 → 1,4 bei Intervall 1 → 10).
+- DLR adaptiv mit automatischem Intervall gegen das beste feste Intervall
+  (immer 1): Sphere, Bent-Cigar, Discus 1,00 (auto = 1); Ellipsoid 1,70
+  (mittleres Intervall 2,57; fest 2 gibt 442k gegen auto 480k); Rotated
+  Ellipsoid 1,11; Rosenbrock 1,40 (beide 7/10). Ob die Zeitersparnis das
+  aufwiegt, zeigt erst `E_timing`.
+- Rastrigin: kein Erfolg, Median f 249–307 ohne Muster; Endwert schon früh
+  erreicht (siehe Stufe D).

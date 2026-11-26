@@ -1,0 +1,91 @@
+Stufe E, n = 100, lambda = 17, s0 = 0.3. Intervall 1 und auto aus Stufe A. auto: DLR rangabhaengig, CMA-ES korr. Bibliotheksstandard 6.
+Evaluierungen bis f < 1e-8 (Median erfolgreicher Laeufe), [k/N] wenn nicht alle erfolgreich. Faktor = Intervall k / Intervall 1.
+
+== Sphere (r* = 1) ==
+Konfiguration | int=1 | int=2 | int=5 | int=10 | int=auto
+CMA-ES korr. | 12.1k | 11.8k | 12.3k | 12.0k | 12.1k
+DLR voller Rang | 11.7k | 11.9k | 12.0k | 11.9k | 11.9k
+DLR fester Rang r* | 11.9k | 12.1k | 12.0k | 12.1k | 11.9k
+DLR adaptiver Rang | 11.9k | 12.1k | 12.0k | 12.1k | 11.9k
+  Faktor cma | 0.97 | 1.01 | 0.99 | 1.00
+  Faktor full | 1.02 | 1.03 | 1.02 | 1.02
+  Faktor r* | 1.01 | 1.00 | 1.01 | 1.00
+  Faktor adaptive | 1.01 | 1.00 | 1.01 | 1.00
+  adaptive: mittleres Intervall bei auto | 1.00
+  r*: mittleres Intervall bei auto | 1.00
+  adaptiv: mittlerer Rang | 1.0 | 1.0 | 1.0 | 1.0 | 1.0
+
+== Bent-Cigar (r* = 1) ==
+Konfiguration | int=1 | int=2 | int=5 | int=10 | int=auto
+CMA-ES korr. | 36.9k | 47.6k | 80.4k | 133.7k | 91.7k
+DLR voller Rang | 36.4k | 47.5k | 80.1k | 132.8k | 91.2k
+DLR fester Rang r* | 36.7k | 47.6k | 80.7k | 133.8k | 36.7k
+DLR adaptiver Rang | 36.6k | 47.9k | 80.9k | 133.4k | 36.6k
+  Faktor cma | 1.29 | 2.18 | 3.63 | 2.49
+  Faktor full | 1.30 | 2.20 | 3.65 | 2.50
+  Faktor r* | 1.30 | 2.20 | 3.65 | 1.00
+  Faktor adaptive | 1.31 | 2.21 | 3.65 | 1.00
+  adaptive: mittleres Intervall bei auto | 1.00
+  r*: mittleres Intervall bei auto | 1.00
+  adaptiv: mittlerer Rang | 1.6 | 1.6 | 1.6 | 1.6 | 1.6
+
+== Discus (r* = 1) ==
+Konfiguration | int=1 | int=2 | int=5 | int=10 | int=auto
+CMA-ES korr. | 89.1k | 154.0k | 312.8k | 547.2k | 367.9k
+DLR voller Rang | 86.9k | 151.2k | 313.7k | 542.3k | 366.9k
+DLR fester Rang r* | 86.8k | 150.5k | 315.0k | 535.2k | 86.8k
+DLR adaptiver Rang | 86.5k | 151.6k | 317.2k | 544.5k | 86.5k
+  Faktor cma | 1.73 | 3.51 | 6.14 | 4.13
+  Faktor full | 1.74 | 3.61 | 6.24 | 4.22
+  Faktor r* | 1.73 | 3.63 | 6.16 | 1.00
+  Faktor adaptive | 1.75 | 3.67 | 6.30 | 1.00
+  adaptive: mittleres Intervall bei auto | 1.00
+  r*: mittleres Intervall bei auto | 1.00
+  adaptiv: mittlerer Rang | 1.6 | 1.4 | 1.1 | 1.0 | 1.6
+
+== Ellipsoid (r* = 1) ==
+Konfiguration | int=1 | int=2 | int=5 | int=10 | int=auto
+CMA-ES korr. | 307.9k | 473.0k | 899.2k | 1.50 Mio. | 1.02 Mio.
+DLR voller Rang | 210.7k | 420.8k | 877.6k | 1.45 Mio. | 1.00 Mio.
+DLR fester Rang r* | 213.5k | 367.0k | 768.0k | 1.33 Mio. | 213.5k
+DLR adaptiver Rang | 281.9k | 442.4k | 877.9k | 1.45 Mio. | 480.0k
+  Faktor cma | 1.54 | 2.92 | 4.89 | 3.31
+  Faktor full | 2.00 | 4.17 | 6.88 | 4.76
+  Faktor r* | 1.72 | 3.60 | 6.21 | 1.00
+  Faktor adaptive | 1.57 | 3.11 | 5.16 | 1.70
+  adaptive: mittleres Intervall bei auto | 2.57
+  r*: mittleres Intervall bei auto | 1.00
+  adaptiv: mittlerer Rang | 23.6 | 19.2 | 15.5 | 14.9 | 19.3
+
+== Rotated Ellipsoid (r* = 50) ==
+Konfiguration | int=1 | int=2 | int=5 | int=10 | int=auto
+CMA-ES korr. | 66.7k | 95.8k | 152.1k | 205.9k | 161.6k
+DLR voller Rang | 230.5k | 267.3k | 313.4k | 349.2k | 326.7k
+DLR fester Rang r* | 252.8k | 287.9k | 330.2k | 364.2k | 319.3k
+DLR adaptiver Rang | 348.6k | 349.7k | 416.3k | 428.8k | 386.9k
+  Faktor cma | 1.44 | 2.28 | 3.09 | 2.42
+  Faktor full | 1.16 | 1.36 | 1.51 | 1.42
+  Faktor r* | 1.14 | 1.31 | 1.44 | 1.26
+  Faktor adaptive | 1.00 | 1.19 | 1.23 | 1.11
+  adaptive: mittleres Intervall bei auto | 1.54
+  r*: mittleres Intervall bei auto | 4.00
+  adaptiv: mittlerer Rang | 5.1 | 4.0 | 1.8 | 1.4 | 3.8
+
+== Rosenbrock (r* = 5) ==
+Konfiguration | int=1 | int=2 | int=5 | int=10 | int=auto
+CMA-ES korr. | 393.8k [8/10] | 483.3k | 632.1k [9/10] | 805.9k [8/10] | 670.1k [8/10]
+DLR voller Rang | 393.5k | 480.5k [9/10] | 643.5k [9/10] | 824.4k | 686.0k [9/10]
+DLR fester Rang r* | 495.4k [9/10] | 681.9k | 1.02 Mio. [9/10] | 1.31 Mio. [8/10] | 681.9k
+DLR adaptiver Rang | 471.6k [7/10] | 656.9k [6/10] | 949.8k [7/10] | 1.26 Mio. [9/10] | 660.8k [7/10]
+  Faktor cma | 1.23 | 1.60 | 2.05 | 1.70
+  Faktor full | 1.22 | 1.64 | 2.09 | 1.74
+  Faktor r* | 1.38 | 2.06 | 2.64 | 1.38
+  Faktor adaptive | 1.39 | 2.01 | 2.67 | 1.40
+  adaptive: mittleres Intervall bei auto | 1.91
+  r*: mittleres Intervall bei auto | 2.00
+  adaptiv: mittlerer Rang | 5.9 | 4.4 | 4.5 | 4.1 | 5.0
+
+== Rastrigin: Median f (Erfolge 0) ==
+CMA-ES korr. | 267 | 270 | 256 | 287 | 307
+DLR adaptiver Rang | 270 | 249 | 298 | 290 | 270
+  adaptiv: mittlerer Rang | 7.7 | 4.5 | 1.8 | 1.5 | 6.1
