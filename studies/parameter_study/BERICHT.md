@@ -18,9 +18,41 @@ Faktoren gelten ab 1,15 bzw. unter 0,87 als Effekt, auf Rosenbrock ab 1,3.
 `CMA-ES korr.`). „Standard" heißt DLR mit adaptivem Rang (tol $10^{-2}$) und
 adaptivem Intervall.
 
-Ursachen: **(a)** Niedrigrang-Ansatz, also die Darstellung
-$C = USU^\top + \mathrm{diag}(\psi)$ und der Rang; **(b)** Rangwahl und
-andere Heuristiken (Toleranz, Intervall-Automatik); **(c)** CMA-ES selbst.
+Jede Schwäche wird einer von drei Ursachen zugeordnet:
+
+- **(a) Niedrigrang-Ansatz:** Die Darstellung
+  $C = USU^\top + \mathrm{diag}(\psi)$ selbst oder ein zu kleiner Rang
+  kostet. Daran ändert keine bessere Einstellung etwas, nur ein anderer
+  Algorithmus.
+- **(b) Heuristiken:** Die automatischen Entscheidungen von DLR sind
+  ungünstig, vor allem die Rangwahl (Energietoleranz, Bootstrap-Schwelle,
+  Hysterese) und die Intervall-Automatik. Mit besseren Regeln wäre das
+  behebbar.
+- **(c) CMA-ES selbst:** CMA-ES zeigt dieselbe Schwäche, zum Beispiel
+  Rastrigin ohne Erfolg oder Rosenbrock im lokalen Minimum. Sie hat mit
+  DLR nichts zu tun.
+
+## Rolle der festen Ränge
+
+DLR wird normalerweise mit adaptivem Rang benutzt; nur diese Einstellung
+(„Standard") beschreibt den Algorithmus, wie ein Anwender ihn einsetzt. Die
+festen Ränge in dieser Studie sind **keine empfohlenen Einstellungen**,
+sondern Vergleichsmaßstäbe. Jede Variante schaltet eine Ursache aus:
+
+| Variante | Was sie ausschaltet | Vergleich | zeigt |
+|---|---|---|---|
+| CMA-ES | Niedrigrang-Darstellung und Rangwahl | – | Bezug |
+| DLR voller Rang ($r = n$, fest) | Rangbeschränkung und Rangwahl | voller Rang / CMA-ES | Kosten der Darstellung, (a) |
+| DLR bester fester Rang $r^\*$ | die Rangwahl | $r^\*$ / voller Rang | Kosten oder Nutzen des niedrigen Rangs, (a) |
+| DLR adaptiv (Standard) | nichts | Standard / $r^\*$ | Kosten der Rangwahl, (b) |
+
+$r^\*$ ist im Nachhinein aus den Ergebnissen von Stufe A gewählt und je
+Funktion verschieden (Ellipsoid 1, Rotated Ellipsoid 50, Rosenbrock 5,
+sonst 1). Ein Anwender kennt ihn vorher nicht. $r^\*$ zeigt deshalb, was
+eine ideale Rangwahl erreichen könnte, nicht was DLR erreicht. Aussagen wie
+„$r = 1$ ist auf dem Ellipsoid besser als CMA-ES" beschreiben diese
+Möglichkeit; für den praktischen Vergleich mit CMA-ES zählt die Spalte
+„DLR Standard".
 
 ## 1. Überblick
 
