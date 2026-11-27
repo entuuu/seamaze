@@ -236,6 +236,27 @@ def stageE_timing_configs():
     return cfgs
 
 
+S0_R = [0.001, 3.0]
+
+
+def stageR_configs():
+    """Addendum to stages B and C (27.11.2026): on the Rotated Ellipsoid,
+    DLR runs with interval 1, to tell the representation (a) from the
+    adaptive interval (b). B and C only had DLR with adaptive interval;
+    CMA-ES korr. already runs with interval 1 there. The lambda = 17 /
+    s0 = 0.3 baselines with interval 1 come from stage A."""
+    f = ['Rotated Ellipsoid']
+    cfgs = []
+    for lam in LAMS_B:
+        cfgs += [dlr('R', f, 'full', lam=lam, interval=1),
+                 dlr('R', f, 'adaptive', lam=lam, interval=1),
+                 dlr('R', f, _r_star(f[0]), lam=lam, interval=1)]
+    for s0 in S0_R:
+        cfgs += [dlr('R', f, 'full', s0=s0, interval=1),
+                 dlr('R', f, 'adaptive', s0=s0, interval=1)]
+    return cfgs
+
+
 def pilot_configs():
     """Stage 0 timing pilot (seed 0): the most expensive combinations."""
     heavy = ['Ellipsoid', 'Rosenbrock', 'Rastrigin']
@@ -255,6 +276,7 @@ STAGES = {
     'D': stageD_configs,
     'E': stageE_configs,
     'E_timing': stageE_timing_configs,
+    'R': stageR_configs,
     }
 
 

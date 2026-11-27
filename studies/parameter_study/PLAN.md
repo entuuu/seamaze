@@ -338,6 +338,23 @@ Umfang: 3 neue Intervalle × 4 Konfigurationen × (5×5 + 10) + CMA-ES
 Intervall 6 × 35 + 4 × 2 × Rastrigin × 5 ≈ **500 Läufe**, dazu
 `stageE_timing` ≈ 70 Läufe sequenziell.
 
+### Stufe R: Nachtrag Rotated Ellipsoid mit Intervall 1 (27.11.2026)
+
+**Leitfrage:** In B und C wächst der Abstand DLR / CMA-ES auf dem Rotated
+Ellipsoid mit $\lambda$ und $\sigma_0$. Dort lief DLR nur mit adaptivem
+Intervall. Liegt das Wachstum an der Darstellung (a) oder am Intervall (b)?
+
+| Größe | Werte |
+|---|---|
+| Funktion | Rotated Ellipsoid |
+| Intervall | 1 (adaptiv kommt aus B und C, $\lambda=17$ / $\sigma_0=0{,}3$ mit Intervall 1 aus A) |
+| $\lambda$ ($\sigma_0=0{,}3$) | 34, 68, 136: DLR voller Rang, adaptiv, $r^\*=50$ |
+| $\sigma_0$ ($\lambda=17$) | 0,001 und 3: DLR voller Rang, adaptiv |
+
+Zuordnung: Wächst der Abstand auch mit Intervall 1 und bei festem Rang, ist
+es (a). Bleibt er mit Intervall 1 flach, ist es das Intervall (b).
+Umfang 65 Läufe. Auswertung `analysis/analyze_R.py`.
+
 ### Stufe F (optional, nach Rückfrage): Skalierung
 
 Nur wenn A–D einen klaren Befund liefern, der von $n$ abhängen könnte. Dann
@@ -480,6 +497,7 @@ Dateien: `results/B/B_table.txt`, `B_summary.csv`, `plots/`.
 - Rotated Ellipsoid: der Abstand wächst mit λ, Standard 5,8 → 10,1, voller
   Rang 4,9 → 8,4, r* = 50 4,8 → 9,3. Spricht für die Darstellung (a), bleibt
   Vermutung: für λ > 17 gibt es keinen DLR-Lauf mit Intervall 1.
+  → Geklärt in Stufe R: (a), der Abstand wächst auch mit Intervall 1.
 - Rosenbrock: ab λ = 34 schafft DLR Standard 10/10 (vorher 7/10); DLR /
   CMA-ES 1,68 → 1,20.
 - Rastrigin: kein Erfolg, f fällt mit λ bei allen ähnlich, also (c); DLR
@@ -503,6 +521,8 @@ Median der Evaluierungen über $\sigma_0$ = 0,001…3 × Breite.
   getrennt, bei beiden DLR-Varianten. Der volle Rang zeigt den Anstieg auch
   (4,4 → 5,1), die Rangwahl allein erklärt ihn also nicht. Ob Darstellung (a)
   oder Intervall (b), ist offen: kein DLR-Lauf mit Intervall 1 in Stufe C.
+  → Geklärt in Stufe R: Intervall und Rangwahl (b); voller Rang mit
+  Intervall 1 bleibt fast flach.
 - Rosenbrock: Evaluierungen unabhängig von $\sigma_0$ (Spanne ≤ 1,03).
   Erfolge über alle $\sigma_0$: CMA-ES 50/60, voll 54/60, Standard 48/60; alle
   28 Fehlläufe enden bei f = 3,987. Standard hat 5/10 bei $\sigma_0$ = 3 und
@@ -608,3 +628,25 @@ Seed: Zeiten einzelner Läufe, keine Streuung.
   3,1–3,3 ms. DLR mit vollem Rang ist bei $n=100$ also teurer als CMA-ES.
 - Die Zielfunktionen sind billig; die Zeiten messen den Aufwand des
   Algorithmus. Bei teuren Zielfunktionen zählen die Evaluierungen.
+
+### Stufe R (65 Läufe, 27.11.2026, 22 min, 6 Prozesse, anderer Rechner)
+
+Dateien: `results/R/R_table.txt`, `plots/ratio.png`; CSV in
+`csv_data/results/R/`. Alles `[numerical]`, 5 Seeds, alle Läufe erfolgreich.
+Faktor = DLR / CMA-ES korr. (Intervall 1) beim selben $\lambda$ bzw.
+$\sigma_0$.
+
+- **$\lambda$: (a).** Auch mit Intervall 1 wächst der Abstand von
+  $\lambda=17$ bis 136: voller Rang 3,45 → 5,09 (×1,48), $r^\*=50$
+  3,79 → 8,42 (×2,22), adaptiv 5,22 → 8,95 (×1,71). Mit adaptivem
+  Intervall: voll ×1,70, $r^\*$ ×1,95, adaptiv ×1,74. Das Intervall
+  verstärkt den Anstieg nur beim vollen Rang (adaptiv / Intervall 1:
+  1,42 → 1,64); beim adaptiven Rang bleibt es bei 1,11–1,13.
+- **$\sigma_0$: großteils Intervall und Rangwahl (b).** Voller Rang mit
+  Intervall 1: Faktor 3,28 → 3,56 von $\sigma_0=0{,}001$ bis 3 (×1,09,
+  unter der Effektschwelle, also wie CMA-ES). Mit adaptivem Intervall ×1,16.
+  Adaptiver Rang mit Intervall 1: 4,44 → 5,35 (×1,20); mit adaptivem
+  Intervall ×1,30. Der Rest beim adaptiven Rang hängt an der Rangwahl:
+  adaptiv / voll bei Intervall 1 steigt von 1,35 auf 1,50.
+- Der mittlere adaptive Rang ist mit Intervall 1 etwas höher (5–6 statt
+  4–6), wie in Stufe E.

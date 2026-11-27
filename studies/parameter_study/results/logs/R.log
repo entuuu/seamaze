@@ -1,0 +1,67 @@
+﻿R: 65 tasks to run (0 already done), 6 workers
+[1/65     217s] DLR | lam=136 | s0=0.3 | full | int=1            Rotated Ellipsoid  s=1 ok=1 f=9.33e-09 evals=  582080 r=100.0 k= 1.0 t=  72.7s FITNESS_BELOW_THRESH
+[2/65     220s] DLR | lam=136 | s0=0.3 | full | int=1            Rotated Ellipsoid  s=3 ok=1 f=9.47e-09 evals=  605336 r=100.0 k= 1.0 t=  75.9s FITNESS_BELOW_THRESH
+[3/65     221s] DLR | lam=136 | s0=0.3 | full | int=1            Rotated Ellipsoid  s=2 ok=1 f=9.63e-09 evals=  602072 r=100.0 k= 1.0 t=  76.5s FITNESS_BELOW_THRESH
+[4/65     221s] DLR | lam=136 | s0=0.3 | full | int=1            Rotated Ellipsoid  s=0 ok=1 f=9.61e-09 evals=  606968 r=100.0 k= 1.0 t=  77.0s FITNESS_BELOW_THRESH
+[5/65     223s] DLR | lam=136 | s0=0.3 | full | int=1            Rotated Ellipsoid  s=4 ok=1 f=9.52e-09 evals=  615536 r=100.0 k= 1.0 t=  76.3s FITNESS_BELOW_THRESH
+[6/65     234s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=0 ok=1 f=9.98e-09 evals= 1172592 r=  5.7 k= 1.0 t=  87.7s FITNESS_BELOW_THRESH
+[7/65     306s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=2 ok=1 f=9.79e-09 evals= 1365032 r=  3.8 k= 1.0 t=  86.1s FITNESS_BELOW_THRESH
+[8/65     308s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=3 ok=1 f=9.91e-09 evals= 1064608 r=  6.8 k= 1.0 t=  87.5s FITNESS_BELOW_THRESH
+[9/65     311s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=4 ok=1 f=1.00e-08 evals= 1048560 r=  7.3 k= 1.0 t=  90.4s FITNESS_BELOW_THRESH
+[10/65     315s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=1 ok=1 f=9.66e-09 evals= 1024352 r=  8.4 k= 1.0 t=  98.4s FITNESS_BELOW_THRESH
+[11/65     337s] DLR | lam=136 | s0=0.3 | r=50 | int=1            Rotated Ellipsoid  s=0 ok=1 f=9.95e-09 evals= 1038632 r= 50.0 k= 1.0 t= 114.5s FITNESS_BELOW_THRESH
+[12/65     345s] DLR | lam=136 | s0=0.3 | r=50 | int=1            Rotated Ellipsoid  s=1 ok=1 f=9.95e-09 evals= 1010616 r= 50.0 k= 1.0 t= 110.8s FITNESS_BELOW_THRESH
+[13/65     400s] DLR | lam=68 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=0 ok=1 f=9.85e-09 evals=  429012 r=100.0 k= 1.0 t=  84.4s FITNESS_BELOW_THRESH
+[14/65     411s] DLR | lam=136 | s0=0.3 | r=50 | int=1            Rotated Ellipsoid  s=2 ok=1 f=9.61e-09 evals=  938808 r= 50.0 k= 1.0 t= 105.1s FITNESS_BELOW_THRESH
+[15/65     414s] DLR | lam=136 | s0=0.3 | r=50 | int=1            Rotated Ellipsoid  s=3 ok=1 f=9.94e-09 evals=  954448 r= 50.0 k= 1.0 t= 106.2s FITNESS_BELOW_THRESH
+[16/65     420s] DLR | lam=68 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=1 ok=1 f=9.87e-09 evals=  423844 r=100.0 k= 1.0 t=  83.4s FITNESS_BELOW_THRESH
+[17/65     423s] DLR | lam=68 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=2 ok=1 f=9.90e-09 evals=  399296 r=100.0 k= 1.0 t=  78.5s FITNESS_BELOW_THRESH
+[18/65     424s] DLR | lam=136 | s0=0.3 | r=50 | int=1            Rotated Ellipsoid  s=4 ok=1 f=9.89e-09 evals= 1001504 r= 50.0 k= 1.0 t= 112.3s FITNESS_BELOW_THRESH
+[19/65     485s] DLR | lam=68 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=3 ok=1 f=9.75e-09 evals=  437512 r=100.0 k= 1.0 t=  85.2s FITNESS_BELOW_THRESH
+[20/65     487s] DLR | lam=68 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=1 ok=1 f=9.96e-09 evals=  759424 r=  3.7 k= 1.0 t=  66.9s FITNESS_BELOW_THRESH
+[21/65     492s] DLR | lam=68 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=0 ok=1 f=9.97e-09 evals=  691968 r=  5.9 k= 1.0 t=  77.6s FITNESS_BELOW_THRESH
+[22/65     500s] DLR | lam=68 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=3 ok=1 f=1.00e-08 evals=  695504 r=  5.9 k= 1.0 t=  75.9s FITNESS_BELOW_THRESH
+[23/65     500s] DLR | lam=68 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=4 ok=1 f=9.88e-09 evals=  452608 r=100.0 k= 1.0 t=  88.8s FITNESS_BELOW_THRESH
+[24/65     507s] DLR | lam=68 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=2 ok=1 f=9.97e-09 evals=  687412 r=  6.6 k= 1.0 t=  84.0s FITNESS_BELOW_THRESH
+[25/65     566s] DLR | lam=68 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=4 ok=1 f=9.78e-09 evals=  691628 r=  6.1 k= 1.0 t=  81.4s FITNESS_BELOW_THRESH
+[26/65     594s] DLR | lam=68 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=0 ok=1 f=9.99e-09 evals=  590240 r= 50.0 k= 1.0 t= 106.6s FITNESS_BELOW_THRESH
+[27/65     601s] DLR | lam=68 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=1 ok=1 f=9.98e-09 evals=  601936 r= 50.0 k= 1.0 t= 109.0s FITNESS_BELOW_THRESH
+[28/65     606s] DLR | lam=68 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=3 ok=1 f=9.87e-09 evals=  581876 r= 50.0 k= 1.0 t= 105.9s FITNESS_BELOW_THRESH
+[29/65     606s] DLR | lam=68 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=2 ok=1 f=9.94e-09 evals=  593776 r= 50.0 k= 1.0 t= 106.5s FITNESS_BELOW_THRESH
+[30/65     611s] DLR | lam=68 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=4 ok=1 f=9.99e-09 evals=  569772 r= 50.0 k= 1.0 t= 103.3s FITNESS_BELOW_THRESH
+[31/65     676s] DLR | lam=34 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=0 ok=1 f=9.97e-09 evals=  316268 r=100.0 k= 1.0 t= 109.5s FITNESS_BELOW_THRESH
+[32/65     682s] DLR | lam=34 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=0 ok=1 f=9.79e-09 evals=  597142 r=  2.4 k= 1.0 t=  71.7s FITNESS_BELOW_THRESH
+[33/65     703s] DLR | lam=34 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=1 ok=1 f=9.96e-09 evals=  307666 r=100.0 k= 1.0 t= 108.7s FITNESS_BELOW_THRESH
+[34/65     713s] DLR | lam=34 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=2 ok=1 f=9.68e-09 evals=  314704 r=100.0 k= 1.0 t= 111.7s FITNESS_BELOW_THRESH
+[35/65     715s] DLR | lam=34 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=3 ok=1 f=9.92e-09 evals=  306510 r=100.0 k= 1.0 t= 108.7s FITNESS_BELOW_THRESH
+[36/65     718s] DLR | lam=34 | s0=0.3 | full | int=1             Rotated Ellipsoid  s=4 ok=1 f=9.99e-09 evals=  314602 r=100.0 k= 1.0 t= 111.7s FITNESS_BELOW_THRESH
+[37/65     770s] DLR | lam=34 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=1 ok=1 f=9.73e-09 evals=  497148 r=  5.7 k= 1.0 t=  93.8s FITNESS_BELOW_THRESH
+[38/65     785s] DLR | lam=34 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=2 ok=1 f=9.97e-09 evals=  469574 r=  6.8 k= 1.0 t= 103.1s FITNESS_BELOW_THRESH
+[39/65     805s] DLR | lam=34 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=4 ok=1 f=9.99e-09 evals=  476102 r=  6.2 k= 1.0 t=  92.3s FITNESS_BELOW_THRESH
+[40/65     807s] DLR | lam=34 | s0=0.3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=3 ok=1 f=9.99e-09 evals=  441218 r=  7.5 k= 1.0 t= 104.8s FITNESS_BELOW_THRESH
+[41/65     826s] DLR | lam=34 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=0 ok=1 f=9.81e-09 evals=  351356 r= 50.0 k= 1.0 t= 111.6s FITNESS_BELOW_THRESH
+[42/65     832s] DLR | lam=34 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=1 ok=1 f=9.89e-09 evals=  363392 r= 50.0 k= 1.0 t= 113.8s FITNESS_BELOW_THRESH
+[43/65     888s] DLR | lam=34 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=2 ok=1 f=9.85e-09 evals=  374374 r= 50.0 k= 1.0 t= 118.1s FITNESS_BELOW_THRESH
+[44/65     899s] DLR | lam=34 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=3 ok=1 f=9.85e-09 evals=  364378 r= 50.0 k= 1.0 t= 113.7s FITNESS_BELOW_THRESH
+[45/65     926s] DLR | lam=34 | s0=0.3 | r=50 | int=1             Rotated Ellipsoid  s=4 ok=1 f=9.83e-09 evals=  397834 r= 50.0 k= 1.0 t= 120.7s FITNESS_BELOW_THRESH
+[46/65     935s] DLR | lam=17 | s0=0.001 | full | int=1           Rotated Ellipsoid  s=0 ok=1 f=9.95e-09 evals=  213095 r=100.0 k= 1.0 t= 127.7s FITNESS_BELOW_THRESH
+[47/65     952s] DLR | lam=17 | s0=0.001 | full | int=1           Rotated Ellipsoid  s=1 ok=1 f=9.84e-09 evals=  212857 r=100.0 k= 1.0 t= 126.1s FITNESS_BELOW_THRESH
+[48/65     965s] DLR | lam=17 | s0=0.001 | full | int=1           Rotated Ellipsoid  s=2 ok=1 f=9.98e-09 evals=  227766 r=100.0 k= 1.0 t= 133.7s FITNESS_BELOW_THRESH
+[49/65    1012s] DLR | lam=17 | s0=0.001 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=1 ok=1 f=9.98e-09 evals=  298707 r=  4.8 k= 1.0 t=  76.6s FITNESS_BELOW_THRESH
+[50/65    1013s] DLR | lam=17 | s0=0.001 | full | int=1           Rotated Ellipsoid  s=3 ok=1 f=9.95e-09 evals=  224944 r=100.0 k= 1.0 t= 125.1s FITNESS_BELOW_THRESH
+[51/65    1015s] DLR | lam=17 | s0=0.001 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=0 ok=1 f=9.87e-09 evals=  294100 r=  6.0 k= 1.0 t=  89.6s FITNESS_BELOW_THRESH
+[52/65    1022s] DLR | lam=17 | s0=0.001 | full | int=1           Rotated Ellipsoid  s=4 ok=1 f=9.97e-09 evals=  217209 r=100.0 k= 1.0 t= 122.5s FITNESS_BELOW_THRESH
+[53/65    1049s] DLR | lam=17 | s0=0.001 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=2 ok=1 f=9.88e-09 evals=  304912 r=  5.8 k= 1.0 t=  96.5s FITNESS_BELOW_THRESH
+[54/65    1055s] DLR | lam=17 | s0=0.001 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=3 ok=1 f=9.92e-09 evals=  289935 r=  5.9 k= 1.0 t=  89.2s FITNESS_BELOW_THRESH
+[55/65    1118s] DLR | lam=17 | s0=0.001 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=4 ok=1 f=9.97e-09 evals=  294440 r=  6.8 k= 1.0 t= 106.1s FITNESS_BELOW_THRESH
+[56/65    1170s] DLR | lam=17 | s0=3 | full | int=1               Rotated Ellipsoid  s=0 ok=1 f=9.99e-09 evals=  261579 r=100.0 k= 1.0 t= 157.3s FITNESS_BELOW_THRESH
+[57/65    1170s] DLR | lam=17 | s0=3 | full | int=1               Rotated Ellipsoid  s=1 ok=1 f=9.99e-09 evals=  253572 r=100.0 k= 1.0 t= 154.7s FITNESS_BELOW_THRESH
+[58/65    1178s] DLR | lam=17 | s0=3 | full | int=1               Rotated Ellipsoid  s=2 ok=1 f=9.94e-09 evals=  255816 r=100.0 k= 1.0 t= 155.9s FITNESS_BELOW_THRESH
+[59/65    1212s] DLR | lam=17 | s0=3 | full | int=1               Rotated Ellipsoid  s=3 ok=1 f=9.90e-09 evals=  266594 r=100.0 k= 1.0 t= 162.9s FITNESS_BELOW_THRESH
+[60/65    1214s] DLR | lam=17 | s0=3 | full | int=1               Rotated Ellipsoid  s=4 ok=1 f=9.91e-09 evals=  260015 r=100.0 k= 1.0 t= 159.5s FITNESS_BELOW_THRESH
+[61/65    1229s] DLR | lam=17 | s0=3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=0 ok=1 f=9.98e-09 evals=  409037 r=  4.7 k= 1.0 t= 110.9s FITNESS_BELOW_THRESH
+[62/65    1284s] DLR | lam=17 | s0=3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=3 ok=1 f=9.93e-09 evals=  390473 r=  5.0 k= 1.0 t= 105.9s FITNESS_BELOW_THRESH
+[63/65    1289s] DLR | lam=17 | s0=3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=1 ok=1 f=9.91e-09 evals=  390303 r=  5.8 k= 1.0 t= 119.2s FITNESS_BELOW_THRESH
+[64/65    1309s] DLR | lam=17 | s0=3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=4 ok=1 f=9.99e-09 evals=  390643 r=  5.4 k= 1.0 t=  97.2s FITNESS_BELOW_THRESH
+[65/65    1313s] DLR | lam=17 | s0=3 | adaptive | tol=0.01 | int=1 Rotated Ellipsoid  s=2 ok=1 f=9.82e-09 evals=  384625 r=  7.9 k= 1.0 t= 142.9s FITNESS_BELOW_THRESH
+done in 1316s
