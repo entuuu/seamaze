@@ -1,8 +1,7 @@
 # Abschlussbericht Parameterstudie DLR-CMA-ES (v0.0.13)
 
-Stand: 27.11.2026. Grundlage: Stufen A–E und Nachtrag R, zusammen etwa 2580
-Läufe, alle bei $n = 100$, Budget $3\cdot10^4 n$, Ziel $f < 10^{-8}$,
-Startschrittweite $0{,}3\times$ Bereichsbreite (außer Stufe C). Aufbau und
+Stand: 01.12.2026 (Ergebnisse vom 27.11.2026, Aufbau ergänzt). Grundlage:
+Stufen A–E und Nachtrag R, zusammen etwa 2580 Läufe. Aufbau und
 Einzelergebnisse: `PLAN.md`, Abschnitte 3, 4 und 10.
 
 **Code-Stand:** seamaze `ec782a1` (CMA-ES-Pfad korrigiert, Bootstrap-Schwelle
@@ -13,10 +12,99 @@ adaptivem Rang in A und B sind auf `ec782a1` neu gerechnet.
 **Kennzeichnung:** `[numerical]` = durch eigene Läufe belegt (5 Seeds,
 Rosenbrock 10); `[code]` = aus dem Quelltext; `[paper]` = aus Hansen,
 arXiv:1604.00772; `[conjecture]` = nicht durch einen eigenen Lauf belegt.
-Faktoren gelten ab 1,15 bzw. unter 0,87 als Effekt, auf Rosenbrock ab 1,3.
-„CMA-ES" heißt immer die Bibliotheks-`CMAES` mit Intervall 1 (Label
-`CMA-ES korr.`). „Standard" heißt DLR mit adaptivem Rang (tol $10^{-2}$) und
-adaptivem Intervall.
+
+## Kurzfassung
+
+- **Sphere, Bent-Cigar, Discus:** DLR in der Standardeinstellung braucht so
+  viele Evaluierungen wie CMA-ES (0,97–0,99×).
+- **Ellipsoid (1,56× CMA-ES):** Die Rangwahl ist schuld, Ursache (b). Rang 1
+  würde reichen und wäre sogar schneller als CMA-ES. Der adaptive Rang
+  wächst aber im Mittel auf 19–24 und kostet bis 2,25× Evaluierungen und
+  den Großteil der Rechenzeit.
+- **Rotated Ellipsoid (5,8× CMA-ES):** Die Darstellung
+  $C = USU^\top + \mathrm{diag}(\psi)$ ist schuld, Ursache (a). Schon mit
+  vollem Rang braucht DLR 3,45× so viele Evaluierungen, und der Abstand
+  wächst mit der Populationsgröße.
+- **Rosenbrock (1,68× CMA-ES):** Fehlläufe enden im lokalen Minimum und
+  hängen am Startpunkt, wie bei CMA-ES, Ursache (c). Ab $\lambda = 34$
+  schafft DLR alle Läufe.
+- **Energietoleranz:** Kein Wert passt für alle Funktionen (Ellipsoid will
+  $\ge 0{,}1$, Rotated Ellipsoid $0{,}001$). Das ist eine strukturelle
+  Grenze der Rangwahl, Ursache (b).
+- **Update-Intervall:** Große Intervalle kosten bei CMA-ES und DLR gleich
+  viel. Das liegt an der Umsetzung in seamaze, nicht an DLR.
+
+## 1. Was getestet wurde
+
+### 1.1 Frage und Vorgehen
+
+Die Studie vergleicht DLR-CMA-ES mit CMA-ES auf sieben Standardfunktionen.
+Sie soll nicht die besten Einstellungen finden, sondern jede Schwäche von
+DLR einer Ursache zuordnen (Abschnitt 1.5).
+
+Vorgehen: Ein Parameter nach dem anderen wird um den Standardwert variiert,
+alle anderen bleiben fest. In jeder Stufe laufen CMA-ES und mehrere
+DLR-Varianten mit denselben Startpunkten.
+
+### 1.2 Gemeinsamer Aufbau (alle Stufen)
+
+| Größe | Wert |
+|---|---|
+| Dimension | $n = 100$ |
+| Erfolg | Zielwert $f < 10^{-8}$ erreicht |
+| Budget | $3\cdot10^4\,n = 3$ Mio. Evaluierungen je Lauf |
+| Startpunkt | gleichverteilt im Suchbereich, je Seed fest und für alle Konfigurationen gleich |
+| Startschrittweite $\sigma_0$ | $0{,}3\times$ Breite des Suchbereichs (außer Stufe C) |
+| Populationsgröße $\lambda$ | $4 + \lfloor 3\ln n\rfloor = 17$ (außer Stufen B und D) |
+| Seeds | 5 je Konfiguration, Rosenbrock 10 |
+| Abbruch | Ziel erreicht, Budget aufgebraucht oder $\sigma < 10^{-14}$; Plateau-Abbruch aus |
+| Bootstrap der Rangwahl | Standard (32 Ziehungen, Quantil 0,95), nicht variiert |
+| CMA-ES (Bezug) | Bibliotheks-`CMAES` mit Update-Intervall 1, also Update in jeder Generation wie bei Hansen |
+| DLR „Standard" | adaptiver Rang (Start 1, Toleranz $10^{-2}$), automatisches Update-Intervall |
+
+### 1.3 Testfunktionen
+
+| Funktion | Form | Warum dabei |
+|---|---|---|
+| Sphere | $\sum_i x_i^2$ | Kontrolle ohne Struktur: der Rang sollte 1 bleiben |
+| Bent-Cigar | $x_1^2 + 10^6\sum_{i>1} x_i^2$ | eine einzige flache Richtung, achsenparallel |
+| Discus | $10^6 x_1^2 + \sum_{i>1} x_i^2$ | eine einzige steile Richtung, achsenparallel |
+| Ellipsoid | $\sum_i 10^{6(i-1)/(n-1)} x_i^2$ | alle Achsen verschieden skaliert; die ideale Kovarianz ist diagonal, braucht also keine Korrelationen |
+| Rotated Ellipsoid | $\sum_i \big(\sum_{j\le i} x_j\big)^2$ | nicht separabel; braucht echte Korrelationen |
+| Rosenbrock | gekrümmtes Tal | nicht separabel; lokales Minimum bei $f \approx 3{,}99$ |
+| Rastrigin | viele lokale Minima | multimodal; hier sind $\lambda$ und $\sigma_0$ die klassischen Hebel |
+
+### 1.4 Untersuchte Parameter und Stufen
+
+Jede Stufe variiert genau einen Parameter. Die Werte aus dem Standard laufen
+nur einmal und werden in den anderen Stufen mitverwendet.
+
+| Stufe | Parameter (Argument) | Standard | getestete Werte | Verglichene Varianten | Funktionen | Läufe |
+|---|---|---|---|---|---|---|
+| A | Rang: fest oder adaptiv (`low_rank_is_adaptive`, `low_rank_init_dimension`) | adaptiv, Start 1 | voller Rang $r = 100$; fest $r = 1, 2, 5, 10, 25, 50$; adaptiv | jede DLR-Variante mit automatischem Intervall und mit Intervall 1; CMA-ES | alle 7 (Rastrigin nur CMA-ES, voller und adaptiver Rang) | 620 |
+| B | Populationsgröße $\lambda$ (`number_of_individuals`) | 17 | 17, 34, 68, 136; Rastrigin auch 272, 544 | CMA-ES; DLR voller Rang; DLR Standard; DLR bester fester Rang $r^{\ast}$ | alle 7 (Rastrigin ohne $r^{\ast}$) | 495 |
+| C | Startschrittweite $\sigma_0$ (`initial_sigma`) | $0{,}3\times$ Breite | $0{,}001$; $0{,}01$; $0{,}1$; $0{,}3$; 1; 3 $\times$ Breite | CMA-ES; DLR voller Rang; DLR Standard | alle 7 | 600 |
+| D | Energietoleranz der Rangwahl (`low_rank_energy_tolerance`) | $10^{-2}$ | $10^{-3}$; $10^{-2}$; $5\cdot10^{-2}$; $10^{-1}$; $3\cdot10^{-1}$, je bei $\lambda = 17$ und 68 | nur DLR mit adaptivem Rang | Ellipsoid, Rotated Ellipsoid, Rosenbrock, Rastrigin, Bent-Cigar | 240 |
+| E | Update-Intervall (`update_interval`) | DLR: automatisch $\lceil\sqrt{r/(n\,c_c)}\rceil$ (1 bei kleinem Rang, 6 bei vollem); CMA-ES: 6 | 1, 2, 5, 10, automatisch | CMA-ES; DLR voller Rang; DLR Standard; DLR $r^{\ast}$ | alle 7 (Rastrigin nur CMA-ES und Standard) | 490, dazu 60 Zeitmessläufe |
+| R | Nachtrag zu B und C: Update-Intervall 1 | – | $\lambda = 34, 68, 136$ und $\sigma_0 = 0{,}001$, 3 | DLR voller Rang; DLR adaptiv; $r^{\ast} = 50$ (nur bei $\lambda$) | Rotated Ellipsoid | 65 |
+
+Nicht variiert wurden die Dimension (Stufe F nicht gerechnet), die
+Lernraten und die Bootstrap-Parameter der Rangwahl.
+
+Die Zeitmessläufe in E laufen mit Seed 0 nacheinander in einem Prozess auf
+sonst unbelastetem Rechner (Ellipsoid, Rotated Ellipsoid, Bent-Cigar). Nur
+sie werden für Aussagen zur Rechenzeit verwendet.
+
+### 1.5 Was gemessen und wie verglichen wird
+
+- **Hauptgröße:** Evaluierungen bis $f < 10^{-8}$, Median der erfolgreichen
+  Läufe, dazu die Zahl der Erfolge $k/N$. Bei Rastrigin, wo kein Lauf das
+  Ziel erreicht, der Median des Endwerts $f$.
+- **Faktor:** Verhältnis der Evaluierungen zweier Varianten, z. B.
+  DLR / CMA-ES. Ab 1,15 bzw. unter 0,87 gilt er als Effekt, auf Rosenbrock
+  wegen der größeren Streuung erst ab 1,3.
+- **Zusätzlich:** mittlerer Rang und Endrang, mittleres Update-Intervall,
+  Rechenzeit.
 
 Jede Schwäche wird einer von drei Ursachen zugeordnet:
 
@@ -32,7 +120,7 @@ Jede Schwäche wird einer von drei Ursachen zugeordnet:
   Rastrigin ohne Erfolg oder Rosenbrock im lokalen Minimum. Sie hat mit
   DLR nichts zu tun.
 
-## Rolle der festen Ränge
+### 1.6 Rolle der festen Ränge
 
 DLR wird normalerweise mit adaptivem Rang benutzt; nur diese Einstellung
 („Standard") beschreibt den Algorithmus, wie ein Anwender ihn einsetzt. Die
@@ -43,18 +131,18 @@ sondern Vergleichsmaßstäbe. Jede Variante schaltet eine Ursache aus:
 |---|---|---|---|
 | CMA-ES | Niedrigrang-Darstellung und Rangwahl | – | Bezug |
 | DLR voller Rang ($r = n$, fest) | Rangbeschränkung und Rangwahl | voller Rang / CMA-ES | Kosten der Darstellung, (a) |
-| DLR bester fester Rang $r^\*$ | die Rangwahl | $r^\*$ / voller Rang | Kosten oder Nutzen des niedrigen Rangs, (a) |
-| DLR adaptiv (Standard) | nichts | Standard / $r^\*$ | Kosten der Rangwahl, (b) |
+| DLR bester fester Rang $r^{\ast}$ | die Rangwahl | $r^{\ast}$ / voller Rang | Kosten oder Nutzen des niedrigen Rangs, (a) |
+| DLR adaptiv (Standard) | nichts | Standard / $r^{\ast}$ | Kosten der Rangwahl, (b) |
 
-$r^\*$ ist im Nachhinein aus den Ergebnissen von Stufe A gewählt und je
+$r^{\ast}$ ist im Nachhinein aus den Ergebnissen von Stufe A gewählt und je
 Funktion verschieden (Ellipsoid 1, Rotated Ellipsoid 50, Rosenbrock 5,
-sonst 1). Ein Anwender kennt ihn vorher nicht. $r^\*$ zeigt deshalb, was
+sonst 1). Ein Anwender kennt ihn vorher nicht. $r^{\ast}$ zeigt deshalb, was
 eine ideale Rangwahl erreichen könnte, nicht was DLR erreicht. Aussagen wie
 „$r = 1$ ist auf dem Ellipsoid besser als CMA-ES" beschreiben diese
 Möglichkeit; für den praktischen Vergleich mit CMA-ES zählt die Spalte
 „DLR Standard".
 
-## 1. Überblick
+## 2. Überblick
 
 Evaluierungen bis zum Ziel bei Standard-$\lambda = 17$ (Median erfolgreicher
 Läufe, Stufe A) `[numerical]`:
@@ -73,9 +161,9 @@ Auf Sphere, Bent-Cigar und Discus ist DLR so gut wie CMA-ES. Die Schwächen
 liegen auf Ellipsoid, Rotated Ellipsoid und Rosenbrock, und sie haben
 verschiedene Ursachen.
 
-## 2. Zuordnung: Funktion × Parameter
+## 3. Zuordnung: Funktion × Parameter
 
-| Funktion | Rang | $\lambda$ | $\sigma_0$ | Toleranz | Intervall |
+| Funktion | Rang (A) | $\lambda$ (B) | $\sigma_0$ (C) | Toleranz (D) | Intervall (E) |
 |---|---|---|---|---|---|
 | Sphere | kein Effekt | (c) | (c) | – | kein Effekt |
 | Bent-Cigar, Discus | kein Effekt | (c) | (c) | kein Effekt (nur Bent-Cigar geprüft) | (c\*) |
@@ -85,35 +173,35 @@ verschiedene Ursachen.
 | Rastrigin | (c) | (c) | (c) | kein Effekt | (c) |
 
 (c\*) = Eigenschaft der seamaze-Umsetzung des Intervalls, betrifft CMA-ES und
-DLR gleich, siehe 3.5. „–" = nicht untersucht.
+DLR gleich, siehe 4.5. „–" = nicht untersucht.
 
-## 3. Befunde je Parameter
+## 4. Befunde je Parameter
 
-### 3.1 Rang (Stufe A)
+### 4.1 Rang (Stufe A)
 
 - **Rotated Ellipsoid, (a):** Schon der volle Rang braucht mit Intervall 1
   3,45× so viele Evaluierungen wie CMA-ES (231k gegen 66,7k). Ein
   Niedrigrang verliert also nicht durch den Rang, sondern durch die
   Darstellung selbst. Die Rangwahl kostet zusätzlich 1,21× (adaptives
-  Intervall) bzw. 1,38× (Intervall 1) gegenüber $r^\* = 50$ `[numerical]`.
+  Intervall) bzw. 1,38× (Intervall 1) gegenüber $r^{\ast} = 50$
+  `[numerical]`.
 - **Ellipsoid, (b):** Rang 1 reicht ($r=1$: 214k, voller Rang 211k, beide
   besser als CMA-ES mit 308k). Der adaptive Rang wächst aber im Mittel auf
   19 (adaptives Intervall) bzw. 24 (Intervall 1), am Ende auf 34 bzw. 65,
-  und kostet 2,25× bzw. 1,32×
-  gegenüber $r = 1$ `[numerical]`.
+  und kostet 2,25× bzw. 1,32× gegenüber $r = 1$ `[numerical]`.
 - **Rosenbrock:** Der volle Rang mit Intervall 1 ist so gut wie CMA-ES
   (394k, 10/10 gegen 8/10). Alle Fehlläufe enden im lokalen Minimum
   $f = 3{,}987$; ob ein Lauf dort landet, hängt am Startpunkt (bei
   $\lambda = 17$ immer die Seeds 0, 3, 4), also (c) `[numerical]`.
 
-### 3.2 Populationsgröße $\lambda$ (Stufe B, Nachtrag R)
+### 4.2 Populationsgröße $\lambda$ (Stufe B, Nachtrag R)
 
 - **Rotated Ellipsoid, (a):** Der Abstand zu CMA-ES wächst mit $\lambda$,
   auch mit Intervall 1 und festem Rang: voller Rang 3,45 → 5,09,
-  $r^\*=50$ 3,79 → 8,42, Standard (Intervall 1) 5,22 → 8,95 von
+  $r^{\ast} = 50$ 3,79 → 8,42, Standard (Intervall 1) 5,22 → 8,95 von
   $\lambda = 17$ bis 136 `[numerical]`. Das Intervall verstärkt den Anstieg
   nur beim vollen Rang. Warum die Darstellung mit $\lambda$ schlechter
-  abschneidet, ist offen (Abschnitt 5).
+  abschneidet, ist offen (Abschnitt 6).
 - **Ellipsoid, (a) und (b) gegenläufig:** Der feste Rang $r = 1$ verliert
   seinen Vorsprung vor CMA-ES (0,69 → 0,84, ×1,22). Sein Intervall ist immer
   1, also liegt das an der Darstellung, (a). Gleichzeitig holt die Rangwahl
@@ -130,7 +218,7 @@ DLR gleich, siehe 3.5. „–" = nicht untersucht.
 - **Rastrigin, (c):** $f$ sinkt mit $\lambda$ bei allen Verfahren ähnlich
   (CMA-ES 267 → 4,0 bei $\lambda = 544$) `[numerical]`.
 
-### 3.3 Startschrittweite $\sigma_0$ (Stufe C, Nachtrag R)
+### 4.3 Startschrittweite $\sigma_0$ (Stufe C, Nachtrag R)
 
 - Auf allen Funktionen außer dem Rotated Ellipsoid ändert $\sigma_0$ von
   0,001 bis 3 die Evaluierungen um höchstens 1,21× und bei DLR wie bei
@@ -146,10 +234,10 @@ DLR gleich, siehe 3.5. „–" = nicht untersucht.
   Evaluierungen bleibt der Rang bei jedem $\sigma_0$ bei 1–2 (Seed 0)
   `[numerical]`.
 
-### 3.4 Energietoleranz (Stufe D)
+### 4.4 Energietoleranz (Stufe D)
 
 - **Keine Toleranz passt für alle Funktionen, (b) strukturell.** Der
-  Ellipsoid braucht tol $\ge 0{,}1$ (dann 1,00× $r^\*$; bei 0,001 2,75×),
+  Ellipsoid braucht tol $\ge 0{,}1$ (dann 1,00× $r^{\ast}$; bei 0,001 2,75×),
   der Rotated Ellipsoid tol $= 0{,}001$ (1,04×; bei 0,1 1,41×). Bei
   $\lambda = 68$ gilt dasselbe `[numerical]`.
 - Die Toleranz steuert den Rang stark: Ellipsoid 39,6 → 1,9, Rotated
@@ -160,7 +248,7 @@ DLR gleich, siehe 3.5. „–" = nicht untersucht.
   Rosenbrock bleibt bei jeder Toleranz 7/10 mit denselben Fehl-Seeds
   `[numerical]`.
 
-### 3.5 Update-Intervall (Stufe E)
+### 4.5 Update-Intervall (Stufe E)
 
 - **Der Verlust durch große Intervalle liegt an der seamaze-Umsetzung.** In
   übersprungenen Generationen fällt das ganze Kovarianz-Update weg, in
@@ -177,11 +265,11 @@ DLR gleich, siehe 3.5. „–" = nicht untersucht.
 - **Rechenzeit** (Seed 0, ein Prozess): Auf dem Ellipsoid braucht der
   Standard mit Intervall 1 186 s, mit Automatik 100 s, $r = 1$ dagegen
   7,5 s und CMA-ES 28 s. Pro Iteration 11,5 ms bei Rang bis 66 gegen 0,6 ms
-  bei $r = 1$. Der hohe Rang aus 3.1 kostet also vor allem Rechenzeit, (b).
+  bei $r = 1$. Der hohe Rang aus 4.1 kostet also vor allem Rechenzeit, (b).
   DLR mit vollem Rang ist bei $n = 100$ pro Iteration doppelt so teuer wie
   CMA-ES (3,1–3,3 gegen 1,5 ms) `[numerical]`.
 
-## 4. Vergleich mit v0.0.12
+## 5. Vergleich mit v0.0.12
 
 Quelle: `ZWISCHENBERICHT.md`, `results_v0012/` (Stand `55e4c75`, feste
 Rauschschwelle 0,02, Decay $1-c_1-c_\mu$, Budget $10^4 n$).
@@ -191,7 +279,7 @@ Rauschschwelle 0,02, Decay $1-c_1-c_\mu$, Budget $10^4 n$).
 | Rotated Ellipsoid, voller Rang / CMA-ES (Intervall 1) | 3,31× | 3,45× | gleich, (a) bestätigt |
 | Ellipsoid, voller Rang / CMA-ES | 0,69× | 0,68× | gleich, weiter ungeklärt |
 | Ellipsoid, adaptiver Rang (Intervall 1) | mittlerer Rang 66, Endrang 86; 1,35× $r=1$ | mittlerer Rang 24, Endrang 65; 1,32× $r=1$ | Rang wächst später, die Kosten bleiben |
-| Ellipsoid, hohe Toleranz | tol 0,3: 0,31× Standard | tol $\ge 0{,}1$ = $r^\*$ | gleich |
+| Ellipsoid, hohe Toleranz | tol 0,3: 0,31× Standard | tol $\ge 0{,}1$ = $r^{\ast}$ | gleich |
 | CMA-ES-Pfad | Fehler gefunden | in `ec782a1` behoben | erledigt |
 | Intervall | „Eigenschaft der Kovarianz-Adaption" | Eigenschaft der seamaze-Umsetzung | korrigiert |
 | Rosenbrock | lokales Minimum $3{,}987$, startpunktabhängig | ebenso | gleich |
@@ -203,7 +291,7 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
 `[numerical]`; Mittelwerte über 5 Seeds bei Intervall 1, v0.0.12 aus
 `results_v0012/stage1/`.
 
-## 5. Offene Fragen
+## 6. Offene Fragen
 
 **Befunde ohne Erklärung:**
 
@@ -211,7 +299,7 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
    $\lambda$ mehr?** In v0.0.12 lag der Verlust daran, dass $\psi$ nicht am
    Kern-Update teilnimmt (Variante `psifold` war dort gleich CMA-ES). Für
    v0.0.13 ist das nicht erneut geprüft. Dass der Abstand mit $\lambda$
-   wächst, könnte an $c_\mu$ liegen, das mit $\mu_{\rm eff}$ steigt
+   wächst, könnte an $c_\mu$ liegen, das mit $\mu_{\mathrm{eff}}$ steigt
    `[conjecture]`.
 2. **Warum ist der volle Rang auf dem Ellipsoid besser als CMA-ES (0,68×)?**
    Eine Rauschmessung auf dem alten Stand `5f688e3` zeigte: Beim vollen
@@ -249,7 +337,7 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
 7. Rosenbrock mit 10 Seeds: Faktoren unter 1,3 sind nicht belastbar.
    Rechenzeiten aus `E_timing` beruhen auf einem Seed.
 
-## 6. Dateien (relativ zu `studies/parameter_study/`)
+## 7. Dateien (relativ zu `studies/parameter_study/`)
 
 | Stufe | Tabelle | Plots |
 |---|---|---|

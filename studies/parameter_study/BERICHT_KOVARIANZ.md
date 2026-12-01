@@ -82,8 +82,8 @@ Rosenbrock; Standard, adaptiv mit Intervall 1, voller Rang, fester Rang 10,
 CMA-ES; Seeds 0–4 (Rosenbrock 0–9); Aufbau wie die Parameterstudie. K2,
 jeweils Standard und CMA-ES, Seeds 0–2: über das Ziel hinaus (kein Ziel,
 höchstens 60 000 Iterationen), zufällige Selektion (20 000 Iterationen),
-hoher Rang (tol $10^{-3}$), $\lambda = 136$, Dimension $n \in \{30, 300,
-600\}$ (höchstens 5000 Iterationen).
+hoher Rang (tol $10^{-3}$), $\lambda = 136$, Dimension
+$n \in \{30, 300, 600\}$ (höchstens 5000 Iterationen).
 
 ## 2. Befunde
 
@@ -111,9 +111,9 @@ Zusammensetzen.
   - voller Rang auf Discus (33 % der Updates, ab etwa 57k Evaluierungen)
     und Ellipsoid (13 %, ab etwa 185k); $\lambda_{\min}$ bleibt dabei
     $\ge 4{,}6\cdot10^{-5}$ bzw. $\ge 8{,}2\cdot10^{-4}$;
-  - Standard auf Discus über das Ziel hinaus ($\psi_i \le
-    10^{-12}\cdot\bar\psi$ in 10 244 Updates); $\lambda_{\min}/
-    \lambda_{\max}$ bleibt $\ge 7\cdot10^{-7}$.
+  - Standard auf Discus über das Ziel hinaus
+    ($\psi_i \le 10^{-12}\cdot\bar\psi$ in 10 244 Updates);
+    $\lambda_{\min}/\lambda_{\max}$ bleibt $\ge 7\cdot10^{-7}$.
 
   In beiden Fällen deckt $U$ die Richtung $e_i$ ab. Die positive
   Definitheit hängt dann allein am Niedrigrang-Teil. Mit adaptivem Rang
@@ -144,7 +144,7 @@ Zusammensetzen.
   Standard bei $1{,}8$–$2{,}5\cdot10^4$, mit vollem Rang bei
   $1{,}2$–$1{,}3\cdot10^4$ (Plot `cond.png`). CMA-ES kommt auf 103
   `[numerical]`. Das passt zu
-  Ursache (a) aus `BERICHT.md`, Abschnitt 3.2.
+  Ursache (a) aus `BERICHT.md`, Abschnitt 4.2.
 
 ### 2.4 Orthonormalität von $U$
 
@@ -198,8 +198,8 @@ getestet.
   bleibt aber nicht bei 1: Er steigt nach 190–320 Iterationen und liegt
   danach meist bei 2 oder 4 (Rang 1 in nur 12–16 % der Updates; mittlerer
   Rang 2,6–3,4, maximal 6; 3 Seeds) `[numerical]`.
-- **Dimension.** O1 und S1 wachsen nicht mit $n$ (O1 $\le 5{,}5\cdot
-  10^{-15}$ bei $n = 600$, Plot `dim.png`). Bei $n = 300$ und 600 erreicht
+- **Dimension.** O1 und S1 wachsen nicht mit $n$ (O1
+  $\le 5{,}5\cdot10^{-15}$ bei $n = 600$, Plot `dim.png`). Bei $n = 300$ und 600 erreicht
   in 5000 Iterationen kein Lauf das Ziel, die Kondition ist über $n$ daher
   nicht vergleichbar `[numerical]`.
 - **Hoher Rang** (tol $10^{-3}$, Rang bis 64) und **$\lambda = 136$**:
@@ -212,7 +212,7 @@ getestet.
 |---|---|
 | $C$ bleibt symmetrisch, positiv definit, $U$ orthonormal | keine Schwäche |
 | $\psi_i \to 0$ bei vollem Rang und über das Ziel hinaus | Eigenschaft der Darstellung (a), ohne Folge für die Definitheit |
-| Rotated Ellipsoid: C3 bei DLR 120- bis 190-mal größer als bei CMA-ES | (a), wie `BERICHT.md` 3.2 |
+| Rotated Ellipsoid: C3 bei DLR 120- bis 190-mal größer als bei CMA-ES | (a), wie `BERICHT.md` 4.2 |
 | O1-Ausreißer im ersten Update bei $r = 10$ | Umsetzungsdetail beim Start mit leerem Kern; ohne Folge für $C$ `[conjecture]` |
 | Lanczos überschätzt $\lambda_{\min}$ bei hohem Rang | (b) im weiteren Sinn: Umsetzung der Abbruchregel; bisher ohne Folge |
 | Rang wächst unter zufälliger Selektion | (b): die Rangwahl reagiert auf Struktur, die keine Information trägt |
