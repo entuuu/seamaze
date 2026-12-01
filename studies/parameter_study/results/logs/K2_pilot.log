@@ -1,0 +1,6 @@
+﻿K2: 4 tasks to run (0 already done), 4 workers
+[1/4     235s] DLR | lam=23 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=600 s=0 ok=0 upd=  5000 t=  89.4s chk=  65.2s MAX_ITER_REACHED
+[2/4     235s] DLR | lam=23 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=600 s=0 ok=0 upd=  5000 t=  88.8s chk=  64.6s MAX_ITER_REACHED
+[3/4     324s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | random Random             n=100 s=0 ok=0 upd= 16177 t= 178.9s chk= 135.1s MAX_ITER_REACHED
+[4/4    2845s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over Ellipsoid          n=100 s=0 ok=1 upd= 37131 t=2700.1s chk= 319.9s MAX_WALL_TIME_REACHED   <-- WALL CAP
+done in 2847s

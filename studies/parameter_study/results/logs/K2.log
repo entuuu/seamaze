@@ -1,0 +1,77 @@
+﻿K2: 75 tasks to run (0 already done), 4 workers
+[1/75     122s] DLR | lam=23 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=600 s=1 ok=0 upd=  5000 t=  55.3s chk=  40.4s MAX_ITER_REACHED
+[2/75     123s] DLR | lam=23 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=600 s=2 ok=0 upd=  5000 t=  55.8s chk=  40.5s MAX_ITER_REACHED
+[3/75     124s] DLR | lam=23 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=600 s=0 ok=0 upd=  5000 t=  57.1s chk=  41.8s MAX_ITER_REACHED
+[4/75     217s] DLR | lam=23 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=600 s=0 ok=0 upd=  5000 t=  92.6s chk=  66.6s MAX_ITER_REACHED
+[5/75     283s] DLR | lam=23 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=600 s=1 ok=0 upd=  5000 t=  65.8s chk=  48.2s MAX_ITER_REACHED
+[6/75     372s] DLR | lam=23 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=600 s=2 ok=0 upd=  5000 t=  89.6s chk=  64.8s MAX_ITER_REACHED
+[7/75    1373s] CMA-ES korr. | lam=23 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=600 s=0 ok=0 upd=  5000 t=1305.3s chk=  68.8s MAX_ITER_REACHED
+[8/75    1454s] CMA-ES korr. | lam=23 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=600 s=1 ok=0 upd=  5000 t=1331.1s chk=  71.0s MAX_ITER_REACHED
+[9/75    1459s] CMA-ES korr. | lam=23 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=600 s=2 ok=0 upd=  5000 t=1335.9s chk=  71.6s MAX_ITER_REACHED
+[10/75    1488s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=300 s=0 ok=0 upd=  4370 t=  28.9s chk=  10.4s MAX_ITER_REACHED
+[11/75    1518s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=300 s=1 ok=0 upd=  4796 t=  30.2s chk=  11.3s MAX_ITER_REACHED
+[12/75    1547s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=300 s=2 ok=0 upd=  4173 t=  28.6s chk=   9.9s MAX_ITER_REACHED
+[13/75    1740s] CMA-ES korr. | lam=23 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=600 s=0 ok=0 upd=  5000 t=1367.8s chk=  73.3s MAX_ITER_REACHED
+[14/75    1772s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=300 s=0 ok=0 upd=  5000 t= 224.7s chk=  11.0s MAX_ITER_REACHED
+[15/75    1966s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=300 s=1 ok=0 upd=  5000 t= 225.8s chk=  10.9s MAX_ITER_REACHED
+[16/75    2000s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=300 s=0 ok=0 upd=  5000 t=  33.3s chk=  12.9s MAX_ITER_REACHED
+[17/75    2000s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=300 s=2 ok=0 upd=  5000 t= 228.3s chk=  11.0s MAX_ITER_REACHED
+[18/75    2030s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=300 s=1 ok=0 upd=  5000 t=  30.1s chk=  11.8s MAX_ITER_REACHED
+[19/75    2030s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=300 s=2 ok=0 upd=  5000 t=  30.1s chk=  11.6s MAX_ITER_REACHED
+[20/75    2254s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=300 s=0 ok=0 upd=  5000 t= 224.3s chk=  10.6s MAX_ITER_REACHED
+[21/75    2254s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=300 s=1 ok=0 upd=  5000 t= 224.0s chk=  10.6s MAX_ITER_REACHED
+[22/75    2478s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=300 s=2 ok=0 upd=  5000 t= 223.6s chk=  11.1s MAX_ITER_REACHED
+[23/75    2717s] CMA-ES korr. | lam=23 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=600 s=1 ok=0 upd=  5000 t=1343.8s chk=  69.7s MAX_ITER_REACHED
+[24/75    2777s] CMA-ES korr. | lam=23 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=600 s=2 ok=0 upd=  5000 t=1323.7s chk=  69.7s MAX_ITER_REACHED
+[25/75    3232s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Ellipsoid          n=100 s=0 ok=1 upd= 60000 t= 448.9s chk= 215.3s MAX_ITER_REACHED
+[26/75    3473s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Ellipsoid          n=100 s=0 ok=1 upd= 19447 t=1216.4s chk= 198.4s MAX_ITER_REACHED
+[27/75    3602s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Ellipsoid          n=100 s=1 ok=1 upd= 19845 t=1122.4s chk= 196.7s MAX_ITER_REACHED
+[28/75    3707s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Ellipsoid          n=100 s=1 ok=1 upd= 60000 t= 468.7s chk= 225.1s MAX_ITER_REACHED
+[29/75    3873s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Ellipsoid          n=100 s=2 ok=1 upd= 19607 t=1153.5s chk= 183.2s MAX_ITER_REACHED
+[30/75    3956s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Ellipsoid          n=100 s=2 ok=1 upd= 60000 t= 477.5s chk= 229.7s MAX_ITER_REACHED
+[31/75    4004s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto Ellipsoid          n=100 s=0 ok=1 upd=  2290 t=  47.2s chk=  20.9s FITNESS_BELOW_THRESH
+[32/75    4055s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto Ellipsoid          n=100 s=1 ok=1 upd=  2318 t=  50.8s chk=  21.8s FITNESS_BELOW_THRESH
+[33/75    4104s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto Ellipsoid          n=100 s=2 ok=1 upd=  2304 t=  49.0s chk=  21.0s FITNESS_BELOW_THRESH
+[34/75    4140s] CMA-ES korr. | lam=136 | s0=0.3 | int=1            Ellipsoid          n=100 s=0 ok=1 upd=  3005 t=  35.9s chk=  12.5s FITNESS_BELOW_THRESH
+[35/75    4175s] CMA-ES korr. | lam=136 | s0=0.3 | int=1            Ellipsoid          n=100 s=1 ok=1 upd=  2930 t=  34.8s chk=  12.1s FITNESS_BELOW_THRESH
+[36/75    4211s] CMA-ES korr. | lam=136 | s0=0.3 | int=1            Ellipsoid          n=100 s=2 ok=1 upd=  2964 t=  35.7s chk=  12.4s FITNESS_BELOW_THRESH
+[37/75    4352s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.001 | int=auto Ellipsoid          n=100 s=0 ok=1 upd= 11059 t= 747.6s chk= 108.5s FITNESS_BELOW_THRESH
+[38/75    4450s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.001 | int=auto Ellipsoid          n=100 s=1 ok=1 upd= 11015 t= 741.2s chk= 109.7s FITNESS_BELOW_THRESH
+[39/75    4620s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.001 | int=auto Ellipsoid          n=100 s=2 ok=1 upd= 11096 t= 746.4s chk= 109.4s FITNESS_BELOW_THRESH
+[40/75    4793s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Rotated Ellipsoid  n=100 s=0 ok=1 upd= 35570 t= 577.2s chk= 355.6s MAX_ITER_REACHED
+[41/75    4890s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Rotated Ellipsoid  n=100 s=1 ok=1 upd= 30497 t= 536.1s chk= 283.5s MAX_ITER_REACHED
+[42/75    4893s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Rotated Ellipsoid  n=100 s=2 ok=1 upd= 33878 t= 440.8s chk= 297.1s MAX_ITER_REACHED
+[43/75    4962s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto Rotated Ellipsoid  n=100 s=0 ok=1 upd=  6211 t=  68.5s chk=  33.0s FITNESS_BELOW_THRESH
+[44/75    4999s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Rotated Ellipsoid  n=100 s=0 ok=1 upd= 60000 t= 375.5s chk= 174.0s MAX_ITER_REACHED
+[45/75    5018s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto Rotated Ellipsoid  n=100 s=1 ok=1 upd=  5228 t=  55.7s chk=  25.4s FITNESS_BELOW_THRESH
+[46/75    5023s] CMA-ES korr. | lam=136 | s0=0.3 | int=1            Rotated Ellipsoid  n=100 s=0 ok=1 upd=   881 t=   5.1s chk=   1.7s FITNESS_BELOW_THRESH
+[47/75    5029s] CMA-ES korr. | lam=136 | s0=0.3 | int=1            Rotated Ellipsoid  n=100 s=1 ok=1 upd=   875 t=   5.2s chk=   1.7s FITNESS_BELOW_THRESH
+[48/75    5034s] CMA-ES korr. | lam=136 | s0=0.3 | int=1            Rotated Ellipsoid  n=100 s=2 ok=1 upd=   899 t=   5.6s chk=   1.8s FITNESS_BELOW_THRESH
+[49/75    5059s] DLR | lam=136 | s0=0.3 | adaptive | tol=0.01 | int=auto Rotated Ellipsoid  n=100 s=2 ok=1 upd=  6373 t=  59.8s chk=  30.3s FITNESS_BELOW_THRESH
+[50/75    5087s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Rotated Ellipsoid  n=100 s=1 ok=1 upd= 60000 t= 290.9s chk= 134.9s MAX_ITER_REACHED
+[51/75    5168s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Rotated Ellipsoid  n=100 s=2 ok=1 upd= 60000 t= 274.5s chk= 127.5s MAX_ITER_REACHED
+[52/75    5407s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Discus             n=100 s=0 ok=1 upd= 60000 t= 369.1s chk= 296.0s MAX_ITER_REACHED
+[53/75    5431s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Discus             n=100 s=1 ok=1 upd= 60000 t= 367.1s chk= 294.8s MAX_ITER_REACHED
+[54/75    5436s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Discus             n=100 s=0 ok=1 upd= 60000 t= 264.5s chk= 124.5s MAX_ITER_REACHED
+[55/75    5459s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | over60k Discus             n=100 s=2 ok=1 upd= 60000 t= 369.4s chk= 296.4s MAX_ITER_REACHED
+[56/75    5518s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | random Random             n=100 s=0 ok=0 upd= 16177 t=  81.7s chk=  59.7s MAX_ITER_REACHED
+[57/75    5532s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | random Random             n=100 s=1 ok=0 upd= 13648 t=  72.3s chk=  50.8s MAX_ITER_REACHED
+[58/75    5606s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | random Random             n=100 s=2 ok=0 upd= 14250 t=  86.7s chk=  60.8s MAX_ITER_REACHED
+[59/75    5607s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | random    Random             n=100 s=0 ok=0 upd= 20000 t=  73.3s chk=  25.7s MAX_ITER_REACHED
+[60/75    5688s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | random    Random             n=100 s=1 ok=0 upd= 20000 t=  81.5s chk=  28.5s MAX_ITER_REACHED
+[61/75    5689s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | random    Random             n=100 s=2 ok=0 upd= 20000 t=  81.6s chk=  28.6s MAX_ITER_REACHED
+[62/75    5691s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Discus             n=100 s=1 ok=1 upd= 60000 t= 280.8s chk= 133.1s MAX_ITER_REACHED
+[63/75    5694s] DLR | lam=14 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=30 s=0 ok=1 upd=  1510 t=   5.1s chk=   0.3s FITNESS_BELOW_THRESH
+[64/75    5694s] DLR | lam=14 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=30 s=1 ok=1 upd=  1413 t=   4.5s chk=   0.3s FITNESS_BELOW_THRESH
+[65/75    5695s] CMA-ES korr. | lam=14 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=30 s=0 ok=1 upd=  2060 t=   1.1s chk=   0.0s FITNESS_BELOW_THRESH
+[66/75    5695s] CMA-ES korr. | lam=14 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=30 s=1 ok=1 upd=  2056 t=   1.1s chk=   0.0s FITNESS_BELOW_THRESH
+[67/75    5695s] DLR | lam=14 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Ellipsoid          n=30 s=2 ok=1 upd=  1501 t=   4.0s chk=   0.3s FITNESS_BELOW_THRESH
+[68/75    5696s] CMA-ES korr. | lam=14 | s0=0.3 | int=1 | it=5000   Ellipsoid          n=30 s=2 ok=1 upd=  2047 t=   1.1s chk=   0.0s FITNESS_BELOW_THRESH
+[69/75    5698s] DLR | lam=14 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=30 s=0 ok=1 upd=  2329 t=   3.4s chk=   0.4s FITNESS_BELOW_THRESH
+[70/75    5699s] DLR | lam=14 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=30 s=1 ok=1 upd=  2036 t=   3.2s chk=   0.3s FITNESS_BELOW_THRESH
+[71/75    5699s] CMA-ES korr. | lam=14 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=30 s=0 ok=1 upd=   607 t=   0.5s chk=   0.0s FITNESS_BELOW_THRESH
+[72/75    5699s] DLR | lam=14 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=5000 Rotated Ellipsoid  n=30 s=2 ok=1 upd=  1744 t=   3.1s chk=   0.3s FITNESS_BELOW_THRESH
+[73/75    5699s] CMA-ES korr. | lam=14 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=30 s=1 ok=1 upd=   610 t=   0.4s chk=   0.0s FITNESS_BELOW_THRESH
+[74/75    5699s] CMA-ES korr. | lam=14 | s0=0.3 | int=1 | it=5000   Rotated Ellipsoid  n=30 s=2 ok=1 upd=   589 t=   0.3s chk=   0.0s FITNESS_BELOW_THRESH
+[75/75    5711s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | over60k   Discus             n=100 s=2 ok=1 upd= 60000 t= 277.6s chk= 131.5s MAX_ITER_REACHED
+done in 5713s

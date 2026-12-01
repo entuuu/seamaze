@@ -234,8 +234,11 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
    kleiner als das angesammelte Rauschen. Mit dem Decay von v0.0.13
    ($1-c_1-c_\mu\sum w^\circ$, knapp unter 1) wäre der Abstand eher größer,
    bei schwacher Selektion wächst das Rauschen mit der Zeit `[conjecture]`.
-   Ein Test auf `ec782a1` mit zufälliger Selektion (dort müsste der Rang bei
-   1 bleiben) steht aus.
+   Nachtrag 01.12.2026 (Stufe K2, `BERICHT_KOVARIANZ.md`, 2.6): Mit
+   zufälliger Selektion auf `ec782a1` bleibt der Rang **nicht** bei 1. Er
+   steigt nach 190–320 Iterationen und liegt danach meist bei 2–4 (maximal
+   6, 3 Seeds, 20 000 Iterationen) `[numerical]`. Das passt zu dieser
+   Vermutung, belegt die Ursache aber nicht.
 
 **Grenzen der Studie:**
 
@@ -259,3 +262,7 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
 
 Rohdaten: `csv_data/results/<stufe>/` (git-ignoriert, nur lokal). Plan,
 Aufbau und alle Einzelbefunde: `PLAN.md`.
+
+Eigenschaften der Kovarianzmatrix (Symmetrie, positive Definitheit,
+Kondition, Orthonormalität; Stufen K1 und K2): eigener Bericht
+`BERICHT_KOVARIANZ.md`, Plan `PLAN_KOVARIANZ.md`.

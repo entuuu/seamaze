@@ -127,12 +127,37 @@ Ziel: die Ränder finden, an denen eine Eigenschaft wirklich bricht.
 | zufällige Selektion | Zielfunktion = Zufallszahl, 20000 Iterationen | keine Information, $C$ macht eine Irrfahrt; Kondition wächst ohne Rückstellkraft |
 | hoher Rang | Ellipsoid, tol $10^{-3}$ (Rang bis ~40–60) | viele Rangwechsel, große Kerne |
 | große Population | $\lambda = 136$ | andere Gewichte, mehr negative Gewichte |
-| Lanczos-Kontrolle (C2) | in allen Belastungstests zusätzlich `_lanczos_spectrum_extremes` mit `eigvalsh` vergleichen | prüft die Abbruchregel der Bibliothek |
-| Dimension | $n \in \{30, 300, 1000\}$, Ellipsoid und Rotated Ellipsoid, DLR Standard, je 5000 Iterationen, Prüfung jedes 20. Update | Rundungsfehler wachsen mit $n$ und $r$ |
+| Lanczos-Kontrolle (C2) | in allen Belastungstests (nur DLR) die Lanczos-Schätzung mit `eigvalsh` vergleichen | prüft die Abbruchregel der Bibliothek |
+| Dimension | $n \in \{30, 300, 600\}$ (geändert 01.12.2026, vorher 1000), Ellipsoid und Rotated Ellipsoid, DLR Standard, je höchstens 5000 Iterationen, Prüfung jedes 20. Update | Rundungsfehler wachsen mit $n$ und $r$ |
 
-Je DLR Standard und CMA-ES korr., Seeds 0–2. Umfang etwa 60 Läufe; die
-$n=1000$-Läufe dominieren die Dauer. Vorher mit einem Lauf messen und dem
-Nutzer die Dauer nennen.
+Je DLR Standard und CMA-ES korr., Seeds 0–2. Vorher mit einem Lauf messen
+und dem Nutzer die Dauer nennen.
+
+**Festlegungen (01.12.2026)** `[code]` in `diagnostics/cov_checks.py`,
+`k2_groups()`; Ergebnisse nach `csv_data/results/K2/`:
+
+| Test | Einstellungen | Läufe |
+|---|---|---|
+| über das Ziel hinaus (`over60k`) | n=100, Ellipsoid, Rotated Ellipsoid, Discus; `fitness_threshold=-inf`, `sigma_threshold=0`, höchstens 60 000 Iterationen (geändert 01.12.2026 nach dem Messlauf, siehe Abschnitt 9) | 18 |
+| zufällige Selektion (`random`) | n=100, $f(x)$ = gleichverteilte Zufallszahl (eigener Generator je Seed, `study.RandomObjective`), 20 000 Iterationen, kein Ziel, `sigma_threshold=0` | 6 |
+| hoher Rang (`highrank`) | n=100, Ellipsoid, DLR adaptiv, tol $10^{-3}$, sonst Standard (nur DLR) | 3 |
+| große Population (`bigpop`) | n=100, Ellipsoid und Rotated Ellipsoid, $\lambda=136$, sonst Standard | 12 |
+| Dimension (`dim`) | $n\in\{30,300,600\}$, Ellipsoid und Rotated Ellipsoid, $\lambda$ = Bibliotheksstandard $4+\lfloor3\ln n\rfloor$ (14, 21, 23), höchstens 5000 Iterationen, Ziel $10^{-8}$, Prüfung jedes 20. Update | 36 |
+
+Zusammen 75 Läufe. `highrank` und `bigpop` haben dieselben Einstellungen wie
+die Stufen D bzw. B; mit gleichem Seed sind die Läufe dort bitgleich.
+
+**C2-Methode (01.12.2026, mit dem Nutzer):** Die Bibliotheksfunktion
+`_lanczos_spectrum_extremes` zieht ihren Startvektor mit `randn` aus dem
+numba-Generator; ein Aufruf im Callback würde den Lauf verändern. Deshalb
+eine numpy-Nachbildung (`lanczos_extremes`) mit gleichen Schritten
+(20 Krylov-Vektoren, doppelte Reorthogonalisierung, Klemmung
+$\lambda_{\min}\ge10^{-15}$) und eigenem Generator. Selbsttest: Mit
+demselben Startvektor stimmt sie mit der Bibliothek bis auf $\le 2{,}3\cdot
+10^{-13}$ überein. C2 misst damit die Güte des Verfahrens auf dem jeweiligen
+$C$, nicht den einzelnen Wert, den die Bibliothek im Abbruch verwendet
+(anderer Startvektor). Zusätzlich je Update: Abbruchregel mit Lanczos- und
+mit exakten Eigenwerten (`stop_lz`, `stop_ex`).
 
 ### Schritt K3 (nur nach Rückfrage): Größen aus dem Inneren des Updates
 
@@ -180,7 +205,7 @@ Rosenbrock hat keine konstante Hesse-Matrix; dort entfällt C3. Ein fertiges
      Evaluierungen (Seed 0), je Funktion ein Panel, DLR gegen CMA-ES;
    - O1 über die Evaluierungen (log), Rangwechsel als senkrechte Striche;
    - C1 und C3 über die Evaluierungen, DLR gegen CMA-ES;
-   - Belastungstests: C1 und O1 über $n$; Lanczos-Fehler gegen exakt.
+   - Belastungstests: C1 und O1 über $n \in \{30, 300, 600\}$; Lanczos-Fehler gegen exakt.
 3. **Bericht**: Abschnitt „Eigenschaften der Kovarianz“ in `BERICHT.md`
    oder eigene Datei, mit `[numerical]`/`[code]`/`[conjecture]`.
 
@@ -202,7 +227,7 @@ Mögliche Befunde und was sie bedeuten:
 |---|---|---|
 | K0 | Selbsttest + 4 Bitgleichheitsläufe | < 15 min |
 | K1 | 175 | ~1 h (vorher messen) |
-| K2 | ~60 | 1–3 h, je nach $n=1000$ (vorher messen, Nutzer fragen) |
+| K2 | 75 | vorher messen, Nutzer fragen |
 | K3 | nach Rückfrage | – |
 
 ## 8. Fallstricke
@@ -220,3 +245,99 @@ Mögliche Befunde und was sie bedeuten:
   ihre Endwerte getrennt ausweisen.
 - Rohdaten nach `csv_data/` (git-ignoriert), Tabellen und Plots nach
   `results/K/`.
+
+## 9. Ergebnisse (laufend ergänzen)
+
+### K0 (01.12.2026, anderer Rechner: i5-10210U, 4 Kerne)
+
+- `diagnostics/cov_checks.py`; `study.run_single` hat ein optionales
+  `callback=` (mit `attach(solver)`), ohne Argument unverändert.
+- **Abweichung vom Plan, Update-Erkennung:** `tell()` setzt nach einem
+  Rangwechsel das neue Intervall, bevor der Callback läuft; der Test
+  `_opt_iter % _update_interval == 0` verpasst genau diese Updates. DLR:
+  Erkennung über die Identität von `_basis` (neues Array je Update);
+  CMA-ES: Modulo (festes Intervall). Bitgleichheitsläufe: 11 658 statt
+  11 648 (Ellipsoid) und 16 950 statt 16 925 (Rotated Ellipsoid) Updates,
+  alle Differenzen sind Rangwechsel `[numerical]`.
+- Selbsttest 5/5 bestanden; Bitgleichheit (6 Größen, auch gleich `A.csv`)
+  und Smoke-Test (alle K1-Konfigurationen, n=20) bestanden.
+- Prüfkosten ≈ 3,9 ms je Update (n=100, mit C3).
+- `_lanczos_spectrum_extremes` zieht `randn` aus dem numba-Generator: C2
+  kann nicht im Callback laufen, vor K2 entscheiden.
+
+### K1 (01.12.2026, 175 Läufe, 60 min, 4 Prozesse)
+
+Tabelle `results/K/K_table.txt`, Plots `results/K/plots/` (eigen, orth,
+cond). 2,58 Mio. geprüfte Updates. Alle Aussagen `[numerical]`.
+
+- **Symmetrie:** S1 ≤ 2,4e-16 überall (DLR und CMA-ES).
+- **Definitheit:** P1 > 0 und Cholesky gelingt in allen Updates; P6
+  nie verletzt. Kleinstes λmin/λmax: DLR 1,6e-6, CMA-ES 1,2e-7
+  (Rosenbrock), weit über n·ε.
+- **λmin(C) ≈ min ψ:** Median λmin/min ψ je Lauf 1,000–1,03 (adaptiv,
+  r=10), 1,01–1,32 (voll). Die Weyl-Schranke ist praktisch scharf; der
+  kleinste Eigenwert von C sitzt in ψ.
+- **ψᵢ = 0 nur bei vollem Rang:** Discus 33 % und Ellipsoid 13 % der
+  Updates, immer genau eine Koordinate, ab ~57k bzw. ~185k Evaluierungen.
+  λmin bleibt dabei ≥ 4,6e-5 (Discus) bzw. ≥ 8,2e-4 (Ellipsoid): U deckt
+  die Richtung ab. Adaptiv und r=10: nie.
+- **S_j = 0:** bei vollem Rang in 100 % der Updates (mindestens ein
+  abgeschnittener Kern-Eigenwert); sonst nur im ersten Update bei r=10.
+- **Kondition:** max cond(C) DLR 5,8e5, CMA-ES 8,1e6 (Rosenbrock),
+  weit unter 1e14. C3 am Ende (Median): Rotated Ellipsoid DLR 1,2e4–2,0e4
+  gegen CMA-ES 1,0e2; Ellipsoid DLR Standard 1,2e3, voll 28, CMA-ES 5,8e2;
+  sonst ähnlich.
+- **Orthonormalität:** O1 ≤ 8,2e-15 in allen Updates außer dem ersten
+  Update bei festem Rang 10 (alle 35 Läufe, O1 = 0,02–0,12, dabei
+  ein S_j ≈ 1e-19…0). Ab Update 2 wieder ≤ 6e-15. An Rangwechseln
+  (adaptiv) kein Sprung: max 5,8e-15 gegen 7,6e-15 ohne Wechsel.
+  `[conjecture]`: Im ersten Update startet der Kern bei 0, die Aktualisierung
+  hat Rang ≤ µ+1 = 9 < 10; die überzählige Spalte stammt aus einem
+  numerisch leeren Unterraum und ist nicht orthonormal. Wegen S_j ≈ 0
+  wirkt sie nicht auf C. Prüfbar nur von innen (K3).
+- DLR Standard und adaptiv/int=1 sind auf Sphere, Bent-Cigar, Discus
+  identisch (Intervall bleibt dort 1).
+
+### K2-Messlauf (01.12.2026, 4 DLR-Läufe, Seed 0, 4 Prozesse)
+
+| Lauf | Dauer | davon Prüfung | Ende |
+|---|---|---|---|
+| Dimension n=600, Ellipsoid / Rotated Ellipsoid | je 89 s | 65 s | 5000 Iterationen |
+| Zufallsselektion, 20 000 Iterationen | 179 s | 135 s | Iterationsgrenze |
+| über das Ziel hinaus, Ellipsoid, volles Budget | 2 700 s | 320 s | Zeitgrenze bei Iteration 142 916 |
+
+Über das Ziel hinaus: σ erreicht ab Iteration ~40 000 die Klemmung 1e-15
+(`[code]` `_tell`, Z. 1242), f stagniert bei ~1e-28, cond(C) ≤ 1,2e6, kein
+`MAX_COND_NUM_EXCEEDED`; Rang 60–70, ~17 ms je Iteration. Mit vollem Budget
+hätte K2 ~16 CPU-h gedauert und Läufe an der Zeitgrenze beendet. Deshalb
+mit dem Nutzer: Grenze 60 000 Iterationen (Label `over60k`). Pilotzeilen in
+`csv_data/results/K2/K2_pilot.csv`, nicht als Ergebnis verwendet.
+
+### K2 (01.12.2026, 75 Läufe, 95 min, 4 Prozesse)
+
+Tabelle `results/K2/K2_table.txt`, Plots `results/K2/plots/` (lanczos,
+dim, over). 1,06 Mio. geprüfte Updates, keine Läufe an der Zeitgrenze,
+kein `MAX_COND_NUM_EXCEEDED`. Alle Aussagen `[numerical]`.
+
+- **Symmetrie, Definitheit, Orthonormalität** halten in allen Tests:
+  S1 ≤ 2,1e-16, P1 > 0, Cholesky nie gescheitert, P6 nie verletzt,
+  O1 ≤ 8,9e-15 (DLR und CMA-ES, auch Rang bis 69 und n = 600).
+- **Kondition:** max cond(C) 1,9e6 (CMA-ES, Discus über das Ziel); DLR
+  1,4e6. Kein Test kommt in die Nähe von 1e14.
+- **Über das Ziel hinaus (60k It.):** σ erreicht die Klemmung 1e-15
+  (CMA-ES nach ~7k–20k, DLR nach ~7k–53k Iterationen); danach schrumpft C
+  weiter, λmin bis 2e-13 (Discus), λmin/λmax bleibt ≥ 5e-7. DLR Discus:
+  ein ψᵢ numerisch 0 (≤ 1e-12·mittleres ψ) in 10 244 Updates, λmin/λmax
+  dabei ≥ 7e-7, U deckt die Richtung ab (wie voller Rang in K1).
+- **Zufallsselektion (20k It.):** keine Irrfahrt der Kondition: cond(C)
+  ≤ 11 (DLR, Rang ≤ 6) bzw. ≤ 240 (CMA-ES).
+- **Dimension:** O1 und S1 wachsen nicht mit n (O1 ≤ 5,5e-15 bei n = 600).
+  n = 300/600 erreichen in 5000 Iterationen das Ziel nicht (0/3); cond(C)
+  ist über n deshalb nicht vergleichbar.
+- **Lanczos (C2):** λmax stimmt (Fehler ≤ 0,8 %). λmin wird fast nie
+  unter-, aber mit wachsendem Rang stark überschätzt: Median-Faktor 1,00
+  (Rang ≤ 5), 1,05 (11–20), 8,1 (21–40), 52 (41–80), Maximum 255. Die
+  Bibliothek unterschätzt damit cond(C) bei hohem Rang um bis zu gut zwei
+  Größenordnungen; `MAX_COND_NUM_EXCEEDED` würde entsprechend später
+  greifen. In K2 ohne Folge: Abbruchregel mit Lanczos- und mit exakten
+  Werten löste in keinem Update aus.

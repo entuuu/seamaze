@@ -50,7 +50,25 @@ TOL_DEFAULT = 1e-2             # library default low_rank_energy_tolerance
 TRACE_EVERY = 10               # trace interval (iterations), seed 0 only
 TRACE_SEEDS = {0}
 
+class RandomObjective:
+    """Stage K2 (PLAN_KOVARIANZ.md): f(x) = uniform random number, i.e.
+    random selection without information. Own generator, reseeded per run
+    by run_single; does not touch the global numpy or numba generators."""
+
+    def __init__(self, n):
+        self.ndim = n
+        self.bounds = (np.full(n, -5.0), np.full(n, 5.0))
+        self._rng = np.random.default_rng(0)
+
+    def reseed(self, seed):
+        self._rng = np.random.default_rng(20_000 + seed)
+
+    def __call__(self, x):
+        return float(self._rng.random())
+
+
 FUNCTIONS = {
+    'Random': RandomObjective,
     'Sphere': Sphere,
     'Bent-Cigar': BentCigar,
     'Discus': Discus,
@@ -367,16 +385,24 @@ def _trace_path(group, label, fname, seed):
 
 # %% Single run
 
-def run_single(task, trace=None):
+def run_single(task, trace=None, callback=None):
     """Run one task and return a result row. trace=None: write a trace for
     seeds in TRACE_SEEDS; True/False forces it on/off (no file is written
-    when forced on, the rows are returned under '_trace')."""
+    when forced on, the rows are returned under '_trace').
+    callback: optional extra read-only callback, called after the tracker
+    in every iteration; if it has a method attach(solver), that is called
+    once after the solver is constructed (stage K, cov_checks.py)."""
 
     group, label, kwargs, s0, fname, n, seed = task
     kwargs = dict(kwargs)
     solver_cls = _solver_class(kwargs.pop('_solver', 'dlr'))
+    # Optional overrides of the fixed settings (stage K2); absent = default
+    over = {k: kwargs.pop(k) for k in ('fitness_threshold', 'sigma_threshold',
+                                       'maximum_iterations') if k in kwargs}
 
     problem = FUNCTIONS[fname](n)
+    if hasattr(problem, 'reseed'):
+        problem.reseed(seed)
     lower, upper = np.asarray(problem.bounds[0]), np.asarray(problem.bounds[1])
     width = float(np.mean(upper - lower))
     sigma0 = s0 * width
@@ -388,24 +414,32 @@ def run_single(task, trace=None):
 
     pop = kwargs.get('number_of_individuals') or default_pop(n)
     budget = int(BUDGET_FACTOR * n)
-    max_iter = ceil(budget / pop)
+    max_iter = over.get('maximum_iterations', ceil(budget / pop))
 
     write_trace = trace is None and seed in TRACE_SEEDS
     tracker = _Tracker(trace=bool(trace) or write_trace)
+    if callback is None:
+        cb = tracker
+    else:
+        def cb(s):
+            tracker(s)
+            callback(s)
     solver = solver_cls(
         number_of_variables=n,
         objective=problem.__call__,
         initial_sigma=sigma0,
         maximum_iterations=max_iter,
         maximum_wall_time=wall_cap(n),
-        fitness_threshold=TARGET,
+        fitness_threshold=over.get('fitness_threshold', TARGET),
         fitness_window_size=50,
         tolerance=0.0,               # disables both plateau criteria
-        sigma_threshold=1e-14,
+        sigma_threshold=over.get('sigma_threshold', 1e-14),
         min_log_level='critical',
-        callback=tracker,
+        callback=cb,
         random_state=seed,
         **kwargs)
+    if callback is not None and hasattr(callback, 'attach'):
+        callback.attach(solver)
 
     t0 = perf_counter()
     res = solver.optimize(x0)

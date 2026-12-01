@@ -1,0 +1,44 @@
+Stage K1: worst values over all checked updates and seeds (n = 100)
+S1 asymmetry | P1 lambda_min | P2 lambda_min/lambda_max | P3 Cholesky failures | P4 share of updates with psi_i = 0 (max count) | P5 share with S_j = 0 | C1 max cond | C3 cond rel. to Hessian at the end (median) | O1 max, O1 from update 2
+
+function           configuration          k/N       S1       P1       P2  P3           P4     P5       C1       C3       O1  O1(u>1)
+------------------------------------------------------------------------------------------------------------------------------------
+Sphere             DLR Standard          5/5   1.7e-18  8.0e-01  8.1e-01   0     0.0% (0)   0.0%  1.2e+00  1.2e+00  1.1e-15  1.1e-15
+Sphere             DLR adaptiv, int=1    5/5   1.7e-18  8.0e-01  8.1e-01   0     0.0% (0)   0.0%  1.2e+00  1.2e+00  1.1e-15  1.1e-15
+Sphere             DLR voll, int=1       5/5   1.4e-17  7.8e-01  7.7e-01   0     0.0% (0) 100.0%  1.3e+00  1.3e+00  6.2e-15  6.2e-15
+Sphere             DLR r=10, int=1       5/5   5.4e-18  8.0e-01  8.0e-01   0     0.0% (0)   0.0%  1.3e+00  1.2e+00  9.5e-02  6.0e-15
+Sphere             CMA-ES korr.          5/5   1.6e-16  6.6e-01  6.0e-01   0            -   0.0%  1.7e+00  1.6e+00  5.6e-15  5.6e-15
+
+Bent-Cigar         DLR Standard          5/5   1.2e-17  5.5e-01  1.8e-06   0     0.0% (0)   0.0%  5.5e+05  2.3e+00  2.9e-15  2.9e-15
+Bent-Cigar         DLR adaptiv, int=1    5/5   1.2e-17  5.5e-01  1.8e-06   0     0.0% (0)   0.0%  5.5e+05  2.3e+00  2.9e-15  2.9e-15
+Bent-Cigar         DLR voll, int=1       5/5   1.7e-17  5.4e-01  1.7e-06   0     0.0% (0) 100.0%  5.8e+05  2.5e+00  6.2e-15  6.2e-15
+Bent-Cigar         DLR r=10, int=1       5/5   1.2e-17  5.6e-01  1.6e-06   0     0.0% (0)   0.0%  6.1e+05  2.4e+00  1.0e-01  4.9e-15
+Bent-Cigar         CMA-ES korr.          5/5   1.6e-16  4.0e-01  1.2e-06   0            -   0.0%  8.4e+05  2.9e+00  6.0e-15  6.0e-15
+
+Discus             DLR Standard          5/5   3.1e-17  4.3e-05  1.7e-05   0     0.0% (0)   0.0%  5.8e+04  7.5e+01  3.1e-15  3.1e-15
+Discus             DLR adaptiv, int=1    5/5   3.1e-17  4.3e-05  1.7e-05   0     0.0% (0)   0.0%  5.8e+04  7.5e+01  3.1e-15  3.1e-15
+Discus             DLR voll, int=1       5/5   1.0e-16  4.6e-05  4.0e-05   0    32.8% (1) 100.0%  2.5e+04  7.3e+01  7.2e-15  7.2e-15
+Discus             DLR r=10, int=1       5/5   6.8e-17  4.6e-05  1.6e-05   0     0.0% (0)   0.0%  6.2e+04  7.2e+01  1.1e-01  5.3e-15
+Discus             CMA-ES korr.          5/5   1.8e-16  3.1e-05  1.3e-05   0            -   0.0%  7.4e+04  1.3e+02  6.0e-15  6.0e-15
+
+Ellipsoid          DLR Standard          5/5   1.7e-16  1.2e-03  5.8e-06   0     0.0% (0)   0.0%  1.7e+05  1.2e+03  6.6e-15  6.6e-15
+Ellipsoid          DLR adaptiv, int=1    5/5   1.8e-16  2.8e-04  1.8e-06   0     0.0% (0)   0.0%  5.6e+05  4.9e+02  7.5e-15  7.5e-15
+Ellipsoid          DLR voll, int=1       5/5   2.0e-16  8.2e-04  2.7e-06   0    13.1% (1) 100.0%  3.7e+05  2.8e+01  8.2e-15  8.2e-15
+Ellipsoid          DLR r=10, int=1       5/5   1.8e-16  3.9e-04  2.2e-06   0     0.0% (0)   0.0%  4.6e+05  5.4e+01  8.5e-02  5.9e-15
+Ellipsoid          CMA-ES korr.          5/5   2.1e-16  1.7e-04  1.8e-06   0            -   0.0%  5.5e+05  5.8e+02  6.6e-15  6.6e-15
+
+Rotated Ellipsoid  DLR Standard          5/5   9.6e-17  2.3e-01  3.1e-02   0     0.0% (0)   0.0%  3.2e+01  1.9e+04  4.4e-15  4.4e-15
+Rotated Ellipsoid  DLR adaptiv, int=1    5/5   1.2e-16  2.2e-01  2.8e-02   0     0.0% (0)   0.0%  3.6e+01  2.0e+04  5.4e-15  5.4e-15
+Rotated Ellipsoid  DLR voll, int=1       5/5   1.5e-16  1.3e-01  2.2e-02   0     0.0% (0) 100.0%  4.5e+01  1.2e+04  8.0e-15  8.0e-15
+Rotated Ellipsoid  DLR r=10, int=1       5/5   1.2e-16  1.9e-01  2.7e-02   0     0.0% (0)   0.0%  3.8e+01  1.9e+04  1.2e-01  5.3e-15
+Rotated Ellipsoid  CMA-ES korr.          5/5   1.8e-16  3.0e-03  8.3e-04   0            -   0.0%  1.2e+03  1.0e+02  6.7e-15  6.7e-15
+
+Rosenbrock         DLR Standard          7/10  2.2e-16  1.2e-03  2.5e-06   0     0.0% (0)   0.0%  4.0e+05        -  5.0e-15  5.0e-15
+Rosenbrock         DLR adaptiv, int=1    7/10  2.4e-16  1.3e-03  4.6e-06   0     0.0% (0)   0.0%  2.2e+05        -  6.7e-15  6.7e-15
+Rosenbrock         DLR voll, int=1      10/10  2.2e-16  2.3e-02  2.5e-04   0     0.0% (0) 100.0%  4.1e+03        -  8.1e-15  8.1e-15
+Rosenbrock         DLR r=10, int=1       9/10  2.4e-16  9.9e-03  1.6e-04   0     0.0% (0)   0.0%  6.3e+03        -  9.8e-02  6.0e-15
+Rosenbrock         CMA-ES korr.          8/10  2.4e-16  1.9e-05  1.2e-07   0            -   0.0%  8.1e+06        -  7.3e-15  7.3e-15
+
+Updates checked per configuration: DLR Standard 483542, DLR adaptiv, int=1 668010, DLR voll, int=1 404393, DLR r=10, int=1 515131, CMA-ES korr. 506734
+P6 (lambda_min >= min psi) violated: 0 updates
+Updates found by identity but missed by the modulo test (rank changes): DLR Standard 226, DLR adaptiv, int=1 0, DLR voll, int=1 0, DLR r=10, int=1 0, CMA-ES korr. 0
