@@ -1,0 +1,37 @@
+﻿V14: 35 tasks to run (0 already done), 4 workers
+[1/35     207s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Ellipsoid          s=1 ok=1 f=9.53e-09 evals=  315486 r=100.0 k= 1.0 t=  99.6s FITNESS_BELOW_THRESH
+[2/35     209s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Ellipsoid          s=0 ok=1 f=9.99e-09 evals=  323391 r=100.0 k= 1.0 t= 102.3s FITNESS_BELOW_THRESH
+[3/35     211s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Ellipsoid          s=2 ok=1 f=9.86e-09 evals=  321827 r=100.0 k= 1.0 t= 102.7s FITNESS_BELOW_THRESH
+[4/35     211s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Ellipsoid          s=3 ok=1 f=9.93e-09 evals=  316132 r=100.0 k= 1.0 t= 102.3s FITNESS_BELOW_THRESH
+[5/35     305s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Ellipsoid          s=4 ok=1 f=9.99e-09 evals=  323697 r=100.0 k= 1.0 t=  98.7s FITNESS_BELOW_THRESH
+[6/35     374s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Ellipsoid          s=0 ok=1 f=9.96e-09 evals=  467228 r= 18.9 k= 2.5 t= 165.1s FITNESS_BELOW_THRESH
+[7/35     380s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Ellipsoid          s=2 ok=1 f=9.90e-09 evals=  464049 r= 19.1 k= 2.5 t= 169.1s FITNESS_BELOW_THRESH
+[8/35     385s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Ellipsoid          s=1 ok=1 f=9.99e-09 evals=  476680 r= 19.3 k= 2.6 t= 174.0s FITNESS_BELOW_THRESH
+[9/35     533s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Ellipsoid          s=3 ok=1 f=9.99e-09 evals=  478227 r= 17.4 k= 2.5 t= 227.3s FITNESS_BELOW_THRESH
+[10/35     709s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Ellipsoid          s=4 ok=1 f=9.99e-09 evals=  503778 r= 20.5 k= 2.6 t= 334.9s FITNESS_BELOW_THRESH
+[11/35     893s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1 | v0.0.14 Ellipsoid          s=0 ok=1 f=9.91e-09 evals=  264945 r= 20.1 k= 1.0 t= 512.5s FITNESS_BELOW_THRESH
+[12/35     963s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1 | v0.0.14 Ellipsoid          s=2 ok=1 f=9.47e-09 evals=  267121 r= 17.8 k= 1.0 t= 430.6s FITNESS_BELOW_THRESH
+[13/35     989s] DLR | lam=136 | s0=0.3 | full | int=1 | v0.0.14  Rotated Ellipsoid  s=0 ok=1 f=9.34e-09 evals=  210936 r=100.0 k= 1.0 t=  25.6s FITNESS_BELOW_THRESH
+[14/35    1014s] DLR | lam=136 | s0=0.3 | full | int=1 | v0.0.14  Rotated Ellipsoid  s=1 ok=1 f=8.81e-09 evals=  210392 r=100.0 k= 1.0 t=  24.8s FITNESS_BELOW_THRESH
+[15/35    1037s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1 | v0.0.14 Ellipsoid          s=1 ok=1 f=9.68e-09 evals=  281588 r= 23.3 k= 1.0 t= 651.9s FITNESS_BELOW_THRESH
+[16/35    1039s] DLR | lam=136 | s0=0.3 | full | int=1 | v0.0.14  Rotated Ellipsoid  s=2 ok=1 f=9.90e-09 evals=  210664 r=100.0 k= 1.0 t=  25.0s FITNESS_BELOW_THRESH
+[17/35    1062s] DLR | lam=136 | s0=0.3 | full | int=1 | v0.0.14  Rotated Ellipsoid  s=3 ok=1 f=9.86e-09 evals=  211072 r=100.0 k= 1.0 t=  25.2s FITNESS_BELOW_THRESH
+[18/35    1063s] DLR | lam=136 | s0=0.3 | full | int=1 | v0.0.14  Rotated Ellipsoid  s=4 ok=1 f=9.06e-09 evals=  211616 r=100.0 k= 1.0 t=  24.7s FITNESS_BELOW_THRESH
+[19/35    1140s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Rotated Ellipsoid  s=1 ok=1 f=9.99e-09 evals=  124287 r=100.0 k= 1.0 t=  77.0s FITNESS_BELOW_THRESH
+[20/35    1142s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Rotated Ellipsoid  s=0 ok=1 f=9.99e-09 evals=  126922 r=100.0 k= 1.0 t=  80.0s FITNESS_BELOW_THRESH
+[21/35    1217s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Rotated Ellipsoid  s=2 ok=1 f=1.00e-08 evals=  121737 r=100.0 k= 1.0 t=  76.5s FITNESS_BELOW_THRESH
+[22/35    1221s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Rotated Ellipsoid  s=3 ok=1 f=9.33e-09 evals=  125239 r=100.0 k= 1.0 t=  78.4s FITNESS_BELOW_THRESH
+[23/35    1293s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Discus             s=0 ok=1 f=9.52e-09 evals=  117113 r=100.0 k= 1.0 t=  72.3s FITNESS_BELOW_THRESH
+[24/35    1295s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Rotated Ellipsoid  s=4 ok=1 f=9.99e-09 evals=  125358 r=100.0 k= 1.0 t=  77.8s FITNESS_BELOW_THRESH
+[25/35    1315s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1 | v0.0.14 Ellipsoid          s=3 ok=1 f=9.81e-09 evals=  272221 r= 22.4 k= 1.0 t= 605.7s FITNESS_BELOW_THRESH
+[26/35    1367s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Discus             s=1 ok=1 f=9.94e-09 evals=  119646 r=100.0 k= 1.0 t=  74.1s FITNESS_BELOW_THRESH
+[27/35    1369s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Discus             s=2 ok=1 f=9.44e-09 evals=  119340 r=100.0 k= 1.0 t=  74.0s FITNESS_BELOW_THRESH
+[28/35    1387s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Discus             s=3 ok=1 f=9.86e-09 evals=  118626 r=100.0 k= 1.0 t=  72.2s FITNESS_BELOW_THRESH
+[29/35    1416s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Random             s=0 ok=0 f=2.63e-06 evals=  340000 r=  3.0 k= 1.5 t=  47.4s MAX_ITER_REACHED
+[30/35    1434s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Random             s=1 ok=0 f=2.02e-06 evals=  340000 r=  2.7 k= 1.3 t=  47.5s MAX_ITER_REACHED
+[31/35    1435s] DLR | lam=17 | s0=0.3 | full | int=1 | v0.0.14   Discus             s=4 ok=1 f=9.42e-09 evals=  115260 r=100.0 k= 1.0 t=  68.2s FITNESS_BELOW_THRESH
+[32/35    1461s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Random             s=2 ok=0 f=4.53e-06 evals=  340000 r=  3.1 k= 1.6 t=  44.9s MAX_ITER_REACHED
+[33/35    1480s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Random             s=3 ok=0 f=3.08e-06 evals=  340000 r=  3.4 k= 1.7 t=  45.2s MAX_ITER_REACHED
+[34/35    1480s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | v0.0.14 Random             s=4 ok=0 f=1.37e-06 evals=  340000 r=  3.0 k= 1.5 t=  45.0s MAX_ITER_REACHED
+[35/35    1567s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1 | v0.0.14 Ellipsoid          s=4 ok=1 f=9.80e-09 evals=  274108 r= 25.0 k= 1.0 t= 674.5s FITNESS_BELOW_THRESH
+done in 1571s

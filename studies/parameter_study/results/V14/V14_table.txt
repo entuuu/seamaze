@@ -1,0 +1,25 @@
+Stufe V14: offene Fragen aus BERICHT.md auf seamaze 0.0.14 (fc6469f) gegen ec782a1 (Studie).
+Median der Evaluierungen erfolgreicher Läufe, k/N, mittlerer Rang; Faktor = DLR / CMA-ES (Intervall 1, gleiches lambda).
+
+Frage Funktion           Konfiguration                                             ec782a1                 0.0.14 neu/alt /CMA alt /CMA neu
+-------------------------------------------------------------------------------------------------------------------------------------------
+1     Rotated Ellipsoid  lam=17 | full | int=1                           230.5k 5/5 R100.0      125.2k 5/5 R100.0    0.54     3.45     1.88
+1     Rotated Ellipsoid  lam=136 | full | int=1                          605.3k 5/5 R100.0      210.9k 5/5 R100.0    0.35     5.09     1.77
+2     Ellipsoid          lam=17 | full | int=1                           210.7k 5/5 R100.0      321.8k 5/5 R100.0    1.53     0.68     1.05
+2     Discus             lam=17 | full | int=1                            86.9k 5/5 R100.0      118.6k 5/5 R100.0    1.37     0.97     1.33
+3     Ellipsoid          lam=17 | adaptive | tol=0.01 | int=auto          480.0k 5/5 R19.0       476.7k 5/5 R19.1    0.99     1.56     1.55
+3     Ellipsoid          lam=17 | adaptive | tol=0.01 | int=1             281.9k 5/5 R23.3       272.2k 5/5 R22.4    0.97     0.92     0.88
+
+Frage 3, Ellipsoid, Intervall auto: adaptiv / r=1 (r=1 von ec782a1, 213.5k): ec782a1 2.25, 0.0.14 2.23; Endrang 34 -> 34
+Frage 3, Ellipsoid, Intervall 1: adaptiv / r=1 (r=1 von ec782a1, 213.5k): ec782a1 1.32, 0.0.14 1.28; Endrang 65 -> 65
+
+Frage 4, zufällige Selektion (Seeds 0-2, 20000 Iterationen): mittlerer Rang ec782a1 3.32 (N=3), 0.0.14 2.96 (N=3); maximaler Rang 6 -> 5
+Frage 4, zufällige Selektion (alle Seeds, 20000 Iterationen): mittlerer Rang ec782a1 3.32 (N=3), 0.0.14 3.02 (N=5); maximaler Rang 6 -> 5
+
+Einzelläufe (Evaluierungen ec782a1 -> 0.0.14, Seeds 0-4):
+  Rotated Ellipsoid  lam=17 | s0=0.3 | full | int=1             233.2k->126.9k, 227.5k->124.3k, 231.5k->121.7k, 230.5k->125.2k, 226.5k->125.4k
+  Rotated Ellipsoid  lam=136 | s0=0.3 | full | int=1            607.0k->210.9k, 582.1k->210.4k, 602.1k->210.7k, 605.3k->211.1k, 615.5k->211.6k
+  Ellipsoid          lam=17 | s0=0.3 | full | int=1             203.6k->323.4k, 210.7k->315.5k, 219.8k->321.8k, 211.3k->316.1k, 209.3k->323.7k
+  Discus             lam=17 | s0=0.3 | full | int=1             86.7k->117.1k, 87.9k->119.6k, 86.9k->119.3k, 86.5k->118.6k, 87.5k->115.3k
+  Ellipsoid          lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto 471.2k->467.2k, 483.9k->476.7k, 480.0k->464.0k, 499.2k->478.2k, 475.3k->503.8k
+  Ellipsoid          lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1 275.5k->264.9k, 281.9k->281.6k, 283.3k->267.1k, 271.6k->272.2k, 286.7k->274.1k

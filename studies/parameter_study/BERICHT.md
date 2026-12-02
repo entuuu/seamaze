@@ -9,6 +9,13 @@ der Rangwahl weißgemacht). Die meisten Läufe stammen von `9c36985`; für sie
 ist der Code gleich (72 von 72 Kontrollläufen bitgleich). Läufe mit
 adaptivem Rang in A und B sind auf `ec782a1` neu gerechnet.
 
+**Neueste Version 0.0.14** (`fc6469f`, 29.11.2026): Sie unterscheidet sich
+nur durch eine Regularisierung im Woodbury-Block, mit dem DLR die negativen
+Gewichte umskaliert (dazu der Gradientenschritt, den die Studie nicht
+nutzt). Die offenen Fragen sind auf 0.0.14 nachgeprüft (Stufe V14,
+Abschnitt 6): Für den adaptiven Rang gilt alles unverändert, die Befunde
+zum vollen Rang ändern sich deutlich.
+
 **Kennzeichnung:** `[numerical]` = durch eigene Läufe belegt (5 Seeds,
 Rosenbrock 10); `[code]` = aus dem Quelltext; `[paper]` = aus Hansen,
 arXiv:1604.00772; `[conjecture]` = nicht durch einen eigenen Lauf belegt.
@@ -301,12 +308,32 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
    v0.0.13 ist das nicht erneut geprüft. Dass der Abstand mit $\lambda$
    wächst, könnte an $c_\mu$ liegen, das mit $\mu_{\mathrm{eff}}$ steigt
    `[conjecture]`.
+   *Nachtrag 02.12.2026, seamaze 0.0.14 (Stufe V14, 5 Seeds):* Voller
+   Rang mit Intervall 1 braucht dort 125k statt 231k Evaluierungen
+   (1,88× statt 3,45× CMA-ES), bei $\lambda = 136$ 211k statt 605k (1,77×
+   statt 5,09×). Der Abstand wächst dann nicht mehr mit $\lambda$
+   `[numerical]`. Da sich nur die Umskalierung der negativen Gewichte
+   unterscheidet, hängt etwa die Hälfte des Verlusts und sein Wachstum mit
+   $\lambda$ an der Behandlung des aktiven Updates. Ein Verlust von etwa
+   1,8× bleibt, (a) gilt also weiter.
 2. **Warum ist der volle Rang auf dem Ellipsoid besser als CMA-ES (0,68×)?**
    Eine Rauschmessung auf dem alten Stand `5f688e3` zeigte: Beim vollen
    Rang wird der Low-Rank-Teil spät oft herunterskaliert, $\psi$ übernimmt
    die Varianz, die Korrelationen fallen, und genau dann wird DLR schneller
    als CMA-ES. Das ist ein zeitliches Zusammentreffen, kein Nachweis, und
    auf v0.0.13 nicht wiederholt `[conjecture]`.
+   *Nachtrag 02.12.2026, seamaze 0.0.14 (Stufe V14, 5 Seeds):* Dort ist der
+   Vorteil weg: 322k statt 211k Evaluierungen, 1,05× statt 0,68× CMA-ES;
+   auf dem Discus 119k statt 87k, 1,33× statt 0,97× `[numerical]`. Der
+   Vorteil hängt also an der Umskalierung der negativen Gewichte. Betroffen
+   ist nur der volle Rang: Nur dort hat der Kern Eigenwerte gleich 0
+   (`BERICHT_KOVARIANZ.md`, 2.2), und genau dann rechnet die Regularisierung
+   von 0.0.14 die quadratische Form $y^\top C^{-1} y$ zu groß und stutzt
+   die negativen Gewichte (synthetische Prüfung: 3- bis 14-fach, Gewichte
+   auf 8–35 %, `diagnostics/version_0b77d7d/woodbury_check.txt`). Dass das
+   in den Läufen so passiert, ist nicht direkt gemessen `[conjecture]`.
+   Die Änderung in 0.0.14 ist damit eine Nebenwirkung einer numerisch
+   ungenauen Rechnung, keine Verbesserung des Algorithmus.
 
 **Vermutungen zur Rangwahl auf dem Ellipsoid:**
 
@@ -315,6 +342,10 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
    bei CMA-ES genauso. Die Rangwahl folgt dieser vorübergehenden Struktur.
    Eine Rauschschwelle trennt Rauschen von Struktur, aber nicht nützliche
    von vorübergehender Struktur.
+   *Nachtrag 02.12.2026, seamaze 0.0.14:* unverändert. Adaptiver Rang auf
+   dem Ellipsoid im Mittel 19 bzw. 22 (Intervall auto bzw. 1), Endrang 34
+   bzw. 65, 2,23× bzw. 1,28× gegenüber $r = 1$ (vorher 2,25× bzw. 1,32×)
+   `[numerical]`.
 4. Das Bootstrap-Nullmodell enthält nur ein einzelnes Rang-$\mu$-Update,
    ohne den Rang-1-Term, gefiltert wird aber der angesammelte Kern `[code]`.
    Mit den Rauschformeln des Betreuers und dem **alten** Decay
@@ -327,6 +358,9 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
    steigt nach 190–320 Iterationen und liegt danach meist bei 2–4 (maximal
    6, 3 Seeds, 20 000 Iterationen) `[numerical]`. Das passt zu dieser
    Vermutung, belegt die Ursache aber nicht.
+   *Nachtrag 02.12.2026, seamaze 0.0.14:* unverändert, mittlerer Rang 3,0
+   statt 3,3, maximal 5 statt 6 (5 Seeds) `[numerical]`. Die Rangwahl ist in
+   0.0.14 dieselbe.
 
 **Grenzen der Studie:**
 
@@ -347,6 +381,7 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
 | D Toleranz | `results/D/D_table.txt` | `results/D/plots/heatmap.png` |
 | E Intervall | `results/E/E_table.txt` | `results/E/plots/{interval,rank,tradeoff}.png` |
 | R Nachtrag | `results/R/R_table.txt` | `results/R/plots/ratio.png` |
+| V14 offene Fragen auf 0.0.14 | `results/V14/V14_table.txt` | – |
 
 Rohdaten: `csv_data/results/<stufe>/` (git-ignoriert, nur lokal). Plan,
 Aufbau und alle Einzelbefunde: `PLAN.md`.

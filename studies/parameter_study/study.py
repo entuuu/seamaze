@@ -275,6 +275,36 @@ def stageR_configs():
     return cfgs
 
 
+V14_RANDOM_ITERS = 20000      # as in stage K2 (random selection)
+
+
+def _v14(cfg, **extra):
+    """Same configuration on seamaze 0.0.14 (variants/dlr_variant_v0014.py,
+    made by make_dlr_v0014.py); new label, PLAN.md rule 10."""
+    g, lab, kw, s0, fs = cfg
+    return ('V14', f'{lab} | v0.0.14', {**kw, '_solver': 'dlr_v0014',
+                                       **extra}, s0, fs)
+
+
+def stageV14_configs():
+    """Open questions of BERICHT.md section 6 on seamaze 0.0.14 (02.12.2026).
+    Q1/Q2: full rank, interval 1 (Rotated Ellipsoid, Ellipsoid, Discus;
+    Rotated Ellipsoid also lambda = 136). Q3: adaptive rank on the Ellipsoid
+    (auto and interval 1). Q4: adaptive rank under random selection.
+    References on ec782a1 come from stages A, R and K2."""
+    rot = ['Rotated Ellipsoid']
+    return [
+        _v14(dlr('V14', ['Rotated Ellipsoid', 'Ellipsoid', 'Discus'], 'full',
+                 interval=1)),
+        _v14(dlr('V14', rot, 'full', lam=136, interval=1)),
+        _v14(dlr('V14', ['Ellipsoid'], 'adaptive')),
+        _v14(dlr('V14', ['Ellipsoid'], 'adaptive', interval=1)),
+        _v14(dlr('V14', ['Random'], 'adaptive'),
+             maximum_iterations=V14_RANDOM_ITERS,
+             fitness_threshold=-np.inf, sigma_threshold=0.0),
+        ]
+
+
 def pilot_configs():
     """Stage 0 timing pilot (seed 0): the most expensive combinations."""
     heavy = ['Ellipsoid', 'Rosenbrock', 'Rastrigin']
@@ -295,6 +325,7 @@ STAGES = {
     'E': stageE_configs,
     'E_timing': stageE_timing_configs,
     'R': stageR_configs,
+    'V14': stageV14_configs,
     }
 
 
