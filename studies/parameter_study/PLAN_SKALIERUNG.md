@@ -228,3 +228,31 @@ schreibt ihre CSV fortlaufend und ist wie bisher fortsetzbar. Log nach
   Vorteil von DLR gegenüber Intervall 1 ist also eine obere Schranke.
 - Rohdaten nach `csv_data/results/F*/` (git-ignoriert), Tabellen und
   Plots nach `results/F/`.
+
+## 7. Durchführung (02.12.2026, Ryzen 5 2600)
+
+- **F0:** Konfigurationen in `study.py` (`stageF0_configs` bis
+  `stageF3_configs`, `F_DIMS`, `build_tasks_dims`), Runner
+  `run_night_F.py` (`pilot`, `plan`, `night`). Pilot sequenziell, 94 s
+  `[numerical]`, ms pro Iteration auf dem Ellipsoid:
+
+  | | $n = 300$ | $n = 1000$ |
+  |---|---|---|
+  | CMA-ES, Intervall 1 | 14,3 | 349 |
+  | DLR Standard | 0,98 | 2,05 |
+
+  DLR Standard bei $n = 300$ über 20 000 Iterationen: Rang höchstens 6.
+  Neue Schätzung 0,9–2,0 h statt 4–6 h, keine Kürzung nötig.
+- **Abweichungen vom Plan:**
+  - F1 wertet den Mittelwert der ms pro Iteration aus, nicht den Median.
+    Der Median übersieht beim Standardintervall die Iterationen mit
+    Zerlegung.
+  - CMA-ES mit Standardintervall misst ganze Intervalle: 306, 112 und 56
+    statt 300, 100 und 10 Iterationen.
+  - F3 hat 7 Läufe, wie in Abschnitt 3 beschrieben; die Tabelle in
+    Abschnitt 5 nennt 5.
+- **Nacht:** `run_night_F.py night 5`, 08:13–09:21, 68 min. Davon F1 499 s,
+  F2+F3 3575 s, Drift-Wiederholung 5 s (0,98× des Anfangswerts). Alle 80
+  Läufe ohne Fehler, alle Läufe mit Ziel erfolgreich.
+- **Auswertung:** `analysis/analyze_F.py`, Ergebnisse in `BERICHT.md`,
+  Abschnitt 4.6.
