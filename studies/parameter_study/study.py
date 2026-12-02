@@ -49,6 +49,11 @@ S0_DEFAULT = 0.3               # sigma0 = S0 * width of the search range
 TOL_DEFAULT = 1e-2             # library default low_rank_energy_tolerance
 TRACE_EVERY = 10               # trace interval (iterations), seed 0 only
 TRACE_SEEDS = {0}
+# Stage F (PLAN_SKALIERUNG.md): traces for all seeds of F2 and F3, so that
+# the run time can be attributed to the rank; none for F1 (timing only)
+STAGE_TRACE_SEEDS = {'F0': {0}, 'F1': set(), 'F2': {0, 1, 2}, 'F3': {0, 1}}
+# Overrides for runs with a fixed number of iterations (as in stage K2)
+NO_STOP = {'fitness_threshold': -np.inf, 'sigma_threshold': 0.0}
 
 class RandomObjective:
     """Stage K2 (PLAN_KOVARIANZ.md): f(x) = uniform random number, i.e.
@@ -286,6 +291,105 @@ def pilot_configs():
             dlr('P', ['Rastrigin'], 'adaptive', lam=544)]
 
 
+# %% Stage F: scaling over the dimension (PLAN_SKALIERUNG.md)
+#
+# Every F configuration function takes n (lambda = default_pop(n), full rank
+# = n). Seeds per configuration are given by the kwargs key '_seeds'
+# (stripped in build_tasks); '_warmup' switches on per-iteration timing in
+# run_single (iterations after the warm-up are measured).
+
+F_DIMS = {'F0': [300, 1000], 'F1': [100, 300, 1000, 3000], 'F2': [300],
+          'F3': [1000]}
+F_WARMUP = 30                  # F1: iterations not measured (numba, caches)
+F1_MEASURE = 300               # F1: measured iterations (default)
+F1_MEASURE_CMA = {1000: 100, 3000: 10}   # F1: CMA-ES at large n
+F1_RANKS = [1, 5, 20, 50]
+F0_SHORT = 200                 # pilot: iterations per timing run
+F0_LONG = 20_000               # pilot: DLR Standard, Ellipsoid, n = 300
+F2_FUNCS = ['Sphere', 'Bent-Cigar', 'Discus', 'Ellipsoid',
+            'Rotated Ellipsoid']
+F2_R1_FUNCS = ['Sphere', 'Bent-Cigar', 'Discus', 'Ellipsoid']
+F3_FUNCS = ['Sphere', 'Bent-Cigar', 'Discus']
+
+
+def cma_default_interval(n, lam):
+    """Library default update interval of CMAES, ceil(sqrt(1/c_c)), with
+    c_c from Hansen (56) and mu_eff of the positive default weights."""
+    mu = lam // 2
+    w = np.log((lam + 1) / 2) - np.log(np.arange(1, mu + 1))
+    mu_eff = w.sum() ** 2 / (w ** 2).sum()
+    c_c = (4 + mu_eff / n) / (n + 4 + 2 * mu_eff / n)
+    return ceil(np.sqrt(1 / c_c))
+
+
+def _fixed(cfg, iters, seeds=1, warmup=None):
+    """Run a configuration for exactly iters iterations (no target, no
+    sigma stop); the iteration count becomes part of the label."""
+    g, lab, kw, s0, fs = cfg
+    kw = {**kw, **NO_STOP, 'maximum_iterations': iters, '_seeds': seeds}
+    if warmup is not None:
+        kw['_warmup'] = warmup
+    return (g, f'{lab} | it={iters}', kw, s0, fs)
+
+
+def _seeds(cfg, seeds):
+    g, lab, kw, s0, fs = cfg
+    return (g, lab, {**kw, '_seeds': seeds}, s0, fs)
+
+
+def stageF0_configs(n):
+    """Pilot (sequential, seed 0): CMA-ES and DLR Standard on the Ellipsoid,
+    F0_SHORT iterations at n = 300 and 1000; DLR Standard F0_LONG iterations
+    at n = 300 (does the rank grow?)."""
+    lam, f = default_pop(n), ['Ellipsoid']
+    cfgs = [_fixed(cma('F0', f, lam=lam), F0_SHORT, warmup=F_WARMUP),
+            _fixed(dlr('F0', f, lam=lam, n=n), F0_SHORT, warmup=F_WARMUP)]
+    if n == 300:
+        cfgs.append(_fixed(dlr('F0', f, lam=lam, n=n), F0_LONG,
+                           warmup=F_WARMUP))
+    return cfgs
+
+
+def stageF1_configs(n):
+    """Time per iteration over n (Sphere, seed 0, one process). CMA-ES with
+    the library default interval k is measured over a multiple of k
+    iterations (at least 2k), so that the window holds whole updates."""
+    lam, f = default_pop(n), ['Sphere']
+    m_cma = F1_MEASURE_CMA.get(n, F1_MEASURE)
+    k = cma_default_interval(n, lam)
+    m_cma_def = k * max(2, ceil(m_cma / k))
+    cfgs = [_fixed(cma('F1', f, lam=lam), F_WARMUP + m_cma, warmup=F_WARMUP),
+            _fixed(cma('F1', f, lam=lam, interval=None),
+                   F_WARMUP + m_cma_def, warmup=F_WARMUP)]
+    dlrs = [dlr('F1', f, r, lam=lam, n=n) for r in F1_RANKS]
+    if n <= 1000:
+        dlrs.append(dlr('F1', f, 'full', lam=lam, n=n))
+    dlrs.append(dlr('F1', f, 'adaptive', lam=lam, n=n))
+    cfgs += [_fixed(c, F_WARMUP + F1_MEASURE, warmup=F_WARMUP) for c in dlrs]
+    return cfgs
+
+
+def stageF2_configs(n=300):
+    """Time to target at n = 300 (seeds 0-2): CMA-ES interval 1, DLR
+    Standard, DLR r = 1 (not on the Rotated Ellipsoid)."""
+    lam = default_pop(n)
+    return [_seeds(cma('F2', F2_FUNCS, lam=lam), 3),
+            _seeds(dlr('F2', F2_FUNCS, lam=lam, n=n), 3),
+            _seeds(dlr('F2', F2_R1_FUNCS, 1, lam=lam, n=n), 3)]
+
+
+def stageF3_configs(n=1000):
+    """n = 1000: DLR Standard to target (seeds 0, 1); CMA-ES interval 1 on
+    the Sphere (seed 0) as a check of the extrapolation."""
+    lam = default_pop(n)
+    return [_seeds(dlr('F3', F3_FUNCS, lam=lam, n=n), 2),
+            _seeds(cma('F3', ['Sphere'], lam=lam), 1)]
+
+
+DIM_STAGES = {'F0': stageF0_configs, 'F1': stageF1_configs,
+              'F2': stageF2_configs, 'F3': stageF3_configs}
+
+
 STAGES = {
     'P': pilot_configs,
     'A': stageA_configs,
@@ -295,21 +399,35 @@ STAGES = {
     'E': stageE_configs,
     'E_timing': stageE_timing_configs,
     'R': stageR_configs,
+    **DIM_STAGES,
     }
 
 
 def build_tasks(stage, max_seeds=None, n=NDIM):
     """All tasks of a stage. Seeds per function from SEEDS (optionally capped
-    by max_seeds); E_timing uses seed 0 only."""
+    by max_seeds); E_timing uses seed 0 only; a configuration may fix its
+    number of seeds with the kwargs key '_seeds'. Stages in DIM_STAGES get
+    n passed to their configuration function (call once per n)."""
     tasks = []
-    for group, label, kwargs, s0, funcs in STAGES[stage]():
+    cfgs = STAGES[stage](n) if stage in DIM_STAGES else STAGES[stage]()
+    for group, label, kwargs, s0, funcs in cfgs:
+        n_fix = kwargs.get('_seeds')
+        kwargs = {k: v for k, v in kwargs.items() if k != '_seeds'}
         for fname in funcs:
-            k = 1 if stage in ('E_timing', 'P') else n_seeds(fname)
+            if n_fix is not None:
+                k = n_fix
+            else:
+                k = 1 if stage in ('E_timing', 'P') else n_seeds(fname)
             if max_seeds is not None:
                 k = min(k, max_seeds)
             for seed in range(k):
                 tasks.append((group, label, kwargs, s0, fname, n, seed))
     return tasks
+
+
+def build_tasks_dims(stage, max_seeds=None):
+    """Stage F: tasks for all dimensions F_DIMS[stage]."""
+    return [t for n in F_DIMS[stage] for t in build_tasks(stage, max_seeds, n)]
 
 
 def task_key(task):
@@ -346,13 +464,17 @@ class _Tracker:
     algebra, so the trajectory is unchanged). Collects rank and interval
     statistics and, if trace is set, a sparse trajectory."""
 
-    def __init__(self, trace=False):
+    def __init__(self, trace=False, timing=False):
         self.rank_sum = self.int_sum = 0
         self.rank_max = 0
         self.count = 0
         self.rows = [] if trace else None
+        self.stamps = [] if timing else None   # perf_counter per iteration
+        self.t0 = perf_counter()                # reset right before optimize
 
     def __call__(self, solver):
+        if self.stamps is not None:
+            self.stamps.append(perf_counter())
         n = solver._number_of_variables
         r = getattr(solver, 'rank', n)
         k = solver._update_interval
@@ -369,18 +491,35 @@ class _Tracker:
                 float(solver._result['optimal_value']),
                 float(solver._sigma), r, k,
                 float(psi.min()) if psi is not None else float('nan'),
-                float(psi.max()) if psi is not None else float('nan')))
+                float(psi.max()) if psi is not None else float('nan'),
+                perf_counter() - self.t0))
 
 
+# 'wall' (seconds since start of optimize) was added for stage F; older
+# trace files lack this last column
 TRACE_COLS = ('iteration', 'evals', 'f_best', 'sigma', 'rank', 'interval',
-              'psi_min', 'psi_max')
+              'psi_min', 'psi_max', 'wall')
 
 
-def _trace_path(group, label, fname, seed):
+def _trace_path(group, label, fname, seed, n=NDIM):
     safe = (label.replace(' | ', '__').replace(' ', '_').replace('=', '-')
             .replace('.', 'p'))
+    dim = '' if n == NDIM else f'__n{n}'
     return (HERE / 'csv_data' / 'results' / 'traces' / group /
-            f'{fname.replace(" ", "_")}__{safe}__s{seed}.csv')
+            f'{fname.replace(" ", "_")}__{safe}{dim}__s{seed}.csv')
+
+
+def _iter_timing(stamps, t_start, warmup):
+    """Milliseconds per iteration after the warm-up: median and mean of the
+    per-iteration differences (the mean includes the expensive update
+    iterations when the update interval is > 1, the median does not)."""
+    t = np.diff(np.concatenate(([t_start], stamps)))[warmup:]
+    if t.size == 0:
+        return {'measured_iters': 0, 'iter_ms_median': float('nan'),
+                'iter_ms_mean': float('nan')}
+    return {'measured_iters': int(t.size),
+            'iter_ms_median': 1e3 * float(np.median(t)),
+            'iter_ms_mean': 1e3 * float(t.mean())}
 
 
 # %% Single run
@@ -399,6 +538,9 @@ def run_single(task, trace=None, callback=None):
     # Optional overrides of the fixed settings (stage K2); absent = default
     over = {k: kwargs.pop(k) for k in ('fitness_threshold', 'sigma_threshold',
                                        'maximum_iterations') if k in kwargs}
+    # Stage F: per-iteration timing after `warmup` iterations
+    warmup = kwargs.pop('_warmup', None)
+    kwargs.pop('_seeds', None)
 
     problem = FUNCTIONS[fname](n)
     if hasattr(problem, 'reseed'):
@@ -416,8 +558,10 @@ def run_single(task, trace=None, callback=None):
     budget = int(BUDGET_FACTOR * n)
     max_iter = over.get('maximum_iterations', ceil(budget / pop))
 
-    write_trace = trace is None and seed in TRACE_SEEDS
-    tracker = _Tracker(trace=bool(trace) or write_trace)
+    write_trace = (trace is None
+                   and seed in STAGE_TRACE_SEEDS.get(group, TRACE_SEEDS))
+    tracker = _Tracker(trace=bool(trace) or write_trace,
+                       timing=warmup is not None)
     if callback is None:
         cb = tracker
     else:
@@ -442,11 +586,12 @@ def run_single(task, trace=None, callback=None):
         callback.attach(solver)
 
     t0 = perf_counter()
+    tracker.t0 = t0
     res = solver.optimize(x0)
     wall = perf_counter() - t0
 
     if write_trace:
-        path = _trace_path(group, label, fname, seed)
+        path = _trace_path(group, label, fname, seed, n)
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, 'w', newline='') as fh:
             w = csv.writer(fh)
@@ -472,6 +617,9 @@ def run_single(task, trace=None, callback=None):
         'time_per_iter_ms': 1e3 * wall / max(iters, 1),
         'stop': res['solver_info'],
         }
+    if warmup is not None:
+        row['warmup'] = warmup
+        row.update(_iter_timing(tracker.stamps, t0, warmup))
     if trace:
         row['_trace'] = tracker.rows
     return row

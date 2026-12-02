@@ -1,0 +1,88 @@
+--- F night 2026-12-02 08:13, 5 workers ---
+F1: 31 tasks to run (0 already done), sequential
+[1/31       1s] n=100  CMA-ES korr. | lam=17 | s0=0.3 | int=1 | it=330            Sphere             s=0 ok=0 f=1.18e-02 evals=     5610 r= 100.0/100  k= 1.0 t=    0.5s ms/it=    1.62 (med     1.56) MAX_ITER_REACHED
+[2/31       1s] n=100  CMA-ES korr. | lam=17 | s0=0.3 | int=auto | it=330         Sphere             s=0 ok=0 f=9.33e-03 evals=     5610 r= 100.0/100  k= 6.0 t=    0.2s ms/it=    0.54 (med     0.31) MAX_ITER_REACHED
+[3/31       1s] n=100  DLR | lam=17 | s0=0.3 | r=1 | int=auto | it=330            Sphere             s=0 ok=0 f=8.80e-03 evals=     5610 r=   1.0/1    k= 1.0 t=    0.2s ms/it=    0.59 (med     0.59) MAX_ITER_REACHED
+[4/31       1s] n=100  DLR | lam=17 | s0=0.3 | r=5 | int=auto | it=330            Sphere             s=0 ok=0 f=1.18e-02 evals=     5610 r=   5.0/5    k= 2.0 t=    0.2s ms/it=    0.60 (med     0.57) MAX_ITER_REACHED
+[5/31       1s] n=100  DLR | lam=17 | s0=0.3 | r=20 | int=auto | it=330           Sphere             s=0 ok=0 f=9.25e-03 evals=     5610 r=  20.0/20   k= 3.0 t=    0.2s ms/it=    0.68 (med     0.65) MAX_ITER_REACHED
+[6/31       2s] n=100  DLR | lam=17 | s0=0.3 | r=50 | int=auto | it=330           Sphere             s=0 ok=0 f=5.56e-03 evals=     5610 r=  50.0/50   k= 4.0 t=    0.4s ms/it=    1.15 (med     0.77) MAX_ITER_REACHED
+[7/31       2s] n=100  DLR | lam=17 | s0=0.3 | full | int=auto | it=330           Sphere             s=0 ok=0 f=4.72e-03 evals=     5610 r= 100.0/100  k= 6.0 t=    0.4s ms/it=    1.07 (med     0.66) MAX_ITER_REACHED
+[8/31       2s] n=100  DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=330 Sphere             s=0 ok=0 f=8.80e-03 evals=     5610 r=   1.0/1    k= 1.0 t=    0.2s ms/it=    0.67 (med     0.66) MAX_ITER_REACHED
+[9/31       7s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=330            Sphere             s=0 ok=0 f=2.52e+01 evals=     6930 r= 300.0/300  k= 1.0 t=    4.9s ms/it=   15.08 (med    14.44) MAX_ITER_REACHED
+[10/31       8s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=auto | it=336         Sphere             s=0 ok=0 f=2.23e+01 evals=     7056 r= 300.0/300  k= 9.0 t=    0.7s ms/it=    2.12 (med     0.69) MAX_ITER_REACHED
+[11/31       8s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto | it=330            Sphere             s=0 ok=0 f=2.76e+01 evals=     6930 r=   1.0/1    k= 1.0 t=    0.3s ms/it=    0.86 (med     0.85) MAX_ITER_REACHED
+[12/31       9s] n=300  DLR | lam=21 | s0=0.3 | r=5 | int=auto | it=330            Sphere             s=0 ok=0 f=2.64e+01 evals=     6930 r=   5.0/5    k= 2.0 t=    0.3s ms/it=    0.82 (med     0.82) MAX_ITER_REACHED
+[13/31       9s] n=300  DLR | lam=21 | s0=0.3 | r=20 | int=auto | it=330           Sphere             s=0 ok=0 f=2.82e+01 evals=     6930 r=  20.0/20   k= 3.0 t=    0.4s ms/it=    1.09 (med     1.03) MAX_ITER_REACHED
+[14/31      10s] n=300  DLR | lam=21 | s0=0.3 | r=50 | int=auto | it=330           Sphere             s=0 ok=0 f=2.58e+01 evals=     6930 r=  50.0/50   k= 4.0 t=    0.7s ms/it=    2.15 (med     1.45) MAX_ITER_REACHED
+[15/31      11s] n=300  DLR | lam=21 | s0=0.3 | full | int=auto | it=330           Sphere             s=0 ok=0 f=2.71e+01 evals=     6930 r= 300.0/300  k= 9.0 t=    1.8s ms/it=    5.55 (med     2.47) MAX_ITER_REACHED
+[16/31      12s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=330 Sphere             s=0 ok=0 f=2.76e+01 evals=     6930 r=   1.0/1    k= 1.0 t=    0.3s ms/it=    0.95 (med     0.94) MAX_ITER_REACHED
+[17/31      55s] n=1000 CMA-ES korr. | lam=24 | s0=0.3 | int=1 | it=130            Sphere             s=0 ok=0 f=1.59e+04 evals=     3120 r=1000.0/1000 k= 1.0 t=   43.0s ms/it=  339.61 (med   341.13) MAX_ITER_REACHED
+[18/31      59s] n=1000 CMA-ES korr. | lam=24 | s0=0.3 | int=auto | it=142         Sphere             s=0 ok=0 f=1.59e+04 evals=     3408 r=1000.0/1000 k=16.0 t=    4.0s ms/it=   29.77 (med    11.95) MAX_ITER_REACHED
+[19/31      59s] n=1000 DLR | lam=24 | s0=0.3 | r=1 | int=auto | it=330            Sphere             s=0 ok=0 f=5.09e+03 evals=     7920 r=   1.0/1    k= 1.0 t=    0.6s ms/it=    1.80 (med     1.78) MAX_ITER_REACHED
+[20/31      60s] n=1000 DLR | lam=24 | s0=0.3 | r=5 | int=auto | it=330            Sphere             s=0 ok=0 f=5.07e+03 evals=     7920 r=   5.0/5    k= 2.0 t=    0.6s ms/it=    1.85 (med     1.87) MAX_ITER_REACHED
+[21/31      61s] n=1000 DLR | lam=24 | s0=0.3 | r=20 | int=auto | it=330           Sphere             s=0 ok=0 f=4.83e+03 evals=     7920 r=  20.0/20   k= 3.0 t=    0.9s ms/it=    2.72 (med     2.62) MAX_ITER_REACHED
+[22/31      63s] n=1000 DLR | lam=24 | s0=0.3 | r=50 | int=auto | it=330           Sphere             s=0 ok=0 f=5.03e+03 evals=     7920 r=  50.0/50   k= 4.0 t=    1.9s ms/it=    5.90 (med     4.37) MAX_ITER_REACHED
+[23/31     116s] n=1000 DLR | lam=24 | s0=0.3 | full | int=auto | it=330           Sphere             s=0 ok=0 f=5.00e+03 evals=     7920 r=1000.0/1000 k=16.0 t=   52.9s ms/it=  167.82 (med   115.95) MAX_ITER_REACHED
+[24/31     117s] n=1000 DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=330 Sphere             s=0 ok=0 f=5.09e+03 evals=     7920 r=   1.0/1    k= 1.0 t=    0.6s ms/it=    1.90 (med     1.89) MAX_ITER_REACHED
+[25/31     440s] n=3000 CMA-ES korr. | lam=28 | s0=0.3 | int=1 | it=40             Sphere             s=0 ok=0 f=4.96e+04 evals=     1120 r=3000.0/3000 k= 1.0 t=  323.1s ms/it= 8396.09 (med  8383.65) MAX_ITER_REACHED
+[26/31     475s] n=3000 CMA-ES korr. | lam=28 | s0=0.3 | int=auto | it=86          Sphere             s=0 ok=0 f=4.96e+04 evals=     2408 r=3000.0/3000 k=28.0 t=   35.6s ms/it=  422.73 (med   129.10) MAX_ITER_REACHED
+[27/31     477s] n=3000 DLR | lam=28 | s0=0.3 | r=1 | int=auto | it=330            Sphere             s=0 ok=0 f=5.00e+04 evals=     9240 r=   1.0/1    k= 1.0 t=    1.8s ms/it=    5.32 (med     5.18) MAX_ITER_REACHED
+[28/31     479s] n=3000 DLR | lam=28 | s0=0.3 | r=5 | int=auto | it=330            Sphere             s=0 ok=0 f=4.80e+04 evals=     9240 r=   5.0/5    k= 2.0 t=    1.9s ms/it=    5.65 (med     5.52) MAX_ITER_REACHED
+[29/31     482s] n=3000 DLR | lam=28 | s0=0.3 | r=20 | int=auto | it=330           Sphere             s=0 ok=0 f=4.96e+04 evals=     9240 r=  20.0/20   k= 3.0 t=    3.2s ms/it=    9.83 (med     9.16) MAX_ITER_REACHED
+[30/31     497s] n=3000 DLR | lam=28 | s0=0.3 | r=50 | int=auto | it=330           Sphere             s=0 ok=0 f=4.90e+04 evals=     9240 r=  50.0/50   k= 4.0 t=   15.0s ms/it=   43.69 (med    32.48) MAX_ITER_REACHED
+[31/31     499s] n=3000 DLR | lam=28 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=330 Sphere             s=0 ok=0 f=5.00e+04 evals=     9240 r=   1.0/1    k= 1.0 t=    1.8s ms/it=    5.43 (med     5.29) MAX_ITER_REACHED
+F1 done in 499s
+F2+F3: 49 tasks to run (0 already done), 5 workers, longest first
+[1/49     775s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Ellipsoid          s=2 ok=1 f=9.99e-09 evals=  3276630 r=  17.3/48   k= 2.5 t=  716.1s FITNESS_BELOW_THRESH
+[2/49    1513s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Ellipsoid          s=0 ok=1 f=9.99e-09 evals=  3771852 r=  32.7/70   k= 3.2 t= 1455.4s FITNESS_BELOW_THRESH
+[3/49    1677s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Ellipsoid          s=1 ok=1 f=1.00e-08 evals=  4050060 r=  34.3/70   k= 3.3 t= 1619.6s FITNESS_BELOW_THRESH
+[4/49    2036s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Ellipsoid          s=0 ok=1 f=9.99e-09 evals=  2277324 r= 300.0/300  k= 1.0 t= 1976.5s FITNESS_BELOW_THRESH
+[5/49    2059s] n=1000 DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto     Discus             s=0 ok=1 f=9.98e-09 evals=  3695448 r=   1.3/2    k= 1.0 t=  381.9s FITNESS_BELOW_THRESH
+[6/49    2200s] n=1000 CMA-ES korr. | lam=24 | s0=0.3 | int=1                     Sphere             s=0 ok=1 f=9.88e-09 evals=   114648 r=1000.0/1000 k= 1.0 t= 2141.0s FITNESS_BELOW_THRESH
+[7/49    2430s] n=1000 DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto     Discus             s=1 ok=1 f=9.97e-09 evals=  3703272 r=   1.3/2    k= 1.0 t=  394.1s FITNESS_BELOW_THRESH
+[8/49    2493s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Discus             s=0 ok=1 f=9.97e-09 evals=   548268 r= 300.0/300  k= 1.0 t=  433.9s FITNESS_BELOW_THRESH
+[9/49    2530s] n=1000 DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto     Bent-Cigar         s=0 ok=1 f=9.89e-09 evals=   354456 r=   1.6/2    k= 1.0 t=   36.7s FITNESS_BELOW_THRESH
+[10/49    2561s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Ellipsoid          s=1 ok=1 f=1.00e-08 evals=  2297673 r= 300.0/300  k= 1.0 t= 1785.3s FITNESS_BELOW_THRESH
+[11/49    2572s] n=1000 DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto     Bent-Cigar         s=1 ok=1 f=9.96e-09 evals=   352560 r=   1.6/2    k= 1.0 t=   42.2s FITNESS_BELOW_THRESH
+[12/49    2647s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Discus             s=1 ok=1 f=9.86e-09 evals=   541569 r= 300.0/300  k= 1.0 t=  447.2s FITNESS_BELOW_THRESH
+[13/49    2857s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Rotated Ellipsoid  s=0 ok=1 f=9.97e-09 evals=  2970576 r=   7.0/14   k= 1.9 t=  296.0s FITNESS_BELOW_THRESH
+[14/49    2880s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Rotated Ellipsoid  s=1 ok=1 f=9.98e-09 evals=  2764398 r=   8.1/15   k= 1.9 t=  308.2s FITNESS_BELOW_THRESH
+[15/49    2933s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Discus             s=2 ok=1 f=9.99e-09 evals=   539595 r= 300.0/300  k= 1.0 t=  502.8s FITNESS_BELOW_THRESH
+[16/49    2955s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Rotated Ellipsoid  s=2 ok=1 f=9.99e-09 evals=  2872296 r=   7.4/14   k= 1.8 t=  307.2s FITNESS_BELOW_THRESH
+[17/49    3072s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Bent-Cigar         s=0 ok=1 f=9.84e-09 evals=   107583 r= 300.0/300  k= 1.0 t=  117.1s FITNESS_BELOW_THRESH
+[18/49    3185s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Bent-Cigar         s=1 ok=1 f=9.95e-09 evals=   106428 r= 300.0/300  k= 1.0 t=  113.2s FITNESS_BELOW_THRESH
+[19/49    3300s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Bent-Cigar         s=2 ok=1 f=9.55e-09 evals=   107835 r= 300.0/300  k= 1.0 t=  114.4s FITNESS_BELOW_THRESH
+[20/49    3386s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Rotated Ellipsoid  s=0 ok=1 f=9.99e-09 evals=   522354 r= 300.0/300  k= 1.0 t=  529.2s FITNESS_BELOW_THRESH
+[21/49    3411s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Ellipsoid          s=0 ok=1 f=9.98e-09 evals=  1831263 r=   1.0/1    k= 1.0 t=  111.4s FITNESS_BELOW_THRESH
+[22/49    3466s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Rotated Ellipsoid  s=2 ok=1 f=9.94e-09 evals=   518364 r= 300.0/300  k= 1.0 t=  533.1s FITNESS_BELOW_THRESH
+[23/49    3472s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Rotated Ellipsoid  s=1 ok=1 f=9.91e-09 evals=   531006 r= 300.0/300  k= 1.0 t=  591.4s FITNESS_BELOW_THRESH
+[24/49    3495s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Ellipsoid          s=1 ok=1 f=9.96e-09 evals=  1824837 r=   1.0/1    k= 1.0 t=  108.4s FITNESS_BELOW_THRESH
+[25/49    3505s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Discus             s=0 ok=1 f=9.85e-09 evals=   537306 r=   1.3/2    k= 1.0 t=   38.1s FITNESS_BELOW_THRESH
+[26/49    3510s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Discus             s=1 ok=1 f=9.87e-09 evals=   544236 r=   1.7/3    k= 1.0 t=   38.3s FITNESS_BELOW_THRESH
+[27/49    3514s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Ellipsoid          s=2 ok=1 f=9.97e-09 evals=  2273943 r= 300.0/300  k= 1.0 t= 2001.5s FITNESS_BELOW_THRESH
+[28/49    3520s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Ellipsoid          s=2 ok=1 f=9.97e-09 evals=  1772274 r=   1.0/1    k= 1.0 t=  108.4s FITNESS_BELOW_THRESH
+[29/49    3533s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Discus             s=2 ok=1 f=9.91e-09 evals=   539931 r=   1.6/3    k= 1.0 t=   38.2s FITNESS_BELOW_THRESH
+[30/49    3536s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Discus             s=0 ok=1 f=9.97e-09 evals=   542325 r=   1.0/1    k= 1.0 t=   31.8s FITNESS_BELOW_THRESH
+[31/49    3540s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Discus             s=1 ok=1 f=9.84e-09 evals=   539700 r=   1.0/1    k= 1.0 t=   29.8s FITNESS_BELOW_THRESH
+[32/49    3545s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Discus             s=2 ok=1 f=9.38e-09 evals=   535668 r=   1.0/1    k= 1.0 t=   30.6s FITNESS_BELOW_THRESH
+[33/49    3547s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Bent-Cigar         s=0 ok=1 f=9.74e-09 evals=   106701 r=   1.6/2    k= 1.0 t=    7.1s FITNESS_BELOW_THRESH
+[34/49    3552s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Bent-Cigar         s=1 ok=1 f=9.88e-09 evals=   107835 r=   1.6/2    k= 1.0 t=    7.3s FITNESS_BELOW_THRESH
+[35/49    3554s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Bent-Cigar         s=2 ok=1 f=9.81e-09 evals=   107100 r=   1.6/2    k= 1.0 t=    6.8s FITNESS_BELOW_THRESH
+[36/49    3554s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Sphere             s=0 ok=1 f=9.83e-09 evals=    34608 r= 300.0/300  k= 1.0 t=   34.6s FITNESS_BELOW_THRESH
+[37/49    3558s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Bent-Cigar         s=0 ok=1 f=9.81e-09 evals=   106974 r=   1.0/1    k= 1.0 t=    6.1s FITNESS_BELOW_THRESH
+[38/49    3560s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Bent-Cigar         s=1 ok=1 f=9.98e-09 evals=   107499 r=   1.0/1    k= 1.0 t=    6.1s FITNESS_BELOW_THRESH
+[39/49    3561s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Bent-Cigar         s=2 ok=1 f=9.33e-09 evals=   107688 r=   1.0/1    k= 1.0 t=    6.7s FITNESS_BELOW_THRESH
+[40/49    3563s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Sphere             s=0 ok=1 f=9.91e-09 evals=    34419 r=   1.0/1    k= 1.0 t=    2.2s FITNESS_BELOW_THRESH
+[41/49    3565s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Sphere             s=1 ok=1 f=9.20e-09 evals=    34608 r=   1.0/1    k= 1.0 t=    2.3s FITNESS_BELOW_THRESH
+[42/49    3567s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Sphere             s=1 ok=1 f=9.82e-09 evals=    34041 r= 300.0/300  k= 1.0 t=   34.4s FITNESS_BELOW_THRESH
+[43/49    3568s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto     Sphere             s=2 ok=1 f=9.91e-09 evals=    34566 r=   1.0/1    k= 1.0 t=    2.3s FITNESS_BELOW_THRESH
+[44/49    3569s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Sphere             s=0 ok=1 f=9.91e-09 evals=    34419 r=   1.0/1    k= 1.0 t=    2.0s FITNESS_BELOW_THRESH
+[45/49    3570s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Sphere             s=1 ok=1 f=9.20e-09 evals=    34608 r=   1.0/1    k= 1.0 t=    2.0s FITNESS_BELOW_THRESH
+[46/49    3571s] n=1000 DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto     Sphere             s=0 ok=1 f=9.88e-09 evals=   116256 r=   1.0/1    k= 1.0 t=   12.8s FITNESS_BELOW_THRESH
+[47/49    3571s] n=300  DLR | lam=21 | s0=0.3 | r=1 | int=auto                     Sphere             s=2 ok=1 f=9.91e-09 evals=    34566 r=   1.0/1    k= 1.0 t=    2.0s FITNESS_BELOW_THRESH
+[48/49    3573s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1                     Sphere             s=2 ok=1 f=9.66e-09 evals=    34713 r= 300.0/300  k= 1.0 t=   36.5s FITNESS_BELOW_THRESH
+[49/49    3573s] n=1000 DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto     Sphere             s=1 ok=1 f=9.81e-09 evals=   114672 r=   1.0/1    k= 1.0 t=   13.0s FITNESS_BELOW_THRESH
+F2+F3 done in 3575s
+F1 drift: 1 tasks to run (0 already done), sequential
+[1/1       5s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=330            Sphere             s=0 ok=0 f=2.52e+01 evals=     6930 r= 300.0/300  k= 1.0 t=    5.0s ms/it=   14.76 (med    14.36) MAX_ITER_REACHED
+F1 drift done in 5s
