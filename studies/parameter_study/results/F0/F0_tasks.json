@@ -1,0 +1,1 @@
+[["CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=200", "Ellipsoid"], ["DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=200", "Ellipsoid"], ["CMA-ES korr. | lam=24 | s0=0.3 | int=1 | it=200", "Ellipsoid"], ["DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=200", "Ellipsoid"], ["DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=20000", "Ellipsoid"]]

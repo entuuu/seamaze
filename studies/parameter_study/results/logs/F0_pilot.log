@@ -1,0 +1,8 @@
+--- F0 pilot 2026-12-02 07:51 ---
+F0: 5 tasks to run (0 already done), sequential
+[1/5       3s] n=300  CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=200            Ellipsoid          s=0 ok=0 f=7.50e+07 evals=     4200 r= 300.0/300  k= 1.0 t=    2.8s ms/it=   14.31 (med    14.25) MAX_ITER_REACHED
+[2/5       3s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=200 Ellipsoid          s=0 ok=0 f=5.60e+07 evals=     4200 r=   1.0/1    k= 1.0 t=    0.2s ms/it=    0.98 (med     0.97) MAX_ITER_REACHED
+[3/5      72s] n=1000 CMA-ES korr. | lam=24 | s0=0.3 | int=1 | it=200            Ellipsoid          s=0 ok=0 f=6.26e+08 evals=     4800 r=1000.0/1000 k= 1.0 t=   68.6s ms/it=  349.36 (med   346.33) MAX_ITER_REACHED
+[4/5      72s] n=1000 DLR | lam=24 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=200 Ellipsoid          s=0 ok=0 f=6.31e+08 evals=     4800 r=   1.0/1    k= 1.0 t=    0.4s ms/it=    2.05 (med     1.98) MAX_ITER_REACHED
+[5/5      94s] n=300  DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | it=20000 Ellipsoid          s=0 ok=0 f=1.65e+04 evals=   420000 r=   3.5/6    k= 1.7 t=   21.3s ms/it=    1.07 (med     1.10) MAX_ITER_REACHED
+F0 done in 94s

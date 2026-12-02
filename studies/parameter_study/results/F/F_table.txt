@@ -1,0 +1,74 @@
+F1: Zeit pro Iteration (ms, Mittelwert nach 30 Aufwärm-Iterationen), Sphere, Seed 0, ein Prozess
+
+  Konfiguration                     n=100      n=300     n=1000     n=3000   Steigung
+  CMA-ES, Intervall 1                1.62      15.08     339.61    8396.09       2.74
+  CMA-ES, Standardintervall          0.54       2.12      29.77     422.73       2.30
+  DLR r = 1                          0.59       0.86       1.80       5.32       0.79
+  DLR r = 5                          0.60       0.82       1.85       5.65       0.84
+  DLR r = 20                         0.68       1.09       2.72       9.83       0.95
+  DLR r = 50                         1.15       2.15       5.90      43.69       1.30
+  DLR voller Rang                    1.07       5.55     167.82          -       2.83
+  DLR Standard (adaptiv)             0.67       0.95       1.90       5.43       0.75
+
+  Steigung: Exponent einer Geraden durch die Punkte n >= 300 (log-log).
+
+Break-even: ab welchem n DLR pro Iteration billiger ist als CMA-ES (log-log interpoliert)
+  DLR                                            vs. Intervall 1         vs. Standardintervall
+  DLR r = 1                       < 100 (schon bei 100 billiger)                          ~110
+  DLR r = 5                       < 100 (schon bei 100 billiger)                          ~111
+  DLR r = 20                      < 100 (schon bei 100 billiger)                          ~132
+  DLR r = 50                      < 100 (schon bei 100 billiger)                          ~303
+  DLR voller Rang                 < 100 (schon bei 100 billiger)         > 1000 (nie billiger)
+  DLR Standard (adaptiv)          < 100 (schon bei 100 billiger)                          ~125
+
+Drift: CMA-ES Intervall 1, n = 300: 15.08 ms am Anfang, 14.76 ms nach F2/F3 (0.979x).
+
+F2: Zeit bis zum Ziel bei n = 300 (lambda = 21, 3 Seeds, 5 Prozesse parallel)
+  Median der erfolgreichen Läufe; Evals-Faktor = DLR / CMA-ES; schneller = Zeit CMA-ES / Zeit DLR
+
+  Funktion           Konfiguration          k/N       Evals  Faktor     Zeit schneller   ms/It   Rang  max
+  Sphere             CMA-ES, Intervall 1   3/3        34.6k    1.00      35s      1.0x   21.20  300.0  300
+  Sphere             DLR Standard          3/3        34.6k    1.00       2s     14.8x    1.42    1.0    1
+  Sphere             DLR r = 1             3/3        34.6k    1.00       2s     17.2x    1.23    1.0    1
+
+  Bent-Cigar         CMA-ES, Intervall 1   3/3       107.6k    1.00     114s      1.0x   22.34  300.0  300
+  Bent-Cigar         DLR Standard          3/3       107.1k    1.00       7s     16.0x    1.40    1.6    2
+  Bent-Cigar         DLR r = 1             3/3       107.5k    1.00       6s     18.7x    1.20    1.0    1
+
+  Discus             CMA-ES, Intervall 1   3/3       541.6k    1.00     447s      1.0x   17.34  300.0  300
+  Discus             DLR Standard          3/3       539.9k    1.00      38s     11.7x    1.49    1.6    3
+  Discus             DLR r = 1             3/3       539.7k    1.00      31s     14.6x    1.20    1.0    1
+
+  Ellipsoid          CMA-ES, Intervall 1   3/3    2.28 Mio.    1.00    1977s      1.0x   18.23  300.0  300
+  Ellipsoid          DLR Standard          3/3    3.77 Mio.    1.66    1455s      1.4x    8.10   32.7   70
+  Ellipsoid          DLR r = 1             3/3    1.82 Mio.    0.80     108s     18.2x    1.28    1.0    1
+
+  Rotated Ellipsoid  CMA-ES, Intervall 1   3/3       522.4k    1.00     533s      1.0x   21.60  300.0  300
+  Rotated Ellipsoid  DLR Standard          3/3    2.87 Mio.    5.50     307s      1.7x    2.25    7.4   15
+
+Gesamtkosten T(t_f) = E t_f + W (W = gemessene Wandzeit, n = 300, Median); t_f* = Kosten einer Auswertung, ab der DLR
+  langsamer als CMA-ES wäre
+
+  Funktion           Konfiguration              t_f*
+  Sphere             DLR Standard     keiner (DLR nie langsamer)
+  Sphere             DLR r = 1        keiner (DLR nie langsamer)
+  Bent-Cigar         DLR Standard     keiner (DLR nie langsamer)
+  Bent-Cigar         DLR r = 1        keiner (DLR nie langsamer)
+  Discus             DLR Standard     keiner (DLR nie langsamer)
+  Discus             DLR r = 1        keiner (DLR nie langsamer)
+  Ellipsoid          DLR Standard           0.349 ms
+  Ellipsoid          DLR r = 1        keiner (DLR nie langsamer)
+  Rotated Ellipsoid  DLR Standard           0.096 ms
+  "keiner": DLR braucht nicht mehr Evaluierungen; das Verhältnis geht für große t_f gegen E_DLR / E_CMA.
+
+F3: n = 1000 (lambda = 24). DLR Standard gemessen (Seeds 0-1), CMA-ES (Intervall 1) hochgerechnet [conjecture]:
+  Zeit = Evaluierungen von DLR / lambda x Zeit pro Iteration von CMA-ES; Evaluierungen CMA-ES = DLR (F2: 0,99-1,00x auf
+  diesen Funktionen). Zeit pro Iteration: 340 ms (F1, ein Prozess) bzw. 448 ms (F3, unter Last).
+
+  Funktion       k/N   Evals DLR  Zeit DLR  Rang  max  CMA-ES F1-Zeit  CMA-ES Last       Faktor
+  Sphere        2/2       115.5k       13s   1.0    1          1634 s       2156 s   127-167x
+  Bent-Cigar    2/2       353.5k       39s   1.6    2           1.4 h        1.8 h   127-167x
+  Discus        2/2    3.70 Mio.      388s   1.3    2          14.5 h       19.2 h   135-178x
+
+  Kontrolle Sphere: CMA-ES gemessen 2141 s bei 114.6k Evaluierungen (4777 Iterationen);
+  Hochrechnung mit F1-Zeit 1634 s (0.76x der Messung). Mit der Zeit unter Last trifft sie nach Konstruktion.

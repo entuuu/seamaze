@@ -54,6 +54,8 @@ def parse_label(label):
             out['tol'] = float(p[4:])
         elif p.startswith('int='):
             out['interval'] = p[4:]
+        elif p.startswith('it='):      # fixed iteration count (stage F)
+            out['iters'] = int(p[3:])
         else:
             out['rank'] = p            # 'adaptive', 'full', 'r=5'
     return out

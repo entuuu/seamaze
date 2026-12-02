@@ -1,8 +1,10 @@
 # Abschlussbericht Parameterstudie DLR-CMA-ES (v0.0.13)
 
-Stand: 01.12.2026 (Ergebnisse vom 27.11.2026, Aufbau ergänzt). Grundlage:
-Stufen A–E und Nachtrag R, zusammen etwa 2580 Läufe. Aufbau und
-Einzelergebnisse: `PLAN.md`, Abschnitte 3, 4 und 10.
+Stand: 02.12.2026 (Stufe F ergänzt; A–E und R vom 27.11.2026). Grundlage:
+Stufen A–E und Nachtrag R, zusammen etwa 2580 Läufe bei $n = 100$, dazu
+Stufe F (Skalierung, 80 Läufe bei $n = 100$ bis 3000). Aufbau und
+Einzelergebnisse: `PLAN.md`, Abschnitte 3, 4 und 10; Stufe F:
+`PLAN_SKALIERUNG.md` und Abschnitt 4.6.
 
 **Code-Stand:** seamaze `ec782a1` (CMA-ES-Pfad korrigiert, Bootstrap-Schwelle
 der Rangwahl weißgemacht). Die meisten Läufe stammen von `9c36985`; für sie
@@ -40,6 +42,12 @@ arXiv:1604.00772; `[conjecture]` = nicht durch einen eigenen Lauf belegt.
   Grenze der Rangwahl, Ursache (b).
 - **Update-Intervall:** Große Intervalle kosten bei CMA-ES und DLR gleich
   viel. Das liegt an der Umsetzung in seamaze, nicht an DLR.
+- **Skalierung (Stufe F):** DLR spart keine Evaluierungen, aber
+  Rechenzeit, und der Vorsprung wächst mit $n$. Bis zum Ziel ist DLR
+  Standard bei $n = 300$ auf Sphere, Bent-Cigar und Discus 12–16× schneller
+  als CMA-ES (Intervall 1), bei $n = 1000$ auf der Sphere 166×. Auf dem
+  Ellipsoid wächst der Rang bis 70 und frisst den Vorsprung fast ganz auf
+  (1,4×; $r = 1$ wäre 18× schneller). Das ist wieder Ursache (b).
 
 ## 1. Was getestet wurde
 
@@ -94,9 +102,11 @@ nur einmal und werden in den anderen Stufen mitverwendet.
 | D | Energietoleranz der Rangwahl (`low_rank_energy_tolerance`) | $10^{-2}$ | $10^{-3}$; $10^{-2}$; $5\cdot10^{-2}$; $10^{-1}$; $3\cdot10^{-1}$, je bei $\lambda = 17$ und 68 | nur DLR mit adaptivem Rang | Ellipsoid, Rotated Ellipsoid, Rosenbrock, Rastrigin, Bent-Cigar | 240 |
 | E | Update-Intervall (`update_interval`) | DLR: automatisch $\lceil\sqrt{r/(n\,c_c)}\rceil$ (1 bei kleinem Rang, 6 bei vollem); CMA-ES: 6 | 1, 2, 5, 10, automatisch | CMA-ES; DLR voller Rang; DLR Standard; DLR $r^{\ast}$ | alle 7 (Rastrigin nur CMA-ES und Standard) | 490, dazu 60 Zeitmessläufe |
 | R | Nachtrag zu B und C: Update-Intervall 1 | – | $\lambda = 34, 68, 136$ und $\sigma_0 = 0{,}001$, 3 | DLR voller Rang; DLR adaptiv; $r^{\ast} = 50$ (nur bei $\lambda$) | Rotated Ellipsoid | 65 |
+| F | Dimension $n$ (`number_of_variables`), gemessen wird die Rechenzeit | 100 | F1: 100, 300, 1000, 3000; F2: 300; F3: 1000; $\lambda$ jeweils Standard | F1: CMA-ES Intervall 1 und Standardintervall, DLR $r = 1, 5, 20, 50$, voller Rang, Standard; F2: CMA-ES, DLR Standard, DLR $r = 1$; F3: DLR Standard, CMA-ES (nur Sphere) | F1: Sphere; F2: Sphere, Bent-Cigar, Discus, Ellipsoid, Rotated Ellipsoid; F3: Sphere, Bent-Cigar, Discus | 31 + 42 + 7 |
 
-Nicht variiert wurden die Dimension (Stufe F nicht gerechnet), die
-Lernraten und die Bootstrap-Parameter der Rangwahl.
+Nicht variiert wurden die Lernraten und die Bootstrap-Parameter der
+Rangwahl. Die Dimension variiert nur Stufe F, mit wenigen Seeds und mit dem
+Ziel Rechenzeit (Abschnitt 4.6).
 
 Die Zeitmessläufe in E laufen mit Seed 0 nacheinander in einem Prozess auf
 sonst unbelastetem Rechner (Ellipsoid, Rotated Ellipsoid, Bent-Cigar). Nur
@@ -276,6 +286,128 @@ DLR gleich, siehe 4.5. „–" = nicht untersucht.
   DLR mit vollem Rang ist bei $n = 100$ pro Iteration doppelt so teuer wie
   CMA-ES (3,1–3,3 gegen 1,5 ms) `[numerical]`.
 
+### 4.6 Skalierung über die Dimension (Stufe F)
+
+Frage: Spart DLR bei größerem $n$ Rechenzeit, und wie viel? Weniger
+Evaluierungen sind nicht zu erwarten, weil DLR in seamaze dieselben
+Lernraten wie CMA-ES nutzt ($(n/r)^\beta$ mit $\beta = 0$) `[code]`.
+Gerechnet am 02.12.2026 auf einem Ryzen 5 2600 mit 1 BLAS-Thread pro
+Prozess. F1 lief in einem Prozess, F2 und F3 mit 5 Prozessen parallel; dort
+sind Zeitverhältnisse vergleichbar, absolute Zeiten nur grob. Die
+Wiederholung einer F1-Messung am Ende ergab 0,98× des Anfangswerts, also
+keine Drift. Tabellen: `results/F/F_table.txt`.
+
+**F1: Kosten pro Iteration** (ms, Mittelwert nach 30 Aufwärm-Iterationen,
+Sphere, Seed 0) `[numerical]`:
+
+| Konfiguration | $n=100$ | 300 | 1000 | 3000 | Exponent ($n \ge 300$) |
+|---|---|---|---|---|---|
+| CMA-ES, Intervall 1 | 1,62 | 15,1 | 340 | 8396 | 2,74 |
+| CMA-ES, Standardintervall (6, 9, 16, 28) | 0,54 | 2,12 | 29,8 | 423 | 2,30 |
+| DLR $r = 1$ | 0,59 | 0,86 | 1,80 | 5,32 | 0,79 |
+| DLR $r = 20$ | 0,68 | 1,09 | 2,72 | 9,83 | 0,95 |
+| DLR $r = 50$ | 1,15 | 2,15 | 5,90 | 43,7 | 1,30 |
+| DLR voller Rang | 1,07 | 5,55 | 168 | – | 2,83 |
+| DLR Standard (Rang 1) | 0,67 | 0,95 | 1,90 | 5,43 | 0,75 |
+
+- **CMA-ES wächst wie erwartet etwa mit $n^3$, DLR bei kleinem Rang etwa
+  linear.** Mit Intervall 1 zerlegt CMA-ES $C$ in jeder Iteration
+  ($\mathcal{O}(n^3)$) `[code]`; der gemessene Exponent 2,74 liegt nahe 3.
+  DLR mit $r \le 20$ liegt bei 0,8–1,0.
+- **Break-even (log-log interpoliert):** Gegen CMA-ES mit Intervall 1 ist
+  jede DLR-Variante schon bei $n = 100$ billiger. Gegen CMA-ES mit
+  Standardintervall ist DLR mit $r \le 20$ ab $n \approx 110$–130 billiger,
+  mit $r = 50$ ab $n \approx 300$. DLR mit vollem Rang ist bis $n = 1000$ nie
+  billiger.
+- **Die Rangwahl selbst kostet bei kleinem Rang fast nichts:** Standard
+  gegen $r = 1$ 0,95 gegen 0,86 ms bei $n = 300$, 5,43 gegen 5,32 ms bei
+  $n = 3000$. Teuer wird nur der Rang, den sie wählt.
+- **Mittelwert statt Median:** Beim Standardintervall misst der Median nur
+  die billigen Iterationen ohne Zerlegung (bei $n = 3000$ 129 statt
+  423 ms). Deshalb wird der Mittelwert über ganze Intervalle verwendet.
+
+**F2: bis zum Ziel bei $n = 300$** ($\lambda = 21$, 3 Seeds, alle 42 Läufe
+erfolgreich; Median) `[numerical]`:
+
+| Funktion | Evaluierungen CMA-ES | DLR Standard / CMA-ES (Evals) | Zeit CMA-ES | Zeit DLR Standard | DLR $r = 1$ | Rang Standard (Mittel / max) |
+|---|---|---|---|---|---|---|
+| Sphere | 34,6k | 1,00 | 35 s | 2,3 s (**15×**) | 2,0 s (17×) | 1 / 1 |
+| Bent-Cigar | 108k | 1,00 | 114 s | 7,1 s (**16×**) | 6,1 s (19×) | 1,6 / 2 |
+| Discus | 542k | 1,00 | 447 s | 38 s (**12×**) | 31 s (15×) | 1,6 / 3 |
+| Ellipsoid | 2,28 Mio. | 1,66 | 1977 s | 1455 s (**1,4×**) | 108 s (18×; Evals 0,80) | 33 / 70 |
+| Rotated Ellipsoid | 522k | 5,50 | 533 s | 307 s (**1,7×**) | – | 7,4 / 15 |
+
+- **Wo der Rang klein bleibt, wächst der Vorsprung mit $n$.** Die
+  Evaluierungen sind gleich (1,00×), DLR ist 12–16× schneller. Bei
+  $n = 100$ waren es 1,6–1,9× (Stufe A, Median der Wandzeit, ebenfalls
+  unter Parallellast).
+- **Ellipsoid, (b):** Der Rang wächst über den ganzen Lauf fast linear mit
+  den Evaluierungen, bis 48–70 (`plots/rank_n300.png`). Die Kosten pro
+  Iteration steigen dabei von etwa 1,5 auf 15–17 ms unter Last. Das ist so
+  viel wie CMA-ES (18 ms unter Last). Zusammen mit 1,66× Evaluierungen
+  bleibt nur 1,4×. Mit $r = 1$ wäre DLR 18× schneller und bräuchte sogar
+  weniger Evaluierungen (0,80×), wie bei $n = 100$ (4.1). Die Rangwahl
+  frisst den Spareffekt also fast ganz `[numerical]`. In v0.0.12 wuchs der
+  Rang im Pilot bei $n = 300$ bis 157, und DLR war langsamer als CMA-ES. Mit
+  Bootstrap und Hysterese bleibt er kleiner, wegen anderer Last und
+  Hardware ist das aber nicht direkt vergleichbar.
+- **Rotated Ellipsoid, (a):** DLR braucht 5,5× so viele Evaluierungen,
+  ähnlich wie bei $n = 100$ (5,8×). Dank billiger Iterationen ist es trotzdem
+  1,7× schneller.
+
+**Gesamtkosten bei teurer Zielfunktion.** Mit $E$ Evaluierungen, Kosten
+$t_f$ pro Auswertung und gemessener Wandzeit $W$ ist
+$T(t_f) = E\,t_f + W$ (`plots/total_cost.png`). Braucht DLR mehr
+Evaluierungen, verliert es ab
+$t_f^\ast = (W_{\mathrm{CMA}} - W_{\mathrm{DLR}})/(E_{\mathrm{DLR}} - E_{\mathrm{CMA}})$:
+
+- Ellipsoid, Standard: $t_f^\ast = 0{,}35$ ms;
+- Rotated Ellipsoid, Standard: $t_f^\ast = 0{,}10$ ms;
+- Sphere, Bent-Cigar, Discus und Ellipsoid mit $r = 1$: keine Grenze,
+  weil DLR nicht mehr Evaluierungen braucht. Für große $t_f$ geht das
+  Verhältnis gegen $E_{\mathrm{DLR}}/E_{\mathrm{CMA}}$ (1,00 bzw. 0,80).
+
+Ab etwa 10 ms pro Auswertung zählen fast nur noch die Evaluierungen
+(Sphere: Verhältnis 0,92, Discus 0,93). Dort spart DLR in dieser Form kaum
+noch etwas. Die Kurven sind aus gemessenen $E$ und $W$ gerechnet, nicht mit
+teuren Zielfunktionen gemessen.
+
+**F3: $n = 1000$** ($\lambda = 24$; DLR Standard Seeds 0–1, alle erfolgreich):
+
+| Funktion | Evaluierungen DLR | Zeit DLR | Rang (max) | CMA-ES (Intervall 1) | Faktor |
+|---|---|---|---|---|---|
+| Sphere | 115k | 13 s | 1 | **2141 s gemessen** (Seed 0, 115k Evals) | **166×** `[numerical]` |
+| Bent-Cigar | 354k | 39 s | 2 | 1,4–1,8 h hochgerechnet | 127–167× `[conjecture]` |
+| Discus | 3,70 Mio. | 388 s | 2 | 14,5–19,2 h hochgerechnet | 135–178× `[conjecture]` |
+
+Hochrechnung: Evaluierungen von DLR / $\lambda$ × Zeit pro Iteration von
+CMA-ES. Die untere Grenze nutzt die Zeit aus F1 (340 ms, ein Prozess), die
+obere die unter Last gemessene (448 ms, Sphere-Lauf in F3). Dass CMA-ES
+gleich viele Evaluierungen braucht, ist bei $n = 100$ und 300 auf diesen
+Funktionen belegt (0,97–1,00×), bei $n = 1000$ nur auf der Sphere. Die
+Kontrolle an der Sphere: Mit der F1-Zeit trifft die Hochrechnung 0,76× der
+Messung. Der Rest ist die Parallellast.
+
+**Einschränkungen:**
+
+- Der Bezug ist CMA-ES mit Intervall 1, also Hansens Algorithmus (Update in
+  jeder Generation) `[paper]`. In seamaze zerlegt er $C$ in jeder Iteration
+  neu. Ein größeres Intervall spart Zerlegungen, lässt in seamaze aber das
+  ganze Update weg und kostet Evaluierungen (4.5). Pro Iteration ist CMA-ES
+  mit Standardintervall 7× (bei $n = 300$) bis 20× (bei $n = 3000$)
+  billiger als mit Intervall 1. Der Vorsprung von DLR gegenüber Intervall 1
+  ist deshalb eine obere Schranke. Gegenüber dem Standardintervall beträgt
+  er pro Iteration 2,2× bei $n = 300$, 16× bei $n = 1000$ und 78× bei
+  $n = 3000$. Bis zum Ziel ist er für das Standardintervall nicht gemessen.
+- Mit mehreren BLAS-Threads wäre CMA-ES bei großem $n$ schneller; gemessen
+  wurde mit einem Thread pro Prozess.
+- Wenige Seeds: 3 bei $n = 300$, 2 bei $n = 1000$, CMA-ES bei $n = 1000$
+  nur einer. Die Zeitfaktoren sind groß gegen die Streuung zwischen den
+  Seeds (`plots/time_n300.png`), die Evaluierungsfaktoren nahe 1 sind es
+  nicht.
+- Ellipsoid und Rotated Ellipsoid wurden bei $n = 1000$ nicht gerechnet.
+  Ob der Rang auf dem Ellipsoid dort ähnlich wächst, ist offen.
+
 ## 5. Vergleich mit v0.0.12
 
 Quelle: `ZWISCHENBERICHT.md`, `results_v0012/` (Stand `55e4c75`, feste
@@ -364,7 +496,8 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
 
 **Grenzen der Studie:**
 
-5. Nur $n = 100$; Skalierung (Stufe F) nicht gerechnet.
+5. Alle Parameterstufen nur bei $n = 100$. Stufe F misst über $n$ nur
+   die Rechenzeit, mit Standardeinstellungen und wenigen Seeds (4.6).
 6. Läufe in einem lokalen Minimum (Rastrigin, Rosenbrock-Fehlläufe) laufen
    wegen `tolerance = 0` bis zum Budget. Ränge und Zeiten dieser Läufe
    beschreiben vor allem die Stagnation.
@@ -382,6 +515,7 @@ fast gleich (1,32× statt 1,35×). Die Zuordnung (b) ändert sich nicht
 | E Intervall | `results/E/E_table.txt` | `results/E/plots/{interval,rank,tradeoff}.png` |
 | R Nachtrag | `results/R/R_table.txt` | `results/R/plots/ratio.png` |
 | V14 offene Fragen auf 0.0.14 | `results/V14/V14_table.txt` | – |
+| F Skalierung | `results/F/F_table.txt` | `results/F/plots/{iter_cost,time_n300,rank_n300,total_cost}.png` |
 
 Rohdaten: `csv_data/results/<stufe>/` (git-ignoriert, nur lokal). Plan,
 Aufbau und alle Einzelbefunde: `PLAN.md`.
