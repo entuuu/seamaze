@@ -411,6 +411,94 @@ Mögliche Befunde:
 - **Keine weiteren Varianten** (etwa andere Faktoren als 16, voller Rang,
   $n = 300$) ohne Rückfrage.
 
+### L5: eigener Faktor für die Varianzen (Plan 06.12.2026, noch nicht freigegeben)
+
+**Ausgangslage** (L4, §8) `[numerical]`: Wenn nur die Varianzen
+($\delta^+ = \mathrm{diag}\,C^+$) mit $f = 16$ lernen, ist DLR Standard auf
+Discus, Ellipsoid und Bent-Cigar so schnell wie oder schneller als mit
+$f = 16$ auf allem (Ellipsoid 0,10 gegen 0,14). Auf dem Rotated Ellipsoid
+schadet es leicht (1,10), auf Rosenbrock reicht es nicht (0,50 gegen
+0,28). L4 hat nur $f_d = 16$ bei $n = 100$ gemessen.
+
+**Fragen:**
+1. Wie hängt der Gewinn von der Größe des Diagonalfaktors $f_d$ ab, und
+   wo wird es instabil? Low-Rank-Teil bleibt bei $f_u = 1$.
+2. Wächst der beste $f_d$ mit $n$? Eine Diagonale hat $n$ Freiheitsgrade
+   statt etwa $n^2/2$; nach der Faustregel aus `BERICHT.md`, §3, wäre ein
+   Faktor in der Größenordnung $n/2$ zu erwarten (50 bei $n = 100$, 150
+   bei $n = 300$) `[conjecture]`.
+3. Wie viel kostet $f_d$ auf dem Rotated Ellipsoid, wo die Struktur
+   zählt?
+
+**Variante:** keine neue. `dlr_variant_lrsplit.py` aus L4 mit
+`lr_one_d = lr_mu_d = f_d`, `lr_one_u = lr_mu_u = 1`. Gewichte mit der
+Standardregel der Variante (`lr_w = None`): aus den größten verwendeten
+Raten, hier also denen der Diagonale.
+- Das schützt $\delta^+$ wie in L1 bei demselben Faktor (Hansen (52),
+  $\alpha^-_{\rm posdef}$).
+- Summe der negativen Gewichte bei $n = 100$: $-1{,}29$ für $f_d = 4$,
+  $-0{,}91$ für 16, deutlich weniger für 64 und 256. Die genauen Werte
+  gibt `idcheck` vor dem Lauf aus.
+- Nach K (L4) ändern die Gewichte allein das Ergebnis höchstens um 1,24×.
+- Bei $f_d = 16$ sind diese Gewichte gleich `lr_w = 16`. L4a-d ist dann
+  dieselbe Konfiguration und wird nicht neu gerechnet. Die Prüfung dafür
+  ist bitweise Gleichheit eines Laufs.
+
+**Läufe** (nur DLR Standard: adaptiver Rang, Intervall automatisch):
+
+| Teil | $n$, $\lambda$ | $f_d$ | Funktionen | Seeds | Läufe |
+|---|---|---|---|---|---|
+| L5a | 100, 17 | 4, 64, 256 (16 aus L4a-d) | die sechs aus L1 | wie L1 | 3 × 35 = 105 |
+| L5b | 300, 21 | 16, 64, 256 | Sphere, Discus, Ellipsoid | 0–2 | 3 × 9 = 27 |
+
+- **Referenzen** ohne neue Läufe:
+  - $n = 100$: DLR Standard $f = 1$ und $f = 16$ auf allem (L1), CMA-ES
+    $f = 1$ und $f = 4$ (L1);
+  - $n = 300$: DLR Standard $f = 1$ (F2) und $f = 16, 64, 256$ auf allem
+    (L2), CMA-ES $f = 1$ (F2) und $f = 4$ (L2).
+- L5b nutzt dieselben Funktionen und Seeds wie L2. Der Rotated Ellipsoid
+  fehlt dort wie in L2.
+- **Schätzung** `[conjecture]`: L5a 10–20 min, L5b 10–60 min mit
+  5 Prozessen. Am unsichersten ist L5b auf dem Ellipsoid: Wächst der Rang
+  wie bei $f = 16$ auf allem (Mittel 25, 183 s je Lauf) oder stärker, wird
+  es länger. L5a und L5b laufen nacheinander. Nach L5a wird berichtet; L5b
+  wird nur nach Okay gestartet.
+- Labels: Basis-Label plus ` | L5-d<f_d> | lr1u=1 lrmuu=1 lr1d=<f_d>
+  lrmud=<f_d> | w=rates`.
+
+**Auswertung** `analysis/analyze_L5.py`:
+- Tabelle je Funktion und $f_d$: $k/N$, Median der Evaluierungen,
+  Verhältnis zu DLR Standard $f = 1$, zu $f$ auf allem (gleicher Wert) und
+  zum besten CMA-ES; mittlerer und maximaler Rang, Zeit, Abbruchgründe.
+- Effektschwelle 1,15 (Rosenbrock 1,3).
+- Bild: Evaluierungen über $f_d$ (log-x), ein Feld je Funktion. Linien für
+  „nur Varianzen“ und „$f$ auf allem“, CMA-ES als Punkte; je ein Bild für
+  $n = 100$ und $n = 300$.
+- Ergebnisse in §8 und als Nachtrag in `BERICHT.md`.
+
+Mögliche Befunde:
+
+| Beobachtung | Bedeutung |
+|---|---|
+| „nur Varianzen“ ≤ „$f$ auf allem“ bei allen $f_d$ auf den separablen Funktionen | die Diagonale ist der Hebel; der Low-Rank-Teil braucht keinen Faktor |
+| bester $f_d$ bei $n = 300$ deutlich größer als bei $n = 100$ | der Spielraum wächst mit $n$, passend zu $n$ Freiheitsgraden der Diagonale |
+| Rotated Ellipsoid wird mit $f_d$ immer schlechter | schnelle Varianzen stören die Struktur; ein Faktor nur für $\delta^+$ ist dann kein allgemeiner Gewinn |
+| Abbrüche (`SIGMA_BELOW_THRESH`, `MAX_COND_NUM_EXCEEDED`, Absturz) ab einem $f_d$ | Stabilitätsgrenze der Diagonale |
+| Rang wächst mit $f_d$ | Weißung der Rangwahl mit schnellem $\delta^+$ verschiebt die Schwelle (L4, Fallstrick „Rangwahl“) |
+
+**Fallstricke:**
+- **Kopplung über $\alpha$:** Schnell schrumpfende Varianzen zwingen
+  über $\alpha$ auch $s$ kleiner (Schritt (h)). Die Struktur wird also
+  indirekt mitbeschleunigt. „Nur Varianzen“ heißt: nur $\delta^+$ hat den
+  großen Faktor.
+- **Gewichte** ändern sich mit $f_d$ (siehe oben); nach K eine kleine
+  Störgröße, aber bei $f_d = 256$ fast ohne negative Gewichte.
+- **Abstürze** wie in L4a-u (Woodbury-Lösung) sind möglich. Sie werden
+  gezählt, aber nicht untersucht.
+- **Keine weiteren Varianten ohne Rückfrage:** etwa $f_d$ zusammen mit
+  $c_1$ im Low-Rank-Teil für den Rotated Ellipsoid, voller Rang oder
+  weitere Funktionen.
+
 ## 6. Auswertung (`analysis/analyze_L.py`)
 
 1. **Tabelle** je Funktion × Konfiguration × Faktor: $k/N$, Median der
@@ -765,3 +853,68 @@ alle):
   Signal im S-Schritt enthält $c_1 p_c p_c^\top$. Mit $c_1 \times 16$ und
   $c_\mu \times 1$ steigt das Signal gegenüber der Schwelle, die
   Rangwahl nimmt mehr Richtungen auf.
+
+### L5a (06.12.2026, Ryzen 5 2600, 5 Prozesse)
+
+- Identitätsprüfung: $f_d = 16$ mit Gewichten aus den Raten läuft bitweise
+  gleich wie L4a-d `[numerical]` (`results/logs/idcheck.log`). Summe der
+  negativen Gewichte bei $n = 100$: $-1{,}29$ ($f_d = 4$), $-0{,}91$ (16),
+  $-0{,}22$ (64), $-0{,}04$ (256).
+- 105 Läufe, 306 s, keine Abstürze. Tabelle `results/L5/L5_table.txt`,
+  Bild `results/L5/L5_evals_n100.png`.
+- Ergebnis `[numerical]`, Verhältnis zu DLR Standard $f = 1$ ($k/N$ wenn
+  nicht alle):
+
+  | Funktion | $f_d = 4$ | 16 | 64 | 256 | $f = 16$ auf allem |
+  |---|---|---|---|---|---|
+  | Sphere | 0,99 | 0,96 | 0,96 | 1,19 | 0,95 |
+  | Bent-Cigar | 0,78 | 0,69 | **0,60** | 0,62 (4/5) | 0,77 |
+  | Discus | 0,38 | 0,23 | **0,17** | 0,22 (3/5) | 0,21 |
+  | Ellipsoid | 0,22 | 0,10 | **0,06** | 0/5 | 0,14 |
+  | Rotated Ellipsoid | 0,92 | 1,10 | 0/5 | 0/5 | **0,85** |
+  | Rosenbrock (k/10) | 0,74 (9) | 0,50 (9) | 0/10 | 0/10 | **0,28** (9) |
+
+- Auf den separablen Funktionen ist $f_d = 64$ am besten. Ellipsoid:
+  26.5k Evaluierungen, 0,15× des besten CMA-ES und besser als jede
+  bisherige DLR-Konfiguration (L1: voller Rang $f = 16$ 32.1k, $r = 1$
+  $f = 16$ 36.6k).
+- Ab $f_d = 64$ scheitern Rotated Ellipsoid (5/5
+  `MAX_COND_NUM_EXCEEDED`) und Rosenbrock (8× `SIGMA_BELOW_THRESH`,
+  2× `MAX_COND`); bei $f_d = 256$ auch Ellipsoid (5/5
+  `SIGMA_BELOW_THRESH`) und teils Discus, Bent-Cigar. Ob die
+  `MAX_COND`-Abbrüche echte Entartung sind, ist nicht geprüft.
+- Auf den nicht separablen Funktionen ist der Diagonalfaktor schlechter
+  als $f$ auf allem (Rotated Ellipsoid 1,10 gegen 0,85, Rosenbrock 0,50
+  gegen 0,28 bei 16) und nicht stabiler (Grenze zwischen 16 und 64, wie
+  bei $f$ auf allem zwischen 16 und 32 in L0).
+- Folgerung: Ein eigener Faktor nur für die Varianzen ist **kein
+  allgemeiner Gewinn**. Er hilft nur, wenn die Funktion separabel ist, und
+  verträgt dort etwa $f_d \approx 64$ (passend zur Faustregel $n/2 = 50$
+  `[conjecture]`). Für eine Einstellung, die überall läuft, bleibt bei
+  $n = 100$ $f = 16$ auf allem besser `[numerical]`.
+
+### L5b (06.12.2026, Ryzen 5 2600, 5 Prozesse)
+
+- 27 Läufe, 131 s, keine Abstürze, alle erfolgreich. Summe der negativen
+  Gewichte bei $n = 300$: $-1{,}22$ ($f_d = 16$), $-0{,}51$ (64), $-0{,}12$
+  (256). Bild `results/L5/L5_evals_n300.png`.
+- Ergebnis `[numerical]`, Verhältnis zu DLR Standard $f = 1$ (F2); in
+  Klammern $f$ auf allen Raten mit gleichem Wert (L2):
+
+  | Funktion | $f_d = 16$ | 64 | 256 |
+  |---|---|---|---|
+  | Sphere | 0,99 (0,98) | 0,95 (0,97) | 0,93 (0,96) |
+  | Discus | 0,17 (0,14) | 0,10 (0,09) | 0,07 (0,07) |
+  | Ellipsoid | 0,08 (0,16) | 0,04 (0,06) | **0,03** (0,04) |
+
+- Bei $n = 300$ ist $f_d = 256$ stabil; bei $n = 100$ scheiterte dort der
+  Ellipsoid (0/5). Die Stabilitätsgrenze steigt also mit $n$, der beste
+  $f_d$ liegt bei $n = 300$ bei $\ge 256$ (Grenze nicht erreicht)
+  `[numerical]`. Das passt zur Faustregel $n/2$ (150) nur grob
+  `[conjecture]`.
+- Ellipsoid: $f_d = 256$ braucht 96k Evaluierungen, 0,68× von $f = 256$
+  auf allem und 0,08× des besten CMA-ES ($f = 4$: 1,28 Mio.); ähnlich wie
+  $r = 1$ mit $f = 256$ auf allem (93k, L2). Discus: gleich wie $f$ auf
+  allem.
+- Rotated Ellipsoid und Rosenbrock fehlen bei $n = 300$; ob die
+  Instabilität dort ebenfalls später einsetzt, ist offen.

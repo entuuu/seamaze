@@ -25,8 +25,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from time import perf_counter
 
-from study_lr import (beta, build_tasks, lr, lr_rel, run_single, split,
-                      task_key)
+from study_lr import (beta, build_tasks, diag_only, lr, lr_rel, run_single,
+                      split, task_key)
 
 from study import TRACE_COLS, cma, dlr   # parameter study (path: study_lr)
 
@@ -162,7 +162,9 @@ def id_check():
               (std, beta(std, 0)),
               # L4: all factors 1 == library, all 16 == dlr_lr f = 16
               (std, split(std, 'ones', (1, 1, 1, 1, None))),
-              (lr(std, 16), split(std, 'all16', (16, 16, 16, 16, None)))]
+              (lr(std, 16), split(std, 'all16', (16, 16, 16, 16, None))),
+              # L5: f_d = 16 with weights from the rates == L4a-d
+              (split(std, 'L4a-d'), diag_only(std, 16))]
     for cfg, var in pairs:
         a = run_single(('check', cfg[1], cfg[2], cfg[3], 'Rotated Ellipsoid',
                         30, 3), trace=False)
@@ -214,6 +216,17 @@ def weight_check():
     base = weights('dlr_variant_lr', lr_factor=1.0)
     print(f'weights f=1     sum neg {base[base < 0].sum():+.4f}; '
           f'f=16 sum neg {ref[ref < 0].sum():+.4f}', flush=True)
+    # L5: weights from the diagonal rates (lr_w = None), n = 100 and 300
+    from study_lr import FACTORS_L5A, FACTORS_L5B, N_L2
+    for n, fds in ((100, [16] + FACTORS_L5A), (N_L2, FACTORS_L5B)):
+        for fd in fds:
+            cls = importlib.import_module('dlr_variant_lrsplit').DLRCMAES
+            s = cls(number_of_variables=n, objective=Sphere(n),
+                    number_of_individuals=default_pop(n),
+                    min_log_level='critical', lr_one_d=fd, lr_mu_d=fd)
+            w = s._weights.ravel()
+            print(f'weights L5 n={n} f_d={fd:<3d} sum neg '
+                  f'{w[w < 0].sum():+.4f}', flush=True)
     return ok
 
 

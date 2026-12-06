@@ -329,3 +329,39 @@ Verhältnis zu DLR Standard mit $f = 1$ `[numerical]`:
   eigener, größerer Faktor nur für $\delta^+$ wäre die naheliegende
   Änderung. Ob er auf weiteren Funktionen und bei $n = 300$ trägt, ist
   nicht geprüft.
+
+## Nachtrag: eigener Faktor nur für die Varianzen (Stufe L5, 06.12.2026)
+
+DLR Standard, Faktor $f_d$ nur auf $c_1$, $c_\mu$ in der Zieldiagonale
+$\delta^+$, Low-Rank-Teil unverändert; Gewichte aus den Diagonalraten.
+L5a: $n = 100$, sechs Funktionen, $f_d = 4, 16, 64, 256$ (16 aus L4).
+L5b: $n = 300$, Sphere, Discus, Ellipsoid, $f_d = 16, 64, 256$. 132
+Läufe; Einzelheiten in `PLAN.md`, §5 und §8, `results/L5/`.
+
+Verhältnis zu DLR Standard $f = 1$ `[numerical]`:
+
+| Funktion | $f_d = 16$ | 64 | 256 | $f = 16$ auf allem |
+|---|---|---|---|---|
+| Bent-Cigar | 0,69 | **0,60** | 0,62 (4/5) | 0,77 |
+| Discus | 0,23 | **0,17** | 0,22 (3/5) | 0,21 |
+| Ellipsoid | 0,10 | **0,06** | 0/5 | 0,14 |
+| Rotated Ellipsoid | 1,10 | 0/5 | 0/5 | **0,85** |
+| Rosenbrock | 0,50 | 0/10 | 0/10 | **0,28** |
+| Ellipsoid, $n = 300$ | 0,08 | 0,04 | **0,03** | 0,16 |
+
+- **Separable Funktionen:** Ein eigener Diagonalfaktor ist besser als
+  derselbe Faktor auf allen Raten. Ellipsoid $n = 100$, $f_d = 64$: 26.5k
+  Evaluierungen, 0,15× des besten CMA-ES; $n = 300$, $f_d = 256$: 96k,
+  0,08× `[numerical]`.
+- **Nicht separable Funktionen:** schlechter als $f$ auf allem und ab
+  $f_d = 64$ instabil (Rotated Ellipsoid 5/5 `MAX_COND_NUM_EXCEEDED`,
+  Rosenbrock 0/10) `[numerical]`. Echtheit der `MAX_COND`-Abbrüche nicht
+  geprüft.
+- **Abhängigkeit von $n$:** Auf den separablen Funktionen liegt die Grenze
+  bei $n = 100$ zwischen 64 und 256, bei $n = 300$ über 256 `[numerical]`.
+- **Folgerung:** Ein eigener Faktor für die Varianzen ist kein
+  allgemeiner Gewinn. Er lohnt sich nur, wenn die Funktion (nahezu)
+  separabel ist; für eine Einstellung, die auf allen getesteten
+  Funktionen läuft, ist bei $n = 100$ $f = 16$ auf allen Raten besser.
+  Ob die Grenze auf nicht separablen Funktionen ebenfalls mit $n$ steigt,
+  ist nicht gemessen.

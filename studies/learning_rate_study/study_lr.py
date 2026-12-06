@@ -173,6 +173,28 @@ def stageL4_configs():
     return [split(dlr('L4', FUNCS_L1, 'adaptive'), name) for name in ROWS_L4]
 
 
+# L5 (PLAN.md, section 5): own factor f_d on the variances only (target
+# diagonal), low-rank part at 1, weights from the largest rates (lr_w =
+# None); DLR Standard only. f_d = 16 at n = 100 is L4a-d (same weights).
+FACTORS_L5A = [4, 64, 256]
+FACTORS_L5B = [16, 64, 256]
+
+
+def diag_only(cfg, fd):
+    return split(cfg, f'L5-d{fd:g}', (1, 1, fd, fd, None))
+
+
+def stageL5a_configs():
+    return [diag_only(dlr('L5a', FUNCS_L1, 'adaptive'), f)
+            for f in FACTORS_L5A]
+
+
+def stageL5b_configs():
+    lam = default_pop(N_L2)
+    return [diag_only(dlr('L5b', FUNCS_L2, 'adaptive', lam=lam, n=N_L2), f)
+            for f in FACTORS_L5B]
+
+
 # stage: (configurations, seed cap, n)
 STAGES = {'L0': (stageL0_configs, 1, NDIM),
           'L1': (stageL1_configs, None, NDIM),
@@ -180,7 +202,9 @@ STAGES = {'L0': (stageL0_configs, 1, NDIM),
           'L1c': (stageL1c_configs, None, NDIM),
           'L2c': (stageL2c_configs, 3, N_L2),
           'L3': (stageL3_configs, None, NDIM),
-          'L4': (stageL4_configs, None, NDIM)}
+          'L4': (stageL4_configs, None, NDIM),
+          'L5a': (stageL5a_configs, None, NDIM),
+          'L5b': (stageL5b_configs, 3, N_L2)}
 
 
 def build_tasks(stage):
