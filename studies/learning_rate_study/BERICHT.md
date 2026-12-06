@@ -287,3 +287,45 @@ $\beta = 0{,}5;\ 0{,}75;\ 1$, bei vollem Rang 1 `[numerical]`
 | `results/<stufe>/` | Tabellen, Bilder, Task-Listen |
 | `results/logs/` | Lauf-Logs |
 | `csv_data/` | Rohdaten (git-ignoriert, nur auf dem Ryzen-PC) |
+
+## Nachtrag: Woher kommt der Gewinn? (Stufe L4, 06.12.2026)
+
+DLR Standard, $n = 100$, $f = 16$ jeweils nur auf einen Teil der
+Lernraten; alle Zeilen mit denselben Gewichten wie $f = 16$; Kontrolle K
+mit den Raten von $f = 1$ und den Gewichten von $f = 16$. 175 Läufe;
+Einzelheiten in `PLAN.md`, §5 und §8, Tabelle `results/L4/L4_table.txt`.
+
+Verhältnis zu DLR Standard mit $f = 1$ `[numerical]`:
+
+| Funktion | K | nur Varianzen | nur Struktur | nur $c_1$ | nur $c_\mu$ | $f = 16$ |
+|---|---|---|---|---|---|---|
+| Bent-Cigar | 1,01 | **0,69** | 1,27 | 0,82 | 1,03 | 0,77 |
+| Discus | 1,17 | **0,23** | 1,17 | 1,30 | **0,22** | 0,21 |
+| Ellipsoid | 1,24 | **0,10** | Absturz | 1/5 | **0,16** | 0,14 |
+| Rotated Ellipsoid | 0,93 | 1,10 | 0,84 | **0,65** | 1,54 | 0,85 |
+| Rosenbrock | 1,04 | 0,50 | 1,64 | 0,93 | 0,43 | **0,28** |
+
+(Sphere überall 0,95–1,02.)
+
+- **Die negativen Gewichte sind nicht die Ursache:** K ist gleich schnell
+  oder langsamer als $f = 1$ `[numerical]`.
+- **Auf den separablen Funktionen** kommt der Gewinn vom schnelleren
+  Lernen der **Varianzen** ($\mathrm{diag}\,C$) und dort vom
+  **Rank-$\mu$-Update**. Schnelle Varianzen allein sind auf dem Ellipsoid
+  sogar besser als $f = 16$ (0,10 gegen 0,14) `[numerical]`. Damit
+  verhält sich DLR hier wie eine Diagonal-Methode, deren Raten für ein
+  volles $C$ bemessen sind und deshalb viel zu klein `[conjecture]`.
+- **Auf dem Rotated Ellipsoid** hilft nur die **Struktur** bzw. **$c_1$**
+  (Pfad $p_c$). Nur $c_1$ schnell gibt dort das beste Ergebnis von DLR Standard
+  (0,65, 3,8× CMA-ES statt 5,8×; voller Rang mit $f = 4$ in L1: 2,6×), lässt aber den adaptiven Rang stark
+  wachsen und scheitert auf dem Ellipsoid `[numerical]`.
+- **Rosenbrock** braucht beide Teile; erst $f = 16$ auf allem ist dort am
+  besten.
+- **Schnelle Struktur bei langsamen Varianzen** stürzt auf dem Ellipsoid
+  in allen 5 Läufen in der Woodbury-Lösung des Kernels ab `[numerical]`;
+  Ursache nicht untersucht.
+- Folgerung `[conjecture]`: Ein einziger Faktor auf $c_1$, $c_\mu$ mischt
+  zwei Effekte. Den größten Teil liefert eine schnellere Diagonale; ein
+  eigener, größerer Faktor nur für $\delta^+$ wäre die naheliegende
+  Änderung. Ob er auf weiteren Funktionen und bei $n = 300$ trägt, ist
+  nicht geprüft.

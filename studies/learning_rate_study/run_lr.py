@@ -25,7 +25,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from time import perf_counter
 
-from study_lr import beta, build_tasks, lr, lr_rel, run_single, task_key
+from study_lr import (beta, build_tasks, lr, lr_rel, run_single, split,
+                      task_key)
 
 from study import TRACE_COLS, cma, dlr   # parameter study (path: study_lr)
 
@@ -156,9 +157,12 @@ def id_check():
                                      dlr('check', [], 'full', interval=1,
                                          n=30),
                                      cma('check', []))]
+    std = dlr('check', [], 'adaptive')
     pairs += [(cma('check', []), lr_rel(cma('check', []), 1)),
-              (dlr('check', [], 'adaptive'),
-               beta(dlr('check', [], 'adaptive'), 0))]
+              (std, beta(std, 0)),
+              # L4: all factors 1 == library, all 16 == dlr_lr f = 16
+              (std, split(std, 'ones', (1, 1, 1, 1, None))),
+              (lr(std, 16), split(std, 'all16', (16, 16, 16, 16, None)))]
     for cfg, var in pairs:
         a = run_single(('check', cfg[1], cfg[2], cfg[3], 'Rotated Ellipsoid',
                         30, 3), trace=False)
@@ -169,7 +173,47 @@ def id_check():
         print(f'{var[1]:62s} iters {a["iterations"]} / {b["iterations"]}, '
               f'f {a["f_best"]!r} / {b["f_best"]!r}: '
               f'{"IDENTICAL" if same else "DIFFERENT"}', flush=True)
+    ok &= weight_check()
     print('IDCHECK OK' if ok else 'IDCHECK FAILED')
+    return ok
+
+
+def weight_check():
+    """L4: weights of control K (rates 1, lr_w = 16) and of L4a (largest
+    rates) equal those of dlr_lr with f = 16; prints the weight sums of
+    all L4 rows (PLAN.md, stage L4), n = 100, lambda = 17."""
+    import importlib
+
+    import numpy as np
+    from study_lr import ROWS_L4
+
+    from study import default_pop
+    from seamaze.benchmarks import Sphere
+
+    def weights(module, **kw):
+        cls = importlib.import_module(module).DLRCMAES
+        s = cls(number_of_variables=100, objective=Sphere(100),
+                number_of_individuals=default_pop(100),
+                min_log_level='critical', **kw)
+        return s._weights.ravel()
+
+    ref = weights('dlr_variant_lr', lr_factor=16.0)
+    ok = True
+    for name, (ou, mu, od, md, w) in ROWS_L4.items():
+        for wt in dict.fromkeys((w, None)):     # used weights, then 'rates'
+            wts = weights('dlr_variant_lrsplit', lr_one_u=ou, lr_mu_u=mu,
+                          lr_one_d=od, lr_mu_d=md, lr_w=wt)
+            line = (f'weights {name:7s} w={wt!s:5s} sum neg '
+                    f'{wts[wts < 0].sum():+.4f}, sum pos '
+                    f'{wts[wts > 0].sum():.4f}')
+            if wt is not None:
+                same = np.array_equal(wts, ref)
+                ok &= same
+                line += f'  == f=16: {"IDENTICAL" if same else "DIFFERENT"}'
+            print(line, flush=True)
+    base = weights('dlr_variant_lr', lr_factor=1.0)
+    print(f'weights f=1     sum neg {base[base < 0].sum():+.4f}; '
+          f'f=16 sum neg {ref[ref < 0].sum():+.4f}', flush=True)
     return ok
 
 

@@ -289,13 +289,127 @@ Lanczos-Schätzung beruht (`CLAUDE.md`, §8, Punkt 9)?
   - Die maximale exakte Kondition liegt weit unter $1/\varepsilon$: Die
     Stabilität ist echt.
 
-### Ausblick (nicht geplant)
+### L4: Aufteilung der Raten (Plan 06.12.2026, freigegeben mit K, nur DLR Standard)
 
-Eine eigene Rate nur für $\psi$ (in der Art von sep-CMA-ES; Ros & Hansen
-2008 liegt nicht in `../Paper/`, nicht geprüft). Sie würde zeigen, ob ein
-Gewinn aus L1 von der Diagonale oder von $USU^\top$ kommt. Das ist ein
-Eingriff in Schritt (h) mit zwei Zerfallsraten in $\delta^+$, also eine
-größere Änderung. Nur nach Rückfrage.
+**Frage.** L1 zeigt, dass $f = 16$ auf $c_1$, $c_\mu$ DLR mit kleinem Rang
+stark beschleunigt. Woher kommt der Gewinn?
+- **L4a:** Kommt er vom Lernen der **Varianzen** ($\mathrm{diag}\,C$) oder
+  vom Lernen der **Low-Rank-Struktur** ($U$, $s$)?
+- **L4b:** Kommt er von **$c_1$** (Rank-one-Update über den Pfad $p_c$) oder
+  von **$c_\mu$** (Rank-$\mu$-Update)?
+
+**Wie der Kernel die Raten nutzt** `[code]` (`_adaptive_bug_step`,
+`_dlrcmaes.py`, l. 1343–1707). $c_1$ und $c_\mu$ werden nur dort
+verwendet, sonst nur für die Gewichte in `__init__`:
+- **Zieldiagonale** $\delta^+$ (l. 1418–1427), mit Zerfallsrate
+  $d = c_1 + c_\mu\sum_j w_j^\circ - c_1\delta(h_\sigma)$:
+  $$\delta^+ = c_1 p_c^{\odot2} + c_\mu\sum_i w_i^\circ y_i^{\odot2}
+    + (1-d)\bigl(\mathrm{diag}(U\mathrm{diag}(s)U^\top) + \psi\bigr).$$
+- **K-Schritt** (l. 1437–1441) und **S-Schritt** (l. 1508–1512): mit
+  denselben $c_1$, $c_\mu$, $d$.
+- **Bootstrap-Rauschmatrix** der Rangwahl (l. 1575): mit $c_\mu$.
+- **Weißung** in der Rangwahl (l. 1531): mit $\delta^+$.
+- **Danach** $\alpha = \min\bigl(1, \min_i \delta^+_i / \mathrm{diag}(U\mathrm{diag}(s)U^\top)_i\bigr)$,
+  $s \leftarrow \alpha s$, $\psi = \delta^+ - \alpha\,\mathrm{diag}(U\mathrm{diag}(s)U^\top)$
+  (l. 1697–1705).
+- **Folge:** $\mathrm{diag}(C^+) = \delta^+$ exakt. $\psi$ hat keine eigene
+  Regel, sondern ist der Rest. Die Diagonalrate bestimmt also, wie schnell
+  die **Varianzen** lernen. Die Low-Rank-Rate bestimmt, wie schnell die
+  **Richtungen und Korrelationen** in $U$, $s$ lernen. Diese bleiben durch
+  $\alpha$ an die Varianzen gebunden.
+
+**Variante** `variants/make_dlr_lrsplit.py` → `dlr_variant_lrsplit.py`
+(aus `_dlrcmaes.py`, Stand `ec782a1`):
+- Vier Faktoren als Konstruktor-Argumente, jeweils Standard 1:
+  `lr_one_u`, `lr_mu_u` (Low-Rank-Teil: K-Schritt, S-Schritt, Bootstrap)
+  und `lr_one_d`, `lr_mu_d` (Diagonale $\delta^+$).
+- Je Teil gilt $c_1' = f_1 c_1$ und $c_\mu' = \min(1 - c_1',\ f_\mu c_\mu)$.
+  Jeder Teil hat seine eigene Zerfallsrate $d$ aus seinen Raten.
+- Kernel: zwei zusätzliche `f8`-Argumente
+  (`lr_rank_one_diag`, `lr_rank_mu_diag`). Neu ist nur, dass
+  `lr_rank_one_adj` und `lr_decay` für $\delta^+$ getrennt berechnet
+  werden. Alles andere bleibt wie in der Bibliothek.
+- **Gewichte** (über $\alpha^-_{\min}$, Hansen (52)): Sie werden aus den
+  jeweils größten verwendeten Raten berechnet,
+  $c_1^w = \max(c_{1,u}', c_{1,d}')$ und $c_\mu^w = \max(c_{\mu,u}', c_{\mu,d}')$.
+  - Dadurch ist $\delta^+$ nie weniger geschützt als in L1 bei demselben
+    Faktor.
+  - L4a hat dann dieselben Gewichte wie L1 mit $f = 16$. `lr_w` (Faktor
+    auf beide Raten nur für die Gewichte) überschreibt diese Regel.
+  - **Geändert vor dem Start:** Alle L4-Zeilen nutzen `lr_w = 16`. Mit der
+    Regel oben hätte L4b-1 eine Summe der negativen Gewichte von
+    $-2{,}88$ statt $-0{,}91$ ($f = 16$) bzw. $-1{,}29$ ($f = 1$), weil
+    dann $\alpha^-_{\mu_{\rm eff}}$ statt $\alpha_\mu^-$ bindet
+    `[numerical]` (`results/logs/idcheck.log`). So haben alle Zeilen, K
+    und L1 mit $f = 16$ dieselben Gewichte; nur die Raten unterscheiden
+    sich.
+- Die Bibliothek bleibt unverändert.
+
+**Identitätsprüfung** (`run_lr.py idcheck`, Rotated Ellipsoid, $n = 30$,
+Seed 3, DLR Standard):
+1. Alle Faktoren 1: bitweise gleich wie die Bibliothek.
+2. Alle Faktoren 16: bitweise gleich wie `dlr_lr` mit $f = 16$.
+3. Bei `lr_w = 16` müssen die Gewichte gleich denen von `dlr_lr` mit
+   $f = 16$ sein (direkter Vergleich der Arrays).
+
+**Läufe** (Faktoren $f_{1,u}, f_{\mu,u}, f_{1,d}, f_{\mu,d}$; Gewichte):
+
+| Name | Low-Rank $c_1$, $c_\mu$ | Diagonale $c_1$, $c_\mu$ | Gewichte | Frage |
+|---|---|---|---|---|
+| L4a-d | 1, 1 | 16, 16 | wie $f = 16$ | nur Varianzen schnell |
+| L4a-u | 16, 16 | 1, 1 | wie $f = 16$ | nur Struktur schnell |
+| L4b-1 | 16, 1 | 16, 1 | wie $f = 16$ | nur $c_1$ schnell |
+| L4b-μ | 1, 16 | 1, 16 | wie $f = 16$ | nur $c_\mu$ schnell |
+| K | 1, 1 | 1, 1 | wie $f = 16$ | Kontrolle: nur die Gewichte |
+
+- Je Zeile nur **DLR Standard** (adaptiver Rang, Intervall automatisch),
+  $n = 100$, $\lambda = 17$. Funktionen und Seeds wie L1 (sechs
+  Funktionen, 35 Läufe). Zusammen 5 × 35 = **175 Läufe**. Fester Rang 1
+  entfällt (Entscheidung 06.12.2026): Er ist in der Praxis keine
+  sinnvolle Einstellung; gemessen wird der vollständige Algorithmus.
+- **Referenzen** ohne neue Läufe: L1 mit $f = 1$ und $f = 16$, gleiche
+  Konfiguration und Seeds.
+- **Schätzung** `[conjecture]`: 15–25 min mit 5 Prozessen. Am teuersten
+  ist DLR Standard mit langsamen Raten auf dem Ellipsoid (~2 min je Lauf
+  wie bei $f = 1$).
+- Labels: Basis-Label plus ` | lr1u=<f> lrmuu=<f> lr1d=<f> lrmud=<f> | w=<f|rates>`.
+
+**Auswertung** `analysis/analyze_L4.py`:
+- Tabelle je Funktion × Konfiguration × Zeile: $k/N$, Median der
+  Evaluierungen, Verhältnis zu L1 $f = 1$ und $f = 16$, mittlerer und
+  maximaler Rang, Zeit, Abbruchgründe.
+- Effektschwelle 1,15 (Rosenbrock 1,3).
+- Punktbild wie in L3.
+- Ergebnisse in §8 und als Nachtrag in `BERICHT.md`.
+
+Mögliche Befunde:
+
+| Beobachtung | Bedeutung |
+|---|---|
+| L4a-d ≈ $f = 16$, L4a-u ≈ $f = 1$ | der Gewinn kommt vom schnelleren Lernen der Varianzen; DLR profitiert dann wie eine Diagonal-Methode |
+| L4a-u ≈ $f = 16$ | der Gewinn kommt von der Struktur in $U$, $s$ |
+| beide teilweise | beide Teile tragen bei; nicht additiv wegen der Kopplung über $\alpha$ |
+| L4b-μ ≈ $f = 16$, L4b-1 ≈ $f = 1$ | das Rank-$\mu$-Update trägt den Gewinn (bei $n = 100$, $\lambda = 17$ ist $c_\mu \approx 3{,}5\,c_1$) |
+| L4b-1 ≈ $f = 16$ | der Pfad $p_c$ trägt den Gewinn |
+| K deutlich ≠ $f = 1$ | die kleineren negativen Gewichte allein ändern das Ergebnis (Störgröße aus `BERICHT.md`, §3) |
+| Rotated Ellipsoid: L4a-u besser als $f = 16$ | schnelle Varianzen stören dort die Struktur |
+
+**Fallstricke:**
+- **Kopplung über $\alpha$.** In L4a-u kann der Low-Rank-Teil nicht mehr
+  Varianz tragen, als $\delta^+$ (langsam) erlaubt. $\alpha$ drückt $s$
+  dann herunter. L4a-u misst also „schnelle Richtungen bei langsamen
+  Varianzen“, keine freie Struktur.
+- **Rangwahl.** Die Weißung nutzt $\delta^+$ (Diagonalrate), Signal und
+  Rauschmatrix nutzen die Low-Rank-Raten. In L4a verschiebt sich deshalb
+  das Verhältnis von Signal und Weißung, und der adaptive Rang kann sich
+  allein dadurch ändern. Das gehört zum Effekt des vollständigen
+  Algorithmus; der Rang wird deshalb immer mit berichtet.
+- **Gewichte:** $\alpha_\mu^- = 1 + c_1/c_\mu$ hängt am Verhältnis der
+  Raten; deshalb sind die Gewichte in allen Zeilen auf die von $f = 16$
+  festgelegt (siehe oben).
+- **numba** kompiliert den geänderten Kernel neu (eigenes Modul, 1–3 min).
+- **Keine weiteren Varianten** (etwa andere Faktoren als 16, voller Rang,
+  $n = 300$) ohne Rückfrage.
 
 ## 6. Auswertung (`analysis/analyze_L.py`)
 
@@ -604,3 +718,50 @@ alle):
   nicht überlegen. Er koppelt Rate und Rang: Ein hoher Rang senkt die
   Rate, ein sehr kleiner Rang treibt sie über die Stabilitätsgrenze.
   `[numerical]` für die Messwerte, die Deutung `[conjecture]`.
+
+### L4 (06.12.2026, Ryzen 5 2600, 5 Prozesse)
+
+- Identitätsprüfung `dlr_lrsplit` `[numerical]` (`results/logs/idcheck.log`):
+  alle Faktoren 1 bitweise gleich wie die Bibliothek, alle Faktoren 16
+  bitweise gleich wie `dlr_lr` mit $f = 16$; Gewichte aller Zeilen gleich
+  denen von $f = 16$ (Summe negativ $-0{,}905$; $f = 1$: $-1{,}286$).
+- 175 Läufe, 1715 s. **5 Abstürze:** L4a-u auf dem Ellipsoid, alle Seeds,
+  `LinAlgError('Matrix is singular to machine precision.')`. Einziger
+  `solve`-Aufruf im Kernel ist die Woodbury-Lösung für die Umskalierung
+  der negativen Gewichte (`_adaptive_bug_step`) `[code]`. Ursache nicht
+  untersucht (nicht im Plan).
+- Ergebnis `[numerical]` (Median erfolgreicher Läufe, Verhältnis zu
+  DLR Standard $f = 1$ aus L1; in Klammern mittlerer Rang; Tabelle
+  `results/L4/L4_table.txt`):
+
+  | Funktion | K | L4a-d (Varianzen) | L4a-u (Struktur) | L4b-1 ($c_1$) | L4b-μ ($c_\mu$) | $f = 16$ |
+  |---|---|---|---|---|---|---|
+  | Sphere | 1,00 (1,0) | 0,96 (1,3) | 1,02 (1,0) | 0,98 (1,7) | 1,00 (1,0) | 0,95 (1,0) |
+  | Bent-Cigar | 1,01 (1,6) | **0,69** (2,7) | 1,27 (1,3) | 0,82 (2,7) | 1,03 (1,7) | 0,77 (1,7) |
+  | Discus | 1,17 (1,8) | **0,23** (2,5) | 1,17 (1,1) | 1,30 (17,4) | **0,22** (1,0) | 0,21 (1,4) |
+  | Ellipsoid | 1,24 (24,2) | **0,10** (10,7) | Absturz 0/5 | 0,44, 1/5 (66,9) | **0,16** (3,2) | 0,14 (6,5) |
+  | Rotated Ellipsoid | 0,93 (4,5) | 1,10 (9,2) | 0,84 (1,7) | **0,65** (19,5) | 1,54 (3,7) | 0,85 (3,7) |
+  | Rosenbrock (k/10) | 1,04 (9) | 0,50 (9) | 1,64 (10) | 0,93 (8) | 0,43 (8) | **0,28** (9) |
+
+- **K:** Die Gewichte von $f = 16$ allein machen DLR nicht schneller, eher
+  langsamer (Discus 1,17×, Ellipsoid 1,24×). Der Gewinn von $f = 16$
+  kommt also von den Raten, trotz der kleineren negativen Gewichte.
+- **L4a:** Auf den separablen Funktionen trägt das schnelle Lernen der
+  **Varianzen** den ganzen Gewinn (Discus 0,23 ≈ 0,21; Ellipsoid 0,10,
+  sogar besser als $f = 16$; Bent-Cigar 0,69). Schnelle Struktur allein
+  bringt dort nichts oder schadet (Bent-Cigar 1,27, Rosenbrock 1,64). Auf
+  dem Rotated Ellipsoid ist es umgekehrt: Struktur 0,84 ≈ $f = 16$,
+  Varianzen 1,10. Rosenbrock braucht beides (0,50 bzw. 1,64, zusammen
+  0,28).
+- **L4b:** Auf Discus, Ellipsoid und Rosenbrock trägt **$c_\mu$** den
+  Gewinn (0,22 / 0,16 / 0,43). **$c_1$** allein hilft auf Bent-Cigar
+  (0,82) und als einziges auf dem Rotated Ellipsoid (0,65, 253k; bestes
+  Ergebnis von DLR Standard dort, 3,8× CMA-ES $f = 1$ statt 5,8×; voller
+  Rang mit $f = 4$ in L1: 173k), lässt aber
+  den Rang stark wachsen (Discus 17, Ellipsoid 67, Rotated Ellipsoid 20)
+  und scheitert auf dem Ellipsoid (4/5 `SIGMA_BELOW_THRESH`).
+- Vermutung zum Rangwachstum bei L4b-1 `[conjecture]`: Die
+  Bootstrap-Rauschmatrix skaliert nur mit $c_\mu$ (l. 1575) `[code]`, das
+  Signal im S-Schritt enthält $c_1 p_c p_c^\top$. Mit $c_1 \times 16$ und
+  $c_\mu \times 1$ steigt das Signal gegenüber der Schwelle, die
+  Rangwahl nimmt mehr Richtungen auf.

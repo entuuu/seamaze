@@ -142,13 +142,45 @@ def stageL3_configs():
     return [beta(dlr('L3', FUNCS_L1, 'adaptive'), b) for b in BETAS_L3]
 
 
+# L4 (PLAN.md, section 5): separate factors for the low-rank part (u) and
+# the target diagonal (d), and for c_1 and c_mu (variants/
+# dlr_variant_lrsplit.py); DLR Standard only. Row: (lr_one_u, lr_mu_u,
+# lr_one_d, lr_mu_d, lr_w), lr_w None = weights from the largest rates.
+# All rows use the weights of f = 16 (lr_w = 16): with weights from its
+# own rates, L4b-1 would have a negative weight sum of -2.88 instead of
+# -0.91 (alpha_mu_eff binds instead of alpha_mu); see results/logs/
+# idcheck.log. So all rows, K and L1 f = 16 share the same weights.
+ROWS_L4 = {'L4a-d': (1, 1, 16, 16, 16),
+           'L4a-u': (16, 16, 1, 1, 16),
+           'L4b-1': (16, 1, 16, 1, 16),
+           'L4b-mu': (1, 16, 1, 16, 16),
+           'K': (1, 1, 1, 1, 16)}
+
+
+def split(cfg, name, row=None):
+    g, lab, kw, s0, fs = cfg
+    ou, mu, od, md, w = ROWS_L4[name] if row is None else row
+    wl = 'rates' if w is None else f'{w:g}'
+    return (g, f'{lab} | {name} | lr1u={ou:g} lrmuu={mu:g} lr1d={od:g} '
+               f'lrmud={md:g} | w={wl}',
+            {**kw, '_solver': 'dlr_lrsplit', 'lr_one_u': float(ou),
+             'lr_mu_u': float(mu), 'lr_one_d': float(od),
+             'lr_mu_d': float(md), 'lr_w': None if w is None else float(w)},
+            s0, fs)
+
+
+def stageL4_configs():
+    return [split(dlr('L4', FUNCS_L1, 'adaptive'), name) for name in ROWS_L4]
+
+
 # stage: (configurations, seed cap, n)
 STAGES = {'L0': (stageL0_configs, 1, NDIM),
           'L1': (stageL1_configs, None, NDIM),
           'L2': (stageL2_configs, 3, N_L2),
           'L1c': (stageL1c_configs, None, NDIM),
           'L2c': (stageL2c_configs, 3, N_L2),
-          'L3': (stageL3_configs, None, NDIM)}
+          'L3': (stageL3_configs, None, NDIM),
+          'L4': (stageL4_configs, None, NDIM)}
 
 
 def build_tasks(stage):

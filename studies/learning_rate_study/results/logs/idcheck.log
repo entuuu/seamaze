@@ -3,4 +3,17 @@ DLR | lam=17 | s0=0.3 | full | int=1 | lr=1                    iters 1456 / 1456
 CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=1                  iters 517 / 517, f 8.23491070052213e-09 / 8.23491070052213e-09: IDENTICAL
 CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=1       iters 517 / 517, f 8.23491070052213e-09 / 8.23491070052213e-09: IDENTICAL
 DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | beta=0 iters 2248 / 2248, f 9.798669151693434e-09 / 9.798669151693434e-09: IDENTICAL
+DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | ones | lr1u=1 lrmuu=1 lr1d=1 lrmud=1 | w=rates iters 2248 / 2248, f 9.798669151693434e-09 / 9.798669151693434e-09: IDENTICAL
+DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | all16 | lr1u=16 lrmuu=16 lr1d=16 lrmud=16 | w=rates iters 5935 / 5935, f 2.8759544238300766e-06 / 2.8759544238300766e-06: IDENTICAL
+weights L4a-d   w=16    sum neg -0.9054, sum pos 1.0000  == f=16: IDENTICAL
+weights L4a-d   w=None  sum neg -0.9054, sum pos 1.0000
+weights L4a-u   w=16    sum neg -0.9054, sum pos 1.0000  == f=16: IDENTICAL
+weights L4a-u   w=None  sum neg -0.9054, sum pos 1.0000
+weights L4b-1   w=16    sum neg -0.9054, sum pos 1.0000  == f=16: IDENTICAL
+weights L4b-1   w=None  sum neg -2.8844, sum pos 1.0000
+weights L4b-mu  w=16    sum neg -0.9054, sum pos 1.0000  == f=16: IDENTICAL
+weights L4b-mu  w=None  sum neg -0.9081, sum pos 1.0000
+weights K       w=16    sum neg -0.9054, sum pos 1.0000  == f=16: IDENTICAL
+weights K       w=None  sum neg -1.2862, sum pos 1.0000
+weights f=1     sum neg -1.2862; f=16 sum neg -0.9054
 IDCHECK OK
