@@ -1,0 +1,74 @@
+D: 72 tasks to run (0 already done), 5 workers
+[1/72     99s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=64 Discus             n=300 s=0 ok=1 it=  2424 maxC1=1.96e+06 stop_ex=0 stop_lz=0 checks=485 t=  17.4s FITNESS_BELOW_THRESH
+[2/72     99s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=64 Discus             n=300 s=1 ok=1 it=  2416 maxC1=2.26e+06 stop_ex=0 stop_lz=0 checks=484 t=  17.0s FITNESS_BELOW_THRESH
+[3/72     99s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=64 Discus             n=300 s=2 ok=1 it=  2418 maxC1=2.17e+06 stop_ex=0 stop_lz=0 checks=484 t=  16.9s FITNESS_BELOW_THRESH
+[4/72    115s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=64             Discus             n=300 s=0 ok=1 it=  2430 maxC1=2.12e+06 stop_ex=0 stop_lz=0 checks=486 t=  16.1s FITNESS_BELOW_THRESH
+[5/72    115s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=64             Discus             n=300 s=1 ok=1 it=  2436 maxC1=2.51e+06 stop_ex=0 stop_lz=0 checks=488 t=  15.8s FITNESS_BELOW_THRESH
+[6/72    129s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=64             Discus             n=300 s=2 ok=1 it=  2390 maxC1=2.42e+06 stop_ex=0 stop_lz=0 checks=478 t=  13.7s FITNESS_BELOW_THRESH
+[7/72    132s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=64 Ellipsoid          n=300 s=0 ok=1 it= 10010 maxC1=1.03e+07 stop_ex=0 stop_lz=0 checks=1143 t=  49.6s FITNESS_BELOW_THRESH
+[8/72    139s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=64 Ellipsoid          n=300 s=1 ok=1 it= 11202 maxC1=1.27e+07 stop_ex=0 stop_lz=0 checks=1246 t=  56.1s FITNESS_BELOW_THRESH
+[9/72    150s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=64             Ellipsoid          n=300 s=0 ok=1 it=  5826 maxC1=2.85e+07 stop_ex=0 stop_lz=0 checks=1166 t=  34.3s FITNESS_BELOW_THRESH
+[10/72    151s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=256 Discus             n=300 s=0 ok=1 it=  1911 maxC1=2.44e+07 stop_ex=0 stop_lz=0 checks=383 t=  11.9s FITNESS_BELOW_THRESH
+[11/72    157s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=64 Ellipsoid          n=300 s=2 ok=1 it= 11509 maxC1=1.54e+07 stop_ex=0 stop_lz=0 checks=1321 t=  58.0s FITNESS_BELOW_THRESH
+[12/72    161s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=256 Discus             n=300 s=1 ok=1 it=  1907 maxC1=1.77e+07 stop_ex=0 stop_lz=0 checks=382 t=  11.5s FITNESS_BELOW_THRESH
+[13/72    162s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=256 Discus             n=300 s=2 ok=1 it=  1916 maxC1=2.30e+07 stop_ex=0 stop_lz=0 checks=384 t=  11.7s FITNESS_BELOW_THRESH
+[14/72    163s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=64             Ellipsoid          n=300 s=1 ok=1 it=  5657 maxC1=1.98e+07 stop_ex=0 stop_lz=0 checks=1132 t=  33.7s FITNESS_BELOW_THRESH
+[15/72    167s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=64             Ellipsoid          n=300 s=2 ok=1 it=  5850 maxC1=4.83e+07 stop_ex=0 stop_lz=0 checks=1170 t=  34.6s FITNESS_BELOW_THRESH
+[16/72    174s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=256            Discus             n=300 s=0 ok=1 it=  1909 maxC1=3.31e+07 stop_ex=0 stop_lz=0 checks=382 t=  11.5s FITNESS_BELOW_THRESH
+[17/72    178s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=256            Discus             n=300 s=1 ok=1 it=  1945 maxC1=2.15e+07 stop_ex=0 stop_lz=0 checks=389 t=  11.5s FITNESS_BELOW_THRESH
+[18/72    185s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=256            Discus             n=300 s=2 ok=1 it=  1911 maxC1=2.00e+07 stop_ex=0 stop_lz=0 checks=383 t=  11.3s FITNESS_BELOW_THRESH
+[19/72    190s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=256 Ellipsoid          n=300 s=0 ok=1 it=  6643 maxC1=2.64e+08 stop_ex=0 stop_lz=0 checks=990 t=  33.3s FITNESS_BELOW_THRESH
+[20/72    197s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=256 Ellipsoid          n=300 s=1 ok=1 it=  6840 maxC1=1.17e+08 stop_ex=0 stop_lz=0 checks=1042 t=  35.3s FITNESS_BELOW_THRESH
+[21/72    199s] DLR | lam=21 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=256 Ellipsoid          n=300 s=2 ok=1 it=  6761 maxC1=2.33e+08 stop_ex=0 stop_lz=0 checks=1083 t=  36.6s FITNESS_BELOW_THRESH
+[22/72    203s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=256            Ellipsoid          n=300 s=0 ok=1 it=  4301 maxC1=3.69e+08 stop_ex=0 stop_lz=0 checks=861 t=  25.0s FITNESS_BELOW_THRESH
+[23/72    216s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=256            Ellipsoid          n=300 s=2 ok=1 it=  4445 maxC1=7.49e+08 stop_ex=0 stop_lz=0 checks=889 t=  25.4s FITNESS_BELOW_THRESH
+[24/72    218s] DLR | lam=21 | s0=0.3 | r=1 | int=auto | lr=256            Ellipsoid          n=300 s=1 ok=1 it=  5623 maxC1=1.70e+09 stop_ex=0 stop_lz=0 checks=1125 t=  32.1s FITNESS_BELOW_THRESH
+[25/72    265s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Rosenbrock         n=100 s=0 ok=0 it= 12725 maxC1=3.32e+04 stop_ex=-1 stop_lz=-1 checks=12725 t=  43.2s MAX_COND_NUM_EXCEEDED
+[26/72    268s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Rosenbrock         n=100 s=1 ok=0 it= 12996 maxC1=1.98e+04 stop_ex=-1 stop_lz=-1 checks=12996 t=  44.4s MAX_COND_NUM_EXCEEDED
+[27/72    311s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Rosenbrock         n=100 s=2 ok=0 it= 12894 maxC1=4.21e+04 stop_ex=-1 stop_lz=-1 checks=12894 t=  45.6s MAX_COND_NUM_EXCEEDED
+[28/72    329s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Rosenbrock         n=100 s=0 ok=1 it= 11046 maxC1=1.46e+04 stop_ex=0 stop_lz=0 checks=10258 t=  60.7s FITNESS_BELOW_THRESH
+[29/72    369s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Rosenbrock         n=100 s=2 ok=1 it= 17784 maxC1=4.09e+04 stop_ex=0 stop_lz=0 checks=17784 t= 164.8s FITNESS_BELOW_THRESH
+[30/72    369s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Rosenbrock         n=100 s=1 ok=1 it= 10516 maxC1=8.58e+03 stop_ex=0 stop_lz=0 checks=9900 t=  57.8s FITNESS_BELOW_THRESH
+[31/72    386s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Rosenbrock         n=100 s=2 ok=1 it= 10260 maxC1=6.04e+03 stop_ex=0 stop_lz=0 checks=9732 t=  56.5s FITNESS_BELOW_THRESH
+[32/72    425s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Rosenbrock         n=100 s=1 ok=1 it= 10567 maxC1=1.07e+04 stop_ex=0 stop_lz=0 checks=10567 t=  55.6s FITNESS_BELOW_THRESH
+[33/72    427s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Rosenbrock         n=100 s=0 ok=1 it= 10976 maxC1=1.33e+04 stop_ex=0 stop_lz=0 checks=10976 t=  57.5s FITNESS_BELOW_THRESH
+[34/72    437s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Discus             n=100 s=0 ok=1 it=  1094 maxC1=1.51e+06 stop_ex=0 stop_lz=0 checks=1094 t=  11.9s FITNESS_BELOW_THRESH
+[35/72    439s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Discus             n=100 s=1 ok=1 it=  1064 maxC1=1.76e+06 stop_ex=0 stop_lz=0 checks=1064 t=  11.8s FITNESS_BELOW_THRESH
+[36/72    446s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Rosenbrock         n=100 s=2 ok=1 it= 10931 maxC1=1.32e+04 stop_ex=0 stop_lz=0 checks=10931 t=  58.8s FITNESS_BELOW_THRESH
+[37/72    449s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Discus             n=100 s=2 ok=1 it=  1089 maxC1=1.78e+06 stop_ex=0 stop_lz=0 checks=1089 t=  12.0s FITNESS_BELOW_THRESH
+[38/72    459s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Ellipsoid          n=100 s=0 ok=1 it=  1909 maxC1=3.56e+07 stop_ex=0 stop_lz=0 checks=1909 t=  20.3s FITNESS_BELOW_THRESH
+[39/72    467s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Ellipsoid          n=100 s=1 ok=1 it=  2010 maxC1=2.44e+07 stop_ex=0 stop_lz=0 checks=2010 t=  21.4s FITNESS_BELOW_THRESH
+[40/72    469s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Ellipsoid          n=100 s=2 ok=1 it=  1827 maxC1=1.45e+07 stop_ex=0 stop_lz=0 checks=1827 t=  20.0s FITNESS_BELOW_THRESH
+[41/72    489s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Rosenbrock         n=100 s=0 ok=0 it= 32119 maxC1=inf stop_ex=1259 stop_lz=1 checks=32119 t= 290.9s MAX_COND_NUM_EXCEEDED
+[42/72    494s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Rosenbrock         n=100 s=1 ok=0 it= 31434 maxC1=inf stop_ex=1224 stop_lz=1 checks=31434 t= 293.2s MAX_COND_NUM_EXCEEDED
+[43/72    506s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Discus             n=100 s=0 ok=1 it=  2359 maxC1=4.24e+06 stop_ex=-1 stop_lz=-1 checks=2359 t=  10.7s FITNESS_BELOW_THRESH
+[44/72    511s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Discus             n=100 s=1 ok=1 it=  2296 maxC1=3.82e+06 stop_ex=-1 stop_lz=-1 checks=2296 t=  10.5s FITNESS_BELOW_THRESH
+[45/72    516s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Discus             n=100 s=2 ok=1 it=  2229 maxC1=3.93e+06 stop_ex=-1 stop_lz=-1 checks=2229 t=  10.1s FITNESS_BELOW_THRESH
+[46/72    557s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Ellipsoid          n=100 s=0 ok=0 it= 11143 maxC1=7.65e+06 stop_ex=-1 stop_lz=-1 checks=11143 t=  45.8s MAX_COND_NUM_EXCEEDED
+[47/72    562s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Ellipsoid          n=100 s=1 ok=0 it= 11165 maxC1=1.11e+07 stop_ex=-1 stop_lz=-1 checks=11165 t=  45.5s MAX_COND_NUM_EXCEEDED
+[48/72    572s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Rotated Ellipsoid  n=100 s=0 ok=1 it=  2430 maxC1=4.39e+04 stop_ex=-1 stop_lz=-1 checks=2430 t=  10.0s FITNESS_BELOW_THRESH
+[49/72    583s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Rotated Ellipsoid  n=100 s=1 ok=1 it=  2590 maxC1=5.09e+04 stop_ex=-1 stop_lz=-1 checks=2590 t=  10.5s FITNESS_BELOW_THRESH
+[50/72    592s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Rotated Ellipsoid  n=100 s=2 ok=1 it=  2474 maxC1=5.31e+04 stop_ex=-1 stop_lz=-1 checks=2474 t=   9.6s FITNESS_BELOW_THRESH
+[51/72    599s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Discus             n=100 s=0 ok=1 it=  1101 maxC1=1.92e+06 stop_ex=0 stop_lz=0 checks=1101 t=   6.4s FITNESS_BELOW_THRESH
+[52/72    599s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=8              Ellipsoid          n=100 s=2 ok=0 it= 11062 maxC1=1.11e+07 stop_ex=-1 stop_lz=-1 checks=11062 t=  42.1s MAX_COND_NUM_EXCEEDED
+[53/72    605s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Discus             n=100 s=1 ok=1 it=  1063 maxC1=1.63e+06 stop_ex=0 stop_lz=0 checks=1063 t=   6.5s FITNESS_BELOW_THRESH
+[54/72    605s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Discus             n=100 s=2 ok=1 it=  1093 maxC1=2.01e+06 stop_ex=0 stop_lz=0 checks=1093 t=   6.3s FITNESS_BELOW_THRESH
+[55/72    625s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Ellipsoid          n=100 s=0 ok=1 it=  4018 maxC1=6.53e+06 stop_ex=0 stop_lz=0 checks=2431 t=  19.9s FITNESS_BELOW_THRESH
+[56/72    627s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Ellipsoid          n=100 s=1 ok=1 it=  4298 maxC1=3.93e+06 stop_ex=0 stop_lz=0 checks=2522 t=  21.4s FITNESS_BELOW_THRESH
+[57/72    627s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Rotated Ellipsoid  n=100 s=1 ok=1 it= 15228 maxC1=2.94e+04 stop_ex=0 stop_lz=0 checks=15228 t= 159.6s FITNESS_BELOW_THRESH
+[58/72    638s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Rotated Ellipsoid  n=100 s=2 ok=1 it= 16014 maxC1=5.79e+04 stop_ex=0 stop_lz=0 checks=16014 t= 167.9s FITNESS_BELOW_THRESH
+[59/72    642s] DLR | lam=17 | s0=0.3 | full | int=1 | lr=16               Rotated Ellipsoid  n=100 s=0 ok=1 it= 17463 maxC1=1.05e+05 stop_ex=0 stop_lz=0 checks=17463 t= 181.9s FITNESS_BELOW_THRESH
+[60/72    642s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Ellipsoid          n=100 s=2 ok=1 it=  3673 maxC1=5.69e+06 stop_ex=0 stop_lz=0 checks=2184 t=  16.6s FITNESS_BELOW_THRESH
+[61/72    649s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Discus             n=100 s=0 ok=1 it=  1080 maxC1=1.57e+06 stop_ex=0 stop_lz=0 checks=1080 t=   6.6s FITNESS_BELOW_THRESH
+[62/72    649s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Discus             n=100 s=1 ok=1 it=  1061 maxC1=1.94e+06 stop_ex=0 stop_lz=0 checks=1061 t=   6.6s FITNESS_BELOW_THRESH
+[63/72    656s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Discus             n=100 s=2 ok=1 it=  1101 maxC1=1.89e+06 stop_ex=0 stop_lz=0 checks=1101 t=   7.1s FITNESS_BELOW_THRESH
+[64/72    662s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Ellipsoid          n=100 s=0 ok=1 it=  2154 maxC1=5.71e+06 stop_ex=0 stop_lz=0 checks=2154 t=  13.6s FITNESS_BELOW_THRESH
+[65/72    669s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Ellipsoid          n=100 s=1 ok=1 it=  2148 maxC1=8.08e+06 stop_ex=0 stop_lz=0 checks=2148 t=  13.3s FITNESS_BELOW_THRESH
+[66/72    675s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Ellipsoid          n=100 s=2 ok=1 it=  2058 maxC1=6.52e+06 stop_ex=0 stop_lz=0 checks=2058 t=  12.7s FITNESS_BELOW_THRESH
+[67/72    718s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Rotated Ellipsoid  n=100 s=0 ok=1 it= 18874 maxC1=8.76e+02 stop_ex=0 stop_lz=0 checks=12242 t=  90.5s FITNESS_BELOW_THRESH
+[68/72    733s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Rotated Ellipsoid  n=100 s=1 ok=1 it= 21292 maxC1=9.56e+02 stop_ex=0 stop_lz=0 checks=14361 t= 105.3s FITNESS_BELOW_THRESH
+[69/72    734s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=16 Rotated Ellipsoid  n=100 s=2 ok=1 it= 19049 maxC1=7.26e+02 stop_ex=0 stop_lz=0 checks=12971 t=  95.4s FITNESS_BELOW_THRESH
+[70/72    822s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Rotated Ellipsoid  n=100 s=0 ok=1 it= 24413 maxC1=1.67e+03 stop_ex=0 stop_lz=0 checks=24413 t= 151.7s FITNESS_BELOW_THRESH
+[71/72    834s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Rotated Ellipsoid  n=100 s=1 ok=1 it= 25936 maxC1=4.44e+03 stop_ex=0 stop_lz=0 checks=25936 t= 158.1s FITNESS_BELOW_THRESH
+[72/72    870s] DLR | lam=17 | s0=0.3 | r=1 | int=auto | lr=16             Rotated Ellipsoid  n=100 s=2 ok=1 it= 26782 maxC1=2.24e+03 stop_ex=0 stop_lz=0 checks=26782 t= 151.2s FITNESS_BELOW_THRESH
+done in 872s

@@ -1,0 +1,72 @@
+L1c: 70 tasks to run (0 already done), 5 workers
+[1/70     106s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=3 ok=1 f=9.74e-09 evals=  278256 r=100.0 k= 1.0 t=  39.2s FITNESS_BELOW_THRESH
+[2/70     119s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=1 ok=1 f=9.66e-09 evals=  373269 r=100.0 k= 1.0 t=  53.8s FITNESS_BELOW_THRESH
+[3/70     119s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=0 ok=1 f=9.99e-09 evals=  373711 r=100.0 k= 1.0 t=  53.9s FITNESS_BELOW_THRESH
+[4/70     119s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=4 ok=1 f=9.10e-09 evals=  369648 r=100.0 k= 1.0 t=  52.6s FITNESS_BELOW_THRESH
+[5/70     159s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=5 ok=1 f=9.77e-09 evals=  373133 r=100.0 k= 1.0 t=  53.5s FITNESS_BELOW_THRESH
+[6/70     171s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=8 ok=1 f=9.89e-09 evals=  369121 r=100.0 k= 1.0 t=  51.7s FITNESS_BELOW_THRESH
+[7/70     172s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=6 ok=1 f=9.62e-09 evals=  364395 r=100.0 k= 1.0 t=  53.2s FITNESS_BELOW_THRESH
+[8/70     173s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=7 ok=1 f=9.91e-09 evals=  371229 r=100.0 k= 1.0 t=  54.1s FITNESS_BELOW_THRESH
+[9/70     207s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=2 ok=1 f=9.63e-09 evals=  238816 r=100.0 k= 1.0 t=  34.0s FITNESS_BELOW_THRESH
+[10/70     212s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=9 ok=1 f=9.78e-09 evals=  372878 r=100.0 k= 1.0 t=  52.7s FITNESS_BELOW_THRESH
+[11/70     219s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=0 ok=1 f=9.34e-09 evals=  338130 r=100.0 k= 1.0 t=  48.0s FITNESS_BELOW_THRESH
+[12/70     220s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=1 ok=1 f=9.93e-09 evals=  340884 r=100.0 k= 1.0 t=  48.0s FITNESS_BELOW_THRESH
+[13/70     251s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rosenbrock         s=2 ok=0 f=3.99e+00 evals= 1332188 r=100.0 k= 1.0 t= 184.9s NO_EFFECT_AXIS
+[14/70     254s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=3 ok=1 f=9.96e-09 evals=  334849 r=100.0 k= 1.0 t=  47.0s FITNESS_BELOW_THRESH
+[15/70     261s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=4 ok=1 f=9.80e-09 evals=  354909 r=100.0 k= 1.0 t=  49.6s FITNESS_BELOW_THRESH
+[16/70     266s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=5 ok=1 f=9.71e-09 evals=  337348 r=100.0 k= 1.0 t=  46.8s FITNESS_BELOW_THRESH
+[17/70     295s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Ellipsoid          s=0 ok=1 f=9.98e-09 evals=  239139 r=100.0 k= 1.0 t=  29.4s FITNESS_BELOW_THRESH
+[18/70     299s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=7 ok=1 f=9.23e-09 evals=  336379 r=100.0 k= 1.0 t=  47.4s FITNESS_BELOW_THRESH
+[19/70     310s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=9 ok=1 f=9.93e-09 evals=  340136 r=100.0 k= 1.0 t=  48.0s FITNESS_BELOW_THRESH
+[20/70     327s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Ellipsoid          s=1 ok=1 f=9.69e-09 evals=  249033 r=100.0 k= 1.0 t=  31.4s FITNESS_BELOW_THRESH
+[21/70     328s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Ellipsoid          s=2 ok=1 f=9.88e-09 evals=  236436 r=100.0 k= 1.0 t=  29.7s FITNESS_BELOW_THRESH
+[22/70     341s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Ellipsoid          s=3 ok=1 f=9.90e-09 evals=  251634 r=100.0 k= 1.0 t=  31.6s FITNESS_BELOW_THRESH
+[23/70     354s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=6 ok=0 f=3.99e+00 evals=  962319 r=100.0 k= 1.0 t= 133.4s NO_EFFECT_AXIS
+[24/70     360s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Ellipsoid          s=4 ok=1 f=9.92e-09 evals=  263534 r=100.0 k= 1.0 t=  33.4s FITNESS_BELOW_THRESH
+[25/70     445s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rosenbrock         s=8 ok=0 f=3.99e+00 evals= 1386520 r=100.0 k= 1.0 t= 190.9s NO_EFFECT_AXIS
+[26/70     590s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Ellipsoid          s=0 ok=1 f=1.00e-08 evals= 2004453 r=100.0 k= 1.0 t= 261.6s FITNESS_BELOW_THRESH
+[27/70     596s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rotated Ellipsoid  s=0 ok=1 f=9.92e-09 evals=   41310 r=100.0 k= 1.0 t=   5.9s FITNESS_BELOW_THRESH
+[28/70     602s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rotated Ellipsoid  s=1 ok=1 f=9.93e-09 evals=   44030 r=100.0 k= 1.0 t=   6.4s FITNESS_BELOW_THRESH
+[29/70     607s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Ellipsoid          s=1 ok=1 f=9.99e-09 evals= 2027505 r=100.0 k= 1.0 t= 265.6s FITNESS_BELOW_THRESH
+[30/70     608s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rotated Ellipsoid  s=2 ok=1 f=1.00e-08 evals=   42058 r=100.0 k= 1.0 t=   5.7s FITNESS_BELOW_THRESH
+[31/70     613s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rotated Ellipsoid  s=3 ok=1 f=9.52e-09 evals=   42857 r=100.0 k= 1.0 t=   6.1s FITNESS_BELOW_THRESH
+[32/70     615s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Rotated Ellipsoid  s=4 ok=1 f=9.62e-09 evals=   42840 r=100.0 k= 1.0 t=   6.4s FITNESS_BELOW_THRESH
+[33/70     615s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Ellipsoid          s=3 ok=1 f=1.00e-08 evals= 1958417 r=100.0 k= 1.0 t= 255.2s FITNESS_BELOW_THRESH
+[34/70     636s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Ellipsoid          s=2 ok=1 f=9.99e-09 evals= 2173059 r=100.0 k= 1.0 t= 281.9s FITNESS_BELOW_THRESH
+[35/70     636s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rotated Ellipsoid  s=0 ok=1 f=1.00e-08 evals=  151504 r=100.0 k= 1.0 t=  22.9s FITNESS_BELOW_THRESH
+[36/70     639s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rotated Ellipsoid  s=2 ok=1 f=9.86e-09 evals=  156553 r=100.0 k= 1.0 t=  23.6s FITNESS_BELOW_THRESH
+[37/70     639s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rotated Ellipsoid  s=1 ok=1 f=9.94e-09 evals=  163387 r=100.0 k= 1.0 t=  24.6s FITNESS_BELOW_THRESH
+[38/70     641s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Sphere             s=0 ok=1 f=9.83e-09 evals=   15249 r=100.0 k= 1.0 t=   2.2s FITNESS_BELOW_THRESH
+[39/70     641s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Sphere             s=1 ok=1 f=9.54e-09 evals=   14841 r=100.0 k= 1.0 t=   2.1s FITNESS_BELOW_THRESH
+[40/70     643s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Sphere             s=2 ok=1 f=9.73e-09 evals=   14739 r=100.0 k= 1.0 t=   2.1s FITNESS_BELOW_THRESH
+[41/70     643s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Sphere             s=3 ok=1 f=9.82e-09 evals=   14807 r=100.0 k= 1.0 t=   2.1s FITNESS_BELOW_THRESH
+[42/70     645s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Sphere             s=4 ok=1 f=9.08e-09 evals=   14739 r=100.0 k= 1.0 t=   2.2s FITNESS_BELOW_THRESH
+[43/70     650s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Bent-Cigar         s=0 ok=1 f=9.98e-09 evals=   47634 r=100.0 k= 1.0 t=   7.0s FITNESS_BELOW_THRESH
+[44/70     653s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Bent-Cigar         s=1 ok=1 f=9.98e-09 evals=   50252 r=100.0 k= 1.0 t=   7.3s FITNESS_BELOW_THRESH
+[45/70     658s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Bent-Cigar         s=2 ok=1 f=9.90e-09 evals=   52343 r=100.0 k= 1.0 t=   8.0s FITNESS_BELOW_THRESH
+[46/70     660s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Bent-Cigar         s=3 ok=1 f=9.97e-09 evals=   49640 r=100.0 k= 1.0 t=   7.5s FITNESS_BELOW_THRESH
+[47/70     661s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rotated Ellipsoid  s=3 ok=1 f=9.97e-09 evals=  171615 r=100.0 k= 1.0 t=  25.4s FITNESS_BELOW_THRESH
+[48/70     662s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Rotated Ellipsoid  s=4 ok=1 f=9.86e-09 evals=  178364 r=100.0 k= 1.0 t=  26.5s FITNESS_BELOW_THRESH
+[49/70     666s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Bent-Cigar         s=4 ok=1 f=9.91e-09 evals=   51578 r=100.0 k= 1.0 t=   7.4s FITNESS_BELOW_THRESH
+[50/70     666s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Discus             s=0 ok=1 f=1.00e-08 evals=   40103 r=100.0 k= 1.0 t=   5.7s FITNESS_BELOW_THRESH
+[51/70     667s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Discus             s=1 ok=1 f=9.59e-09 evals=   39032 r=100.0 k= 1.0 t=   5.6s FITNESS_BELOW_THRESH
+[52/70     668s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Discus             s=2 ok=1 f=9.77e-09 evals=   37893 r=100.0 k= 1.0 t=   5.4s FITNESS_BELOW_THRESH
+[53/70     671s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Sphere             s=0 ok=1 f=9.99e-09 evals=   28883 r=100.0 k= 1.0 t=   4.1s FITNESS_BELOW_THRESH
+[54/70     671s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Discus             s=3 ok=1 f=9.62e-09 evals=   39151 r=100.0 k= 1.0 t=   5.5s FITNESS_BELOW_THRESH
+[55/70     671s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=8   Discus             s=4 ok=1 f=9.85e-09 evals=   38726 r=100.0 k= 1.0 t=   5.5s FITNESS_BELOW_THRESH
+[56/70     673s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Sphere             s=1 ok=1 f=9.88e-09 evals=   36601 r=100.0 k= 1.0 t=   5.2s FITNESS_BELOW_THRESH
+[57/70     675s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Sphere             s=2 ok=1 f=9.96e-09 evals=   32504 r=100.0 k= 1.0 t=   4.5s FITNESS_BELOW_THRESH
+[58/70     676s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Sphere             s=3 ok=1 f=9.92e-09 evals=   30940 r=100.0 k= 1.0 t=   4.4s FITNESS_BELOW_THRESH
+[59/70     676s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Sphere             s=4 ok=1 f=9.96e-09 evals=   30906 r=100.0 k= 1.0 t=   4.4s FITNESS_BELOW_THRESH
+[60/70     691s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Bent-Cigar         s=0 ok=1 f=9.98e-09 evals=  128010 r=100.0 k= 1.0 t=  18.4s FITNESS_BELOW_THRESH
+[61/70     694s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Bent-Cigar         s=1 ok=1 f=9.44e-09 evals=  128877 r=100.0 k= 1.0 t=  18.4s FITNESS_BELOW_THRESH
+[62/70     694s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Bent-Cigar         s=3 ok=1 f=8.91e-09 evals=  127500 r=100.0 k= 1.0 t=  18.2s FITNESS_BELOW_THRESH
+[63/70     694s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Bent-Cigar         s=2 ok=1 f=9.66e-09 evals=  128656 r=100.0 k= 1.0 t=  18.5s FITNESS_BELOW_THRESH
+[64/70     710s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Bent-Cigar         s=4 ok=1 f=9.84e-09 evals=  129217 r=100.0 k= 1.0 t=  18.7s FITNESS_BELOW_THRESH
+[65/70     741s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Ellipsoid          s=4 ok=1 f=1.00e-08 evals= 2199188 r=100.0 k= 1.0 t= 295.7s FITNESS_BELOW_THRESH
+[66/70     803s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Discus             s=3 ok=1 f=9.96e-09 evals=  655350 r=100.0 k= 1.0 t=  92.4s FITNESS_BELOW_THRESH
+[67/70     817s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Discus             s=0 ok=1 f=9.99e-09 evals=  879104 r=100.0 k= 1.0 t= 123.1s FITNESS_BELOW_THRESH
+[68/70     836s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Discus             s=2 ok=1 f=1.00e-08 evals= 1019660 r=100.0 k= 1.0 t= 141.4s FITNESS_BELOW_THRESH
+[69/70     839s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Discus             s=4 ok=1 f=9.99e-09 evals=  743172 r=100.0 k= 1.0 t=  98.4s FITNESS_BELOW_THRESH
+[70/70     849s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=16  Discus             s=1 ok=1 f=9.99e-09 evals= 1158771 r=100.0 k= 1.0 t= 155.0s FITNESS_BELOW_THRESH
+done in 851s

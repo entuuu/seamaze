@@ -1,0 +1,5 @@
+L2c: 27 tasks to run (0 already done), 5 workers
+[1/27    5175s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | stop=rel | lr=16  Ellipsoid          s=1 ok=1 f=1.00e-08 evals= 5196912 r=300.0 k= 1.0 t=5108.0s FITNESS_BELOW_THRESH
+[2/27    5230s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | stop=rel | lr=16  Ellipsoid          s=2 ok=1 f=1.00e-08 evals= 5298993 r=300.0 k= 1.0 t=5163.2s FITNESS_BELOW_THRESH
+[3/27    5320s] CMA-ES korr. | lam=21 | s0=0.3 | int=1 | stop=rel | lr=16  Ellipsoid          s=0 ok=1 f=1.00e-08 evals= 5295696 r=300.0 k= 1.0 t=5253.0s FITNESS_BELOW_THRESH
+(abgebrochen nach 3/27 auf Wunsch, Rest resumierbar)

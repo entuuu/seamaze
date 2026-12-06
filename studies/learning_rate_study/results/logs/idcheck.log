@@ -1,0 +1,6 @@
+DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | lr=1  iters 2248 / 2248, f 9.798669151693434e-09 / 9.798669151693434e-09: IDENTICAL
+DLR | lam=17 | s0=0.3 | full | int=1 | lr=1                    iters 1456 / 1456, f 9.221487076190329e-09 / 9.221487076190329e-09: IDENTICAL
+CMA-ES korr. | lam=17 | s0=0.3 | int=1 | lr=1                  iters 517 / 517, f 8.23491070052213e-09 / 8.23491070052213e-09: IDENTICAL
+CMA-ES korr. | lam=17 | s0=0.3 | int=1 | stop=rel | lr=1       iters 517 / 517, f 8.23491070052213e-09 / 8.23491070052213e-09: IDENTICAL
+DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | beta=0 iters 2248 / 2248, f 9.798669151693434e-09 / 9.798669151693434e-09: IDENTICAL
+IDCHECK OK
