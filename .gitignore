@@ -128,3 +128,7 @@ temp/
 .claude/
 flowcharts/
 # Add project-specific rules below
+
+# Parameter study: per-run result CSVs are tracked, traces stay local
+studies/parameter_study/csv_data/**/traces/
+studies/parameter_study/csv_data/results_v0012/
