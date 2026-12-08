@@ -83,16 +83,63 @@ def stageT0h_configs():
     return [cma('T0h', HOLDOUT), dlr('T0h', HOLDOUT, 'adaptive')]
 
 
-# stage: (configurations, seeds, n)
+# %% T1 (PLAN.md, section 6): Morris screening
+
+T1_R = 8                   # trajectories
+_T1_DESIGN = None
+
+
+def t1_design():
+    """Chosen trajectories (deterministic, fixed RNG seed in space.py);
+    run_tune.py writes them to results/T1/T1_trajectories.json."""
+    global _T1_DESIGN
+    if _T1_DESIGN is None:
+        _T1_DESIGN = space.select_trajectories(r=T1_R)
+    return _T1_DESIGN
+
+
+def with_budget(cfg, budget_factor=BUDGET_TUNE, n=NDIM):
+    """Library configuration with the reduced budget of T1/T2."""
+    g, lab, kw, s0, fs = cfg
+    lam = kw['number_of_individuals']
+    return (g, f'{lab} | B={budget_factor:g}n',
+            {**kw, 'maximum_iterations': ceil(budget_factor * n / lam)},
+            s0, fs)
+
+
+def stageT1_configs():
+    """All points of the chosen trajectories (duplicates removed by
+    build_tasks), plus the references CMA-ES (interval 1) and DLR Standard
+    (= tune at the library defaults, bitwise identical, T0), same budget."""
+    cfgs = [tune('T1', space.point_from_index(idx), SMOOTH)
+            for tr in t1_design()['trajectories'] for idx in tr['points']]
+    cfgs += [with_budget(cma('T1', SMOOTH)),
+             tune('T1', space.default_point(), SMOOTH)]
+    return cfgs
+
+
+# Seeds per function: tuning seeds from 100, Rosenbrock twice as many
+SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
+SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
+
+# stage: (configurations, seeds (list, or dict function -> list), n)
 STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
-          'T0h': (stageT0h_configs, [0], NDIM)}
+          'T0h': (stageT0h_configs, [0], NDIM),
+          'T1': (stageT1_configs, SEEDS_T1, NDIM)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0}
 
 
 def build_tasks(stage):
+    """All tasks of a stage, each (label, function, seed) only once."""
     make, seeds, n = STAGES[stage]
-    return [(group, label, kwargs, s0, fname, n, seed)
-            for group, label, kwargs, s0, funcs in make()
-            for fname in funcs for seed in seeds]
+    tasks, seen = [], set()
+    for group, label, kwargs, s0, funcs in make():
+        for fname in funcs:
+            for seed in (seeds[fname] if isinstance(seeds, dict) else seeds):
+                task = (group, label, kwargs, s0, fname, n, seed)
+                if task_key(task) not in seen:
+                    seen.add(task_key(task))
+                    tasks.append(task)
+    return tasks

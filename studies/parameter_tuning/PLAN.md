@@ -75,7 +75,7 @@ Bereich für das Screening:
 | 4 | $g_\mu$: Zusatzfaktor auf $c_\mu$ der Varianzen, $f_{\mu d} = \min(g_\mu f_{\mu u},\ 64)$ | Variante `lrsplit` (`lr_mu_d`) | 1 | 1, 2,5, 6,3, 16 | log |
 | 5 | Energietoleranz | Argument `low_rank_energy_tolerance` | $10^{-2}$ | $10^{-3}$, $7\cdot10^{-3}$, $4\cdot10^{-2}$, 0,3 | log |
 | 6 | Bootstrap-Quantil | Argument `low_rank_bootstrap_quantile` | 0,95 | 0,5, 0,75, 0,9, 0,99 | linear |
-| 7 | Bootstrap-Größe | Argument `low_rank_bootstrap_size` | 32 | 16, 32, 64, 128 | Stufen |
+| 7 | Bootstrap-Größe | Argument `low_rank_bootstrap_size` | 32 | 8, 16, 32, 64 (nach T0) | Stufen |
 | 8 | Hysterese aufwärts | hart codiert, `required_persistence_up` (l. 1626) | 5 | 1, 4, 7, 10 | ganzzahlig |
 | 9 | Hysterese abwärts | hart codiert, `required_persistence_down` (l. 1627) | 2 | 1, 4, 7, 10 | ganzzahlig |
 | 10 | $\kappa$: Faktor der Intervallregel, $\max(1, \lceil\kappa\sqrt{r/(n\,c_{\rm cov})}\rceil)$ | hart codiert, `_get_update_interval` (l. 403) | 1 | 0 (= Intervall 1), 0,5, 1, 2 | Stufen |
@@ -258,14 +258,13 @@ CMA-ES und DLR Standard auf denselben Seeds (28 Läufe).
 **Dauer** `[conjecture]`, wird in T0 gemessen: Stufe A brauchte für DLR
 Standard im Mittel etwa 50 s je Lauf (Ellipsoid etwa 120 s). Mit großem $f$
 werden Läufe schneller (L1: Ellipsoid 7 s), mit kleiner Toleranz
-langsamer. Bei 40 s im Mittel: Ryzen, 5 Prozesse, etwa 3 h (über Nacht
-möglich).
+langsamer. Bei 40 s im Mittel: Ryzen, 5 Prozesse, etwa 3 h. Nach dem
+Pilot T0 (Abschnitt 10): etwa 3–5 h, über Nacht.
 
 **Kürzungen,** falls zu teuer:
 - Sphere nur einmal je Konfiguration statt zweimal.
 - $r = 6$ statt 8 (72 Konfigurationen).
-- Bootstrap-Größe streichen ($k = 9$), wenn der Pilot zeigt, dass sie nur
-  Zeit kostet.
+- Bootstrap-Größe streichen ($k = 9$).
 
 **Auswertung:**
 - $\mu^\ast$ und $\sigma$ je Parameter, für die Hauptgröße und je Funktion.
@@ -274,6 +273,51 @@ möglich).
 - Getrennt davon: Elementareffekte auf die **Erfolgsquote** $k/N$. Sie
   zeigen, welcher Parameter in die Instabilität führt.
 - Dasselbe für den mittleren Rang.
+- Läufe am Sicherheitsnetz `WALL_CAP`: Jeder Elementareffekt, an dessen
+  Endpunkten ein solcher Lauf beteiligt ist, fällt weg. Die Zahl der
+  weggefallenen Effekte je Parameter wird berichtet (Entscheidung
+  08.12.2026). Genauer: Ein solcher Lauf macht das ERT dieser
+  (Konfiguration, Funktion) undefiniert. Der Effekt auf dieser Funktion
+  fällt weg, und der Effekt auf die Hauptgröße für diesen Schritt fällt
+  ganz weg (ein Mittel über die übrigen Funktionen wäre verzerrt).
+
+**Ergänzungen ohne zusätzliche Läufe** (08.12.2026):
+- **Pfade:** Schritt von 2 Stufen (Standard bei 4 Stufen), Startstufen so
+  gewählt, dass der Schritt im Gitter bleibt; Richtung je Schritt
+  speichern (für das vorzeichenbehaftete $\mu$). Vorrat von 500
+  zufälligen Pfaden, fester RNG-Seed (`space.select_trajectories`).
+  Reine Auswahl nach größter Streuung (Campolongo et al. 2007) schiebt
+  das Design an die Ränder (im Test: Toleranz-Stufe 1 nur in 6 von 96
+  Punkten). Deshalb: 20 000 zufällige Sätze zu 8 Pfaden, nur Sätze, in
+  denen jede Stufe jedes Parameters mindestens 12,5 % der Punkte hat
+  (gleichmäßig: 25 %), davon der mit der größten Streuung. Ergebnis: 73
+  ausgewogene Sätze, Streuung 8039 (zufällige Sätze: Median 7633,
+  Maximum 8207), jede Stufe mindestens 12-mal. Auswahl in
+  `results/T1/T1_trajectories.json`.
+- **Einheiten:** Effekte in Stufen-Indizes, damit die ungleichen Abstände
+  von $\kappa$, Hysterese und Bootstrap-Größe die Reihenfolge nicht
+  verzerren.
+- **Konfidenzintervalle:** Bootstrap über die 8 Pfade für $\mu^\ast$.
+  Ein Parameter gilt nur als wirksam, wenn sein Intervall über dem des
+  Dummys liegt.
+- **Gegenprobe Regression:** Auf denselben 96 Punkten $\log q$ gegen die
+  Stufen-Indizes, nur Haupteffekte (numpy). Jeder Lauf trägt hier zu
+  jedem Effekt bei; der Koeffizient des Dummys ist ein zweiter
+  Rauschboden. Stimmt die Reihenfolge mit $\mu^\ast$ überein, ist das
+  Screening belastbar.
+- **Quantil und Bootstrap-Größe hängen zusammen:** Die Schwelle ist die
+  Ordnungsstatistik mit Index $\lfloor q\,(b-1)\rfloor$ (`_dlrcmaes.py`,
+  l. 1592). Bei $b = 8$ geben $q = 0{,}9$ und $0{,}99$ denselben Index 6,
+  also bitweise gleiche Läufe. Das baut eine Wechselwirkung in das
+  Design ein und erhöht $\sigma$ beider Parameter. In der Auswertung wird
+  deshalb zusätzlich das effektive Quantil
+  $\lfloor q\,(b-1)\rfloor/(b-1)$ angegeben.
+- **Erweiterung:** Liegt ein Parameter mit $\mu^\ast$ klar über dem
+  Dummy, überlappen aber die Intervalle, nach Rückfrage 4 weitere Pfade
+  anhängen (48 Konfigurationen, etwa 1,5–2,5 h); bisherige Läufe bleiben
+  gültig.
+- Der Bibliotheksstandard ist kein Gitterpunkt; die Referenzläufe DLR
+  Standard (und CMA-ES) auf denselben Seeds bleiben deshalb dabei.
 - Grafik $\mu^\ast$ gegen $\sigma$ (Morris-Diagramm), mit dem Dummy als
   Rauschboden.
 
@@ -483,6 +527,24 @@ Ackley: CMA-ES 21,5k, DLR Standard 20,1k; Sum of Different Powers: CMA-ES
   Bootstrap 128 und hohem Rang erreichen auch dort das Sicherheitsnetz.
 - Bootstrap-Stufen 8, 16, 32, 64: etwa 3–5 h.
 
-**Offen, Entscheidung des Nutzers vor T1:** Stufen der Bootstrap-Größe;
-Regel für Läufe am Sicherheitsnetz in Morris (Vorschlag: Elementareffekte
-mit einem solchen Endpunkt fallen weg und werden gezählt).
+**Entscheidungen vor T1** (08.12.2026): Bootstrap-Stufen 8, 16, 32, 64
+(Abschnitt 3). Elementareffekte mit einem Lauf am Sicherheitsnetz fallen
+weg und werden gezählt (Abschnitt 6, T1).
+
+### T1 vorbereitet (08.12.2026)
+
+- Design: 8 Pfade × 12 Punkte = 96 Konfigurationen (keine doppelt), dazu
+  CMA-ES (Intervall 1) und DLR Standard mit demselben Budget $10^4 n$:
+  98 Konfigurationen, 1372 Läufe (Seeds 100–101, Rosenbrock 100–103).
+  Auswahl der Pfade siehe Abschnitt 6, T1.
+- DLR Standard läuft als `DLR-tune` mit den Bibliothekswerten (in T0
+  bitweise gleich wie die Bibliothek).
+- Der kurze Zeitpilot auf dem Ryzen (T0, Schritt 6) entfällt: Die teuerste
+  Ecke mit Bootstrap 128 liegt nicht mehr im Raum, und das Log von T1
+  zeigt die Zeiten ohnehin. T1 setzt nach einem Abbruch mit demselben
+  Befehl fort.
+- Start auf dem Ryzen (PowerShell, im Repo-Wurzelordner nach `git pull`):
+  ```
+  cd studies\parameter_tuning
+  cmd /c "..\..\.venv\Scripts\python.exe run_tune.py T1 5 > results\logs\T1.log 2>&1"
+  ```

@@ -146,6 +146,10 @@ def run_stage(stage, workers):
     path.parent.mkdir(parents=True, exist_ok=True)
     done = load_done(path)
     all_tasks = build_tasks(stage)
+    if stage == 'T1':
+        from study_tune import t1_design
+        (folder / 'T1_trajectories.json').write_text(
+            json.dumps(t1_design(), indent=1), encoding='utf-8')
     (folder / f'{stage}_tasks.json').write_text(
         json.dumps([[t[1], t[4], t[6]] for t in all_tasks]),
         encoding='utf-8')
