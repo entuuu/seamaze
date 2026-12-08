@@ -1,0 +1,9 @@
+OK  DLR | lam=17 | s0=0.3 | adaptive | tol=0 vs =1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 iters 2248 / 2248, rank 2.94 / 2.94, int 1.50 / 1.50: IDENTICAL
+OK  DLR | lam=17 | s0=0.3 | full | int=1     vs =1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 iters 1456 / 1456, rank 30.00 / 30.00, int 1.00 / 1.00: IDENTICAL
+OK  DLR | lam=17 | s0=0.3 | adaptive | tol=0 vs 6 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 iters 5935 / 5935, rank 1.23 / 1.23, int 1.00 / 1.00: IDENTICAL
+OK  DLR | lam=17 | s0=0.3 | adaptive | tol=0 vs  fmuu=1 g1=16 gmu=16 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 iters 2636 / 2636, rank 5.28 / 5.28, int 1.86 / 1.86: IDENTICAL
+OK  DLR | lam=17 | s0=0.3 | adaptive | tol=0 vs =1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 iters 2392 / 2392, rank 3.04 / 3.04, int 1.00 / 1.00: IDENTICAL
+OK  DLR | lam=17 | s0=0.3 | adaptive | tol=0 vs 1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=1 pd=10 k=1 D=0 iters 2248 / 2151, rank 2.94 / 5.03, int 1.50 / 1.84: DIFFERENT
+OK  DLR | lam=17 | s0=0.3 | adaptive | tol=0 vs =1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=2 D=0 iters 2248 / 2693, rank 2.94 / 2.38, int 1.50 / 2.31: DIFFERENT
+seed check: start point x0[0] seed 0 = +0.1669, seed 100 = -2.1023; equal pairs: 0
+IDCHECK OK
