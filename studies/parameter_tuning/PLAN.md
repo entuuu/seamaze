@@ -1,0 +1,488 @@
+# Plan: systematische Wahl der DLR-Parameter (Stufe T)
+
+Stand: 08.12.2026. Folgeplan zur Parameterstudie
+(`../parameter_study/PLAN.md`, `BERICHT.md`) und zur Lernratenstudie
+(`../learning_rate_study/PLAN.md`, `BERICHT.md`). Lies dieses Dokument
+ganz, bevor du etwas startest. Die festen Regeln aus
+`../parameter_study/PLAN.md`, Abschnitt 2, gelten weiter:
+- Bibliothek nicht ändern, Varianten nur als erzeugte Kopien.
+- Commits nur auf Wunsch und nur nach `origin`.
+- Nie zwei Studienläufe gleichzeitig; jede Stufe läuft auf genau einem
+  Rechner.
+- Vor Läufen über 1 h Umfang und Dauer nennen.
+- Nach jedem Schritt berichten und auf Okay warten.
+- Bezug ist CMA-ES mit korrigiertem Pfad (Bibliotheks-`CMAES` seit
+  `ec782a1`), Intervall 1.
+
+## 1. Ziel
+
+Viele Konstanten von DLR-CMA-ES sind von Hand gesetzt: die
+Energietoleranz $10^{-2}$, Bootstrap 32 / 0,95, die Hysterese 5 / 2, die
+Intervallregel, und in der Lernratenstudie die Faktoren $f = 16$ und
+$f_d = 64$. Die bisherigen Stufen haben immer **einen** Parameter um den
+Standard variiert (A–E, L0–L5). Das zeigt Effekte, aber keine
+Wechselwirkungen, und es liefert keine begründete gemeinsame Einstellung.
+Ausdrücklich war bisher „kein Tuning“ das Ziel.
+
+Diese Studie stellt zwei Fragen, in dieser Reihenfolge:
+
+| Leitfrage | Erwartung `[conjecture]` |
+|---|---|
+| **Q1 (Screening):** Welche Konstanten verändern das Ergebnis überhaupt, allein oder im Zusammenspiel? | Lernraten und Toleranz dominieren. Nach L4 wirkt auf separablen Funktionen vor allem $c_\mu$ der Varianzen, auf dem Rotated Ellipsoid $c_1$ der Struktur. Bootstrap-Größe ist fast egal (nur Rauschen der Schwelle). Hysterese wirkt mäßig, vor allem auf den Rang beim Ellipsoid. Starke Wechselwirkung $f \times$ Toleranz, weil großes $f$ den Rang klein hält (L, 2.2). Toleranz und Quantil wirken beide auf dieselbe Schwelle. |
+| **Q2 (Kalibrierung):** Gibt es eine Einstellung, die auf allen Funktionen gut ist? Welche ist es, und was kostet die Robustheit gegenüber dem besten Wert je Funktion? | offen. Stufe D: Keine Toleranz passt für Ellipsoid und Rotated Ellipsoid zugleich. Mit großem $f$ bleibt der Rang klein; vielleicht löst sich der Konflikt dann. L5: $f_d$ hilft nur auf separablen Funktionen. |
+
+**Zulässiges Ergebnis** ist auch: „Es gibt keine gemeinsame gute
+Einstellung, die Regel selbst muss sich ändern.“ Das ist dann eine Aussage
+der Kategorie (b) mit Zahlen, nicht ein Mangel der Studie.
+
+**Nicht Ziel:**
+- $\lambda$ und $\sigma_0$: Das sind allgemeine CMA-ES-Größen, Ursache (c),
+  schon in B und C untersucht. $\lambda$ dient in T3 nur als Prüfachse.
+- $c_c$, $c_\sigma$, $d_\sigma$, $c_m$: nicht DLR-spezifisch.
+- Rang-Exponent $\beta$: L3 zeigt, dass $(n/r)^\beta$ nicht besser ist als
+  ein konstantes $f$ und bei $\beta = 1$ instabil wird.
+
+## 2. Was schon bekannt ist
+
+Alle Werte `[numerical]` bei $n = 100$, $\lambda = 17$, Quelle in Klammern.
+
+| Konstante | Standard | bekannter Effekt |
+|---|---|---|
+| Energietoleranz | $10^{-2}$ | Ellipsoid will $\ge 0{,}1$, Rotated Ellipsoid $10^{-3}$; mittlerer Rang 39,6 → 1,9 von $10^{-3}$ bis 0,3 (PS, D) |
+| Bootstrap-Größe, -Quantil | 32, 0,95 | nie variiert; bei Zufallsselektion steigt der Rang trotzdem auf 2–4 (PS, K2) |
+| Hysterese auf / ab | 5 / 2 | nie variiert |
+| Intervallregel | $\lceil\sqrt{r/(n\,c_{\rm cov})}\rceil$ | kostet auf dem Ellipsoid 1,70× gegenüber Intervall 1 (PS, E) |
+| Faktor $f$ auf $c_1$, $c_\mu$ | 1 | $f = 16$: Discus, Ellipsoid 0,17–0,21× bei $r = 1$; Rotated Ellipsoid kaum (LR, L1). Grenze bei $n = 100$ zwischen 16 und 32, aber nur Rotated Ellipsoid, ein Seed (LR, L0) |
+| Faktor $f_d$ nur auf den Varianzen | 1 | $f_d = 64$ auf separablen Funktionen am besten, auf Rotated Ellipsoid und Rosenbrock instabil (LR, L5) |
+| Grenze von $f$ über $n$ | – | bei $n = 300$ bis 256 stabil (LR, L2) |
+
+PS = `../parameter_study/BERICHT.md`, LR = `../learning_rate_study/BERICHT.md`.
+
+Die Grenze von $f$ hängt also stark von $n$ ab. Ein bei $n = 100$
+gefundener Wert ist deshalb nicht übertragbar; T4 prüft das.
+
+## 3. Parameterraum
+
+Alle Konstanten, die bisher von Hand gesetzt sind, mit Ort im Code
+(`seamaze/optimizers/_dlrcmaes.py`, Stand `ec782a1`) und vorgeschlagenem
+Bereich für das Screening:
+
+| Nr. | Parameter | Ort | Standard | Bereich T1 | Skala |
+|---|---|---|---|---|---|
+| 1 | $f_{1u}$: Faktor auf $c_1$ im Low-Rank-Teil | Variante `lrsplit` (`lr_one_u`) | 1 | 1, 2,5, 6,3, 16 | log |
+| 2 | $f_{\mu u}$: Faktor auf $c_\mu$ im Low-Rank-Teil | Variante `lrsplit` (`lr_mu_u`) | 1 | 1, 2,5, 6,3, 16 | log |
+| 3 | $g_1$: Zusatzfaktor auf $c_1$ der Varianzen, $f_{1d} = \min(g_1 f_{1u},\ 64)$ | Variante `lrsplit` (`lr_one_d`) | 1 | 1, 2,5, 6,3, 16 | log |
+| 4 | $g_\mu$: Zusatzfaktor auf $c_\mu$ der Varianzen, $f_{\mu d} = \min(g_\mu f_{\mu u},\ 64)$ | Variante `lrsplit` (`lr_mu_d`) | 1 | 1, 2,5, 6,3, 16 | log |
+| 5 | Energietoleranz | Argument `low_rank_energy_tolerance` | $10^{-2}$ | $10^{-3}$, $7\cdot10^{-3}$, $4\cdot10^{-2}$, 0,3 | log |
+| 6 | Bootstrap-Quantil | Argument `low_rank_bootstrap_quantile` | 0,95 | 0,5, 0,75, 0,9, 0,99 | linear |
+| 7 | Bootstrap-Größe | Argument `low_rank_bootstrap_size` | 32 | 16, 32, 64, 128 | Stufen |
+| 8 | Hysterese aufwärts | hart codiert, `required_persistence_up` (l. 1626) | 5 | 1, 4, 7, 10 | ganzzahlig |
+| 9 | Hysterese abwärts | hart codiert, `required_persistence_down` (l. 1627) | 2 | 1, 4, 7, 10 | ganzzahlig |
+| 10 | $\kappa$: Faktor der Intervallregel, $\max(1, \lceil\kappa\sqrt{r/(n\,c_{\rm cov})}\rceil)$ | hart codiert, `_get_update_interval` (l. 403) | 1 | 0 (= Intervall 1), 0,5, 1, 2 | Stufen |
+| D | Dummy: wird an den Löser nicht übergeben | – | – | 4 Stufen | – |
+
+Jeder Parameter hat für Morris genau 4 Stufen (Spalte „Bereich T1“). Bei
+den log-Parametern sind sie gleichabständig auf der log-Skala.
+
+**Grenzen des Raums.** Bekannt instabil bei $n = 100$ sind $f = 32$ auf
+dem Rotated Ellipsoid (LR, L0) und $f_d \ge 64$ allein auf Rotated
+Ellipsoid und Rosenbrock (LR, L5). Ohne Grenze lägen viele Morris-Punkte
+dort; die Strafwerte würden $\mu^\ast$ und $\sigma$ beherrschen, und das
+Screening mäße nur die bekannte Stabilitätsgrenze. Deshalb sind die
+Faktoren des Low-Rank-Teils höchstens 16, die der Varianzen höchstens 64.
+Ob es an diesen Grenzen schon kippt, zeigt die Erfolgsquote, die T1
+getrennt ausgibt (Abschnitt 6, T1).
+
+$c_1$ und $c_\mu$ sind getrennt (Entscheidung 08.12.2026), weil L4 zeigt,
+dass sie auf verschiedenen Funktionen wirken: $c_\mu$ der Varianzen auf
+Discus und Ellipsoid, $c_1$ auf dem Rotated Ellipsoid.
+
+Warum $g$ statt $f_d$ direkt: L4 zeigt, dass schnelle Struktur bei
+langsamen Varianzen auf dem Ellipsoid abstürzt. Mit $f_d = g\,f_u$ und
+$g \ge 1$ (je für $c_1$ und $c_\mu$) liegt dieser Bereich außerhalb des
+Raums. $g_1 = g_\mu = 1$ und $f_{1u} = f_{\mu u}$ ist ein einheitlicher
+Faktor wie in L1.
+
+**Dummy D:** Er misst den Rauschboden. Seine $\mu^\ast$ und $\sigma$
+entstehen nur aus Seed-Streuung. Ein Parameter gilt in T1 nur dann als
+wirksam bzw. wechselwirkend, wenn er deutlich über dem Dummy liegt.
+
+**Nicht im Raum** (bewusst fest): Startrang 1, Rangschritt ±1 je Update,
+`low_rank_max_dimension`. Der Rangschritt ist eine strukturelle Regel,
+keine Zahl; er kommt nur in Frage, wenn T1 die Hysterese als wichtig
+zeigt.
+
+## 4. Variante
+
+`variants/make_dlr_tune.py` erzeugt `variants/dlr_variant_tune.py`. Vorbild
+ist `../learning_rate_study/variants/make_dlr_lrsplit.py`: Textersetzungen
+mit `assert count == 1`, Bibliothek unverändert. Am einfachsten setzt die
+neue Variante auf den Patches von `lrsplit` auf (dieselbe Liste plus
+weitere Ersetzungen), damit die Lernraten exakt wie in L4/L5 wirken.
+
+Zusätzliche Konstruktor-Argumente, jeweils mit Bibliotheksstandard:
+- `persist_up=5`, `persist_down=2`: werden durch `njit`-Signatur und
+  `_adaptive_bug_step` als zwei `i8`-Argumente durchgereicht (dort, wo
+  heute die Konstanten stehen).
+- `interval_kappa=1.0`: `_get_update_interval` gibt
+  `max(1, ceil(kappa * sqrt(...)))` zurück; `kappa = 0` heißt Intervall 1.
+  Nur aktiv, wenn `update_interval=None`.
+
+**Identitätsprüfung** (T0):
+- Mit allen Standardwerten bitweise gleich wie die Bibliothek: DLR Standard
+  und DLR voller Rang, Rotated Ellipsoid, $n = 30$, Seed 3. Vergleich von
+  `iterations`, `f_best`, `final_rank`, `mean_rank`.
+- Mit allen vier Lernratenfaktoren 16 bitweise gleich wie
+  `dlr_variant_lr.py` mit `lr_factor=16`.
+- Mit L4-Einstellungen (z. B. nur `lr_mu_d=16`) bitweise gleich wie
+  `dlr_variant_lrsplit.py`.
+- `interval_kappa=0` bitweise gleich wie `update_interval=1`.
+
+## 5. Zielgröße
+
+Die Zielgröße wird festgelegt, **bevor** gerechnet wird. Danach wird sie
+nicht mehr geändert.
+
+**Pro Funktion und Konfiguration:**
+$$\mathrm{ERT} = \frac{\text{Summe der Evaluierungen aller Läufe}}{\text{Zahl der Erfolge}}$$
+mit Erfolg = $f < 10^{-8}$ (wie A–F, L). Fehlläufe zählen mit ihrem
+ganzen Verbrauch. Ohne Erfolg: ERT $:= 2\,N\cdot$Budget (als ob ein halber
+Erfolg), in Tabellen markiert.
+
+**Pro Funktion normiert:** $q = \mathrm{ERT}_{\rm DLR} / \mathrm{ERT}_{\rm CMA}$
+mit CMA-ES korrigiert, Intervall 1, $f = 1$, auf denselben Seeds.
+
+**Über Funktionen** (festgelegt 08.12.2026):
+- **Hauptgröße:** geometrisches Mittel von $q$ über die sechs
+  Trainingsfunktionen.
+- **Nebenbedingung „keine Verschlechterung“:** Auf keiner Funktion darf
+  eine Einstellung schlechter sein als DLR Standard der Bibliothek auf
+  denselben Seeds, mit den Effektschwellen der Parameterstudie: ERT
+  höchstens 1,15× (Rosenbrock 1,3×), und $k/N$ nicht kleiner. Wer sie
+  verletzt, kommt nicht in Frage, egal wie gut das Mittel ist.
+- **Warum nicht eine Schranke gegen CMA-ES** (z. B. $q \le 1{,}5$): Der
+  Rotated Ellipsoid liegt bei 5,8× CMA-ES, und L zeigt, dass Lernraten
+  das kaum ändern (Ursache (a)). Eine solche Schranke wäre unerfüllbar
+  und würde nur messen, was schon bekannt ist.
+- Daneben immer berichtet: schlechtestes $q$ und $k/N$ je Funktion.
+
+**Rechenkosten** sind eine zweite Achse, kein Teil der Hauptgröße:
+- Mittlerer Rang je Lauf (aus dem Verlauf bzw. `mean_rank`).
+- Modellzeit aus den F1-Kosten pro Iteration bei $n = 100$
+  (`../parameter_study/results/F/F_table.txt`, Interpolation über $r$)
+  mal Iterationen.
+- Wandzeit wird mitgeschrieben, aber nicht verglichen: Unter
+  Parallellast ist sie nicht vergleichbar (PS, 4.6).
+- Ergebnis für T2/T3 ist deshalb eine Pareto-Front Evaluierungen gegen
+  Modellzeit, nicht eine Zahl.
+
+**Rastrigin** erreicht das Ziel nie. Er ist nicht in der Hauptgröße,
+sondern wird in T3 mit dem Median des Endwerts als Kontrolle mitgerechnet.
+
+## 6. Ablauf
+
+Gemeinsame Einstellungen wie Stufe A (`../parameter_study/PLAN.md`, §3):
+$n = 100$, $\lambda = 17$, Ziel $10^{-8}$, $\sigma_0 = 0{,}3\times$ Breite,
+`tolerance=0`, `sigma_threshold=1e-14`.
+
+**Funktionsmenge (Training):** Sphere, Bent-Cigar, Discus, Ellipsoid,
+Rotated Ellipsoid, Rosenbrock. Sphere ist billig und dient als Kontrolle
+(darf durch keine Einstellung schlechter werden).
+
+**Seeds:** Tuning (T1, T2) auf Seeds ab 100, Bewertung (T3) auf Seeds 0–4,
+Rosenbrock 0–9. So sind die Bewertungsläufe direkt mit A und L
+vergleichbar, und die gewählte Einstellung ist nicht auf dieselben
+Startpunkte zugeschnitten. In `study.py` ist `_seeds` eine Anzahl, die
+Seeds laufen also ab 0. Der Task-Builder in `study_tune.py` braucht
+deshalb einen Seed-Versatz (Code-Änderung in T0, nur in der neuen Studie).
+
+**Hold-out:** Prüfachsen sind neue Seeds, $\lambda = 68$, $n = 300$ und
+zwei Bibliotheksfunktionen, die beim Tuning nie vorkommen (Entscheidung
+08.12.2026): **Sum of Different Powers** (`SumOfDiffPowers`, unimodal,
+Krümmung wächst von Koordinate zu Koordinate) und **Ackley** (`Ackley`,
+multimodal mit globaler Trichterstruktur). Beide sind nicht rotiert und
+in der Bibliothek vorhanden (Bereich $[-5, 5]^n$). Sie müssen in
+`study_tune.py` zu `FUNCTIONS` hinzugefügt werden.
+
+### T0: Variante, Prüfungen, Pilot (Laptop, ~45–60 min)
+
+1. `make_dlr_tune.py` schreiben, Variante erzeugen, Identitätsprüfungen
+   aus Abschnitt 4. Seed-Versatz im Task-Builder einbauen und prüfen,
+   dass Seed 100 andere Startpunkte liefert als Seed 0.
+2. Zeitpilot: je eine Ecke des Raums (alle Parameter am unteren bzw.
+   oberen Ende) und der Standard, Seed 100, alle sechs Funktionen, Budget
+   wie in T1. Ziel: Laufzeit je Lauf messen, Abstürze früh finden.
+   Die Zeiten werden mit dem bekannten Faktor 2,4 (Stufe K1) auf den Ryzen
+   umgerechnet; sie dienen nur der Abschätzung.
+3. Hold-out-Pilot: CMA-ES und DLR Standard auf Sum of Different Powers und
+   Ackley, Seed 0, volles Budget. Prüft, ob das Ziel $10^{-8}$ erreichbar
+   ist. Erreicht auf Ackley keiner das Ziel, wird er in T3 wie Rastrigin
+   über den Endwert bewertet.
+4. Budget je Lauf für T1/T2 festlegen. Vorschlag: $10^4 n$ statt
+   $3\cdot10^4 n$. CMA-ES braucht auf dem Ellipsoid 308k, DLR Standard
+   480k; Konfigurationen, die über $10^6$ brauchen, sind ohnehin schlecht.
+   Abgebrochen wird nur am Evaluierungsbudget; das ist deterministisch.
+   Die Wandzeitgrenze `WALL_CAP = 2700` s aus `study.py` bleibt nur als
+   Sicherheitsnetz. Eine Grenze, die als Fehlschlag zählt, würde
+   Rechenkosten in Evaluierungen umrechnen und von der Last abhängen; Läufe
+   mit hohem Rang (Stufe D: 311 s auf dem Ellipsoid) würden bestraft.
+5. Bericht mit gemessenen Zeiten und hochgerechneter Dauer von T1.
+6. Code und Pilot-Ergebnisse committen und pushen (auf Wunsch), damit der
+   Ryzen sie per `git pull` bekommt. Dort vor T1 ein kurzer Zeitpilot
+   (~10 min, nur die teuerste Ecke auf dem Ellipsoid), um die Umrechnung zu
+   prüfen.
+
+**Rechnerwechsel** (Entscheidung 08.12.2026): T0 auf dem Laptop, T1–T3
+auf dem Ryzen. Das geht, weil T0 nur Code, Identitätsprüfungen und
+Abschätzungen liefert; die Prüfungen vergleichen Variante und Bibliothek
+auf demselben Rechner. Keine Zahl aus T0 geht in T1–T3 ein.
+
+### T1: Screening (Q1)
+
+**Methode:** Elementareffekte nach Morris. Ein Pfad ändert einen
+Parameter nach dem anderen um einen festen Schritt, an zufälligem
+Startpunkt im ganzen Raum. Anders als A–E liegt der Ausgangspunkt also
+nicht nur beim Standard. Je Parameter ergeben sich
+- $\mu^\ast$ (Mittel der Beträge): wie stark der Parameter wirkt,
+- $\sigma$ (Streuung): wie stark seine Wirkung von den anderen abhängt,
+  also Wechselwirkung oder Nichtlinearität.
+
+Umsetzung selbst mit numpy (etwa 50 Zeilen, Gitter mit 4 Stufen je
+Parameter), keine neuen Pakete.
+
+**Umfang:** $k = 10$ Parameter plus Dummy, $r = 8$ Pfade →
+$8 \cdot 12 = 96$ Konfigurationen. Je Konfiguration 2 Seeds (100, 101),
+Rosenbrock 4 (100–103): $96 \cdot (5 \cdot 2 + 4) = 1344$ DLR-Läufe, dazu
+CMA-ES und DLR Standard auf denselben Seeds (28 Läufe).
+
+**Dauer** `[conjecture]`, wird in T0 gemessen: Stufe A brauchte für DLR
+Standard im Mittel etwa 50 s je Lauf (Ellipsoid etwa 120 s). Mit großem $f$
+werden Läufe schneller (L1: Ellipsoid 7 s), mit kleiner Toleranz
+langsamer. Bei 40 s im Mittel: Ryzen, 5 Prozesse, etwa 3 h (über Nacht
+möglich).
+
+**Kürzungen,** falls zu teuer:
+- Sphere nur einmal je Konfiguration statt zweimal.
+- $r = 6$ statt 8 (72 Konfigurationen).
+- Bootstrap-Größe streichen ($k = 9$), wenn der Pilot zeigt, dass sie nur
+  Zeit kostet.
+
+**Auswertung:**
+- $\mu^\ast$ und $\sigma$ je Parameter, für die Hauptgröße und je Funktion.
+  Dabei $\log q$ bei $\log 10$ gekappt, damit einzelne Fehlschläge mit
+  Strafwert die Kennzahlen nicht beherrschen.
+- Getrennt davon: Elementareffekte auf die **Erfolgsquote** $k/N$. Sie
+  zeigen, welcher Parameter in die Instabilität führt.
+- Dasselbe für den mittleren Rang.
+- Grafik $\mu^\ast$ gegen $\sigma$ (Morris-Diagramm), mit dem Dummy als
+  Rauschboden.
+
+**Entscheidung nach T1** (mit dem Nutzer): Parameter, die nicht deutlich
+über dem Dummy liegen, werden auf ihrem Standard festgehalten. In T2 gehen
+höchstens 4 Parameter.
+
+### T2: Kalibrierung (Q2)
+
+**Methode:** Racing (F-Race, Birattari et al. 2002):
+1. Startmenge: volles Gitter über die Parameter aus T1, 3–5 Stufen je
+   Parameter, höchstens etwa 60 Konfigurationen. Dazu immer der
+   Bibliotheksstandard und die Einstellungen $f = 16$ (L1) und
+   $f_d = 64$ (L5). Racing selbst geschrieben (`race.py`), keine neuen
+   Pakete.
+2. Runde = ein neuer Seed auf allen sechs Funktionen, für alle
+   verbliebenen Konfigurationen. Gleiche Startpunkte für alle
+   (gepaarter Vergleich).
+3. Nach jeder Runde ab der dritten: Friedman-Test über die Blöcke
+   (Funktion, Seed) mit log der Evaluierungen bzw. Strafwert bei
+   Fehlschlag. Konfigurationen, die signifikant schlechter sind als die
+   beste (paarweise Nachtests), fallen heraus.
+   `scipy.stats.friedmanchisquare` reicht dafür.
+4. Ende bei höchstens 5 Überlebenden oder nach 10 Runden.
+
+Das Racing ist nur ein **Vorfilter**. Der Friedman-Test vergleicht Ränge
+je Lauf, nicht das Maß aus Abschnitt 5; er könnte eine Konfiguration
+streichen, die im Mittel etwas schlechter ist, aber als einzige die
+Nebenbedingung erfüllt. Deshalb großzügig: $\alpha = 0{,}01$, und keine
+Konfiguration fällt heraus, die bisher die Nebenbedingung erfüllt und im
+geometrischen Mittel unter den besten drei dieser Gruppe liegt. Die Wahl
+unter den Überlebenden trifft das Maß aus Abschnitt 5.
+
+**Zusätzlich (dieselben Daten):**
+- Beste Konfiguration **je Funktion** aus dem Gitter. Das Verhältnis
+  robuste / beste je Funktion ist der **Preis der Robustheit**.
+- Ist dieser Preis auf einer Funktion groß (Vorschlag: über 1,5), ist das
+  der Befund „keine gemeinsame Einstellung“ (Abschnitt 1).
+
+**Umfang** `[conjecture]`: bei 60 Startkonfigurationen und typischer
+Ausdünnung etwa 1500–2500 Läufe, also 3–5 h auf dem Ryzen. Genaue Zahl
+nach T1.
+
+### T3: Bewertung
+
+Konfigurationen: die 1–3 besten aus T2, DLR Standard der Bibliothek, DLR
+$f = 16$ (L1), CMA-ES korrigiert mit $f = 1$ und mit seinem besten
+Faktor $f = 4$ (L1). Der Vergleich mit CMA-ES $f = 4$ ist der faire
+Vergleich: Beide Verfahren sind dann abgestimmt.
+
+| Teil | Aufbau | neue Läufe |
+|---|---|---|
+| T3a | $n = 100$, sechs Funktionen und Rastrigin, Seeds 0–4, Rosenbrock 0–9, volles Budget $3\cdot10^4 n$ | nur die 1–3 neuen Konfigurationen: bis 3 × 40 = 120 |
+| T3b | $\lambda = 68$, sonst wie T3a, ohne Rastrigin | neue Konfigurationen und DLR $f = 16$, CMA-ES $f = 4$: bis 5 × 35 = 175 |
+| T3c | $n = 300$, $\lambda = 21$, Sphere, Discus, Ellipsoid, Rotated Ellipsoid, Rosenbrock, Seeds 0–2 (wie F2, L2) | nur was in F2, L2 fehlt; genaue Zahl nach T2 |
+| T3d | Hold-out-Funktionen Sum of Different Powers und Ackley, $n = 100$, Seeds 0–4 | alle 7 Konfigurationen: 7 × 10 = 70 |
+
+**Wiederverwendet, nicht neu gerechnet** (bitweise gleiche Läufe, in A–L
+geprüft):
+- $n = 100$: DLR Standard und CMA-ES $f = 1$ aus Stufe A; DLR $f = 16$ und
+  CMA-ES $f = 4$ aus L1.
+- $\lambda = 68$: DLR Standard und CMA-ES aus Stufe B.
+- $n = 300$: DLR Standard und CMA-ES aus F2; DLR $f = 16$ bzw. höher und
+  CMA-ES $f = 4$ aus L2, soweit vorhanden.
+
+T3c ist teuer (Ellipsoid DLR Standard bei $n = 300$: 1455 s je Lauf);
+Dauer nach T2 abschätzen und vorher nennen.
+
+**Ausgabe:** Tabelle ERT, $q$, $k/N$, mittlerer Rang, Modellzeit je
+Funktion; Pareto-Bild Evaluierungen gegen Modellzeit.
+
+### T4 (nur nach Rückfrage): Regel über $n$
+
+Wenn T1/T2 die Lernraten als wichtigsten Hebel zeigen (zu erwarten), ist
+ein fester Wert von $f$ nicht übertragbar (Abschnitt 2). T4 kalibriert
+dann nur die Lernratenfaktoren bei $n = 30$ und $n = 300$ (kleines Racing, die
+anderen Parameter aus T2) und passt eine Regel an, z. B.
+$f = a\,(n/n_0)^b$. Kandidat aus der Deutung in LR, Abschnitt 3: Das
+Verhältnis der Freiheitsgrade $n^2/2$ zu $2n$ wächst wie $n$. Prüfung bei
+$n = 100$ (bekannt) und $n = 1000$ (nur Sphere, Discus, 2 Seeds).
+
+## 7. Ordner und Code
+
+```
+studies/parameter_tuning/
+  PLAN.md                    dieses Dokument
+  variants/make_dlr_tune.py  erzeugt dlr_variant_tune.py
+  space.py                   Parameterraum, Kodierung, Morris-Pfade, Gitter
+  study_tune.py              Konfigurationen T0–T4 (nutzt run_single,
+                             make_label, FUNCTIONS aus ../parameter_study/study.py)
+  run_tune.py                Runner: <stufe> [prozesse], idcheck
+  race.py                    Racing für T2 (rundenweise, setzt nach Abbruch fort)
+  analysis/analyze_T1.py     Morris-Kennzahlen und Diagramm
+  analysis/analyze_T2.py     Racing-Verlauf, Preis der Robustheit
+  analysis/analyze_T3.py     Bewertungstabellen, Pareto-Bild
+  results/<stufe>/           Tabellen, Plots, Task-Manifeste (getrackt)
+  results/logs/              Logs (getrackt)
+  csv_data/                  Rohdaten je Lauf
+```
+
+- Labels: `DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1
+  gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0` (`space.short`), also
+  alle Werte lesbar statt eines Hashs. Die Werte stehen zusätzlich als
+  eigene Spalten in der CSV. Kein Label wird für eine geänderte
+  Konfiguration wiederverwendet.
+- Racing in T2 muss nach einem Abbruch fortsetzbar sein: Der Zustand
+  (Runde, Überlebende) steht nach jeder Runde in
+  `results/T2/race_state.json`.
+- Verläufe nur für Seed 100 (T1, T2) bzw. Seed 0 (T3), alle 10
+  Iterationen, wie in L nach `csv_data/results/traces/<stufe>/`.
+- `.gitignore` bekommt nach dem Vorbild der Parameterstudie
+  (Lauf-CSVs getrackt, Verläufe lokal):
+  ```
+  # Parameter tuning: keep the run logs and per-run CSVs, traces local
+  !studies/parameter_tuning/results/logs/
+  !studies/parameter_tuning/results/logs/*.log
+  studies/parameter_tuning/csv_data/**/traces/
+  ```
+
+## 8. Fallstricke
+
+- **Zwei Ziele vermischen:** Evaluierungen und Rechenzeit nicht in eine
+  Zahl rechnen. Die Pareto-Front zeigt den Zielkonflikt; welcher Punkt
+  „sinnvoll“ ist, hängt vom Preis einer Auswertung ab (PS, 4.6,
+  $t_f^\ast$).
+- **Überanpassung:** Tuning nur auf Seeds ab 100; Bewertung auf 0–4. Die
+  Zahlen aus T2 sind optimistisch, berichtet werden die aus T3.
+- **Kürzeres Budget in T1/T2:** kann gute, aber langsame Einstellungen
+  benachteiligen. Im Bericht nennen; in T3 mit vollem Budget nachprüfen.
+- **Abbrüche `MAX_COND_NUM_EXCEEDED`:** In L3 und L5 nicht auf Echtheit
+  geprüft. Hier zählen sie als Fehlschlag. Häufen sie sich in einer
+  Region des Raums, nachfragen, bevor diagnostiziert wird. Dasselbe gilt
+  für Exceptions im Löser (z. B. `LinAlgError`, T0): Fehlschlag mit den
+  bis dahin verbrauchten Evaluierungen.
+- **Rosenbrock:** Fehlläufe hängen am Startpunkt (c). Auf den Seeds ab
+  100 kann die Erfolgsquote anders sein als auf 0–9; deshalb immer gegen
+  CMA-ES auf denselben Seeds normieren.
+- **Wandzeitgrenze:** Ein Lauf, der am Sicherheitsnetz `WALL_CAP` endet,
+  ist kein Fehlschlag, sondern „nicht entschieden“. Er geht nicht ins ERT
+  ein, wird aber je Konfiguration gezählt und berichtet. Häufen sich
+  solche Läufe, nachfragen.
+- **Rechner:** T0 auf dem Laptop, T1–T3 ganz auf dem Ryzen. Vor dem Start
+  `git pull`, danach CSVs committen (auf Wunsch). Zeiten zwischen Ryzen
+  und Laptop nicht mischen. Die wiederverwendeten Läufe aus A, B, F2, L1,
+  L2 stammen ebenfalls vom Ryzen.
+
+## 9. Entscheidungen (08.12.2026)
+
+1. **Zielgröße:** geometrisches Mittel von $q$ mit der Nebenbedingung
+   „keine Verschlechterung gegenüber DLR Standard“ (Abschnitt 5). Von
+   Claude festgelegt, auf Wunsch des Nutzers.
+2. **Parameterraum:** $c_1$ und $c_\mu$ getrennt, also 10 Parameter plus
+   Dummy (Abschnitt 3).
+3. **Rechner:** T0 auf dem Laptop, T1–T3 auf dem Ryzen (Abschnitt 6, T0).
+4. **Pakete:** Morris und Racing selbst geschrieben, nur numpy/scipy.
+5. **Hold-out-Funktionen:** Sum of Different Powers und Ackley in T3
+   (Teil T3d).
+
+## 10. Durchführung
+
+### T0 (08.12.2026, Laptop i5-10210U, 4 Prozesse)
+
+**Variante und Prüfungen** (`results/logs/idcheck.log`): Alle Prüfungen
+aus Abschnitt 4 bestanden. Bitweise gleich: Bibliothek gegen Variante mit
+Standardwerten (DLR Standard; voller Rang mit Intervall 1),
+`dlr_variant_lr` mit $f = 16$ gegen alle vier Faktoren 16,
+`dlr_variant_lrsplit` mit $f_d = 16$ gegen $g_1 = g_\mu = 16$, Intervall 1
+gegen $\kappa = 0$. Verschieden, wie erwartet: Hysterese 1/10 (mittlerer
+Rang 2,94 → 5,03) und $\kappa = 2$ (mittleres Intervall 1,50 → 2,31).
+Seeds ab 100 liefern andere Startpunkte als 0–9.
+
+**Pilot T0p** (Seed 100, Budget $10^4 n$; `results/T0/T0_table.txt`).
+Evaluierungen bis zum Ziel bzw. bis zum Abbruch `[numerical]`, ein Seed:
+
+| Funktion | Standard | untere Ecke | obere Ecke | teuerste Ecke |
+|---|---|---|---|---|
+| Sphere | 12,0k | 11,9k | 11,4k | 11,9k |
+| Bent-Cigar | 37,3k | 37,2k | 25,2k | 36,6k |
+| Discus | 85,8k | 87,0k | 17,2k | 87,6k |
+| Ellipsoid | 440k | 286k | 27,7k | 223k (Wandzeit) |
+| Rotated Ellipsoid | 340k | 288k | **Absturz** bei 173k | 280k |
+| Rosenbrock | 1 Mio. (lokales Minimum) | 409k | 196k | 406k |
+| Wandzeit Summe (Laptop) | 474 s | 1254 s | 78 s | 6407 s |
+
+- **Absturz:** Die obere Ecke ($f_u = 16$, $f_d = 64$, $\kappa = 2$)
+  bricht auf dem Rotated Ellipsoid mit `LinAlgError: Matrix is singular
+  to machine precision` ab, reproduzierbar. Passt zu L5 ($f_d \ge 64$ auf
+  nicht separablen Funktionen instabil). Ursache nicht untersucht. Der
+  Runner schreibt solche Läufe jetzt als Fehlschlag mit den bis dahin
+  verbrauchten Evaluierungen (`stop = EXCEPTION ...`); vorher fehlte die
+  Zeile.
+- **Wandzeit:** Die teuerste Ecke (Bootstrap 128, Toleranz $10^{-3}$,
+  Intervall 1) braucht auf dem Ellipsoid 206 ms je Iteration bei Rang 44
+  und endet am Sicherheitsnetz von 2700 s. Mit Bootstrap 16 (untere
+  Ecke) sind es 48 ms bei Rang 50. Die Bootstrap-Größe ist also der
+  größte Kostentreiber, zusammen mit dem Rang.
+- Rosenbrock mit Standard endet auf Seed 100 im lokalen Minimum
+  ($f = 3{,}99$), wie bekannt (c).
+
+**Hold-out T0h** (Seed 0, volles Budget): Beide Funktionen sind lösbar.
+Ackley: CMA-ES 21,5k, DLR Standard 20,1k; Sum of Different Powers: CMA-ES
+58,1k, DLR Standard 57,8k. Beide werden in T3 über das ERT bewertet.
+
+**Hochrechnung T1 auf dem Ryzen** `[conjecture]` (Laptopzeit / 2,4,
+5 Prozesse; Morris-Punkte liegen zwischen Standard und den Ecken):
+- Bootstrap-Stufen 16–128 wie in Abschnitt 3: etwa 4–7 h. Punkte mit
+  Bootstrap 128 und hohem Rang erreichen auch dort das Sicherheitsnetz.
+- Bootstrap-Stufen 8, 16, 32, 64: etwa 3–5 h.
+
+**Offen, Entscheidung des Nutzers vor T1:** Stufen der Bootstrap-Größe;
+Regel für Läufe am Sicherheitsnetz in Morris (Vorschlag: Elementareffekte
+mit einem solchen Endpunkt fallen weg und werden gezählt).

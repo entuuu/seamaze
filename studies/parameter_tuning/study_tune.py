@@ -1,0 +1,98 @@
+"""Stage T (PLAN.md): configurations and tasks.
+
+Reuses the settings, run_single and make_label of the parameter study
+(../parameter_study/study.py). The tuned solver is the variant
+variants/dlr_variant_tune.py (made by variants/make_dlr_tune.py), the
+parameter space is in space.py.
+
+A configuration is (group, label, kwargs, s0, functions), a task is
+(group, label, kwargs, s0, function, n, seed), as in study.py. Unlike
+study.py, every stage lists its seeds explicitly (tuning on seeds >= 100,
+evaluation on seeds 0-4, PLAN.md, section 6).
+"""
+
+import sys
+from math import ceil
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+_PARAM = HERE.parent / 'parameter_study'
+_LR = HERE.parent / 'learning_rate_study' / 'variants'
+for _p in (str(_PARAM), str(_LR), str(HERE / 'variants'), str(HERE)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import study  # noqa: E402  (path set above)
+from study import (  # noqa: E402
+    LAM0, NDIM, S0_DEFAULT, SMOOTH, cma, dlr, run_single, task_key)
+
+from seamaze.benchmarks import Ackley, SumOfDiffPowers  # noqa: E402
+
+import space  # noqa: E402
+
+__all__ = ['STAGES', 'build_tasks', 'run_single', 'task_key', 'tune',
+           'POINTS']
+
+# Hold-out functions (PLAN.md, section 6); run_single looks the function up
+# in study.FUNCTIONS at call time, worker processes import this module too
+HOLDOUT = ['Sum of Diff Powers', 'Ackley']
+study.FUNCTIONS.setdefault('Sum of Diff Powers', SumOfDiffPowers)
+study.FUNCTIONS.setdefault('Ackley', Ackley)
+
+BUDGET_TUNE = 1e4          # evaluation budget factor in T1/T2 (x n)
+
+# label -> parameter point (for the CSV columns, filled when configurations
+# are built in the main process)
+POINTS = {}
+
+
+def tune(group, point, funcs, budget_factor=BUDGET_TUNE, lam=LAM0,
+         n=NDIM, s0=S0_DEFAULT):
+    """DLR-CMA-ES (adaptive rank, adaptive interval) on dlr_variant_tune
+    with the parameters of `point`. budget_factor=None: full budget of
+    study.py (3e4 n)."""
+    kw = {'_solver': 'dlr_tune', 'number_of_individuals': lam,
+          **space.to_kwargs(point)}
+    btxt = 'full' if budget_factor is None else f'{budget_factor:g}n'
+    if budget_factor is not None:
+        kw['maximum_iterations'] = ceil(budget_factor * n / lam)
+    label = (f'DLR-tune | lam={lam} | s0={s0:g} | B={btxt} | '
+             f'{space.short(point)}')
+    POINTS[label] = dict(point)
+    return (group, label, kw, s0, funcs)
+
+
+# %% T0 (PLAN.md, section 6): pilot and hold-out check
+
+# Most expensive corner for the run time: slow rates, low tolerance and
+# quantile (high rank), large bootstrap, fast rank increase, interval 1
+EXPENSIVE = {'f1u': 1.0, 'fmuu': 1.0, 'g1': 1.0, 'gmu': 1.0, 'tol': 1e-3,
+             'quant': 0.5, 'bsize': 128, 'pup': 1, 'pdown': 10,
+             'kappa': 0.0, 'dummy': 0}
+
+
+def stageT0p_configs():
+    pts = [space.default_point(), space.corner(0), space.corner(3),
+           EXPENSIVE]
+    return [tune('T0p', p, SMOOTH) for p in pts]
+
+
+def stageT0h_configs():
+    """Library CMA-ES (interval 1) and DLR Standard on the hold-out
+    functions, full budget."""
+    return [cma('T0h', HOLDOUT), dlr('T0h', HOLDOUT, 'adaptive')]
+
+
+# stage: (configurations, seeds, n)
+STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
+          'T0h': (stageT0h_configs, [0], NDIM)}
+
+# Seeds with a trace (every 10 iterations)
+TRACE_SEEDS = {100, 0}
+
+
+def build_tasks(stage):
+    make, seeds, n = STAGES[stage]
+    return [(group, label, kwargs, s0, fname, n, seed)
+            for group, label, kwargs, s0, funcs in make()
+            for fname in funcs for seed in seeds]

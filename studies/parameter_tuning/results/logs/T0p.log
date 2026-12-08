@@ -1,0 +1,29 @@
+T0p: 24 tasks to run (0 already done), 4 workers
+[1/24     210s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3  Ellipsoid          s=100 ok=1 f=9.80e-09 evals=   27710 r=  1.9 k= 2.0 t=   5.2s FITNESS_BELOW_THRESH
+[2/24     426s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0        Ellipsoid          s=100 ok=1 f=9.91e-09 evals=  440436 r= 16.1 k= 2.4 t= 220.6s FITNESS_BELOW_THRESH
+[3/24     457s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=16 pu=1 pd=1 k=0 D=0        Rosenbrock         s=100 ok=1 f=9.29e-09 evals=  409122 r= 14.3 k= 1.0 t= 246.8s FITNESS_BELOW_THRESH
+[4/24     636s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0        Rosenbrock         s=100 ok=0 f=3.99e+00 evals= 1000008 r=  4.4 k= 1.8 t= 178.6s MAX_ITER_REACHED
+[5/24     671s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3  Rosenbrock         s=100 ok=1 f=9.05e-09 evals=  196469 r=  2.0 k= 2.0 t=  35.3s FITNESS_BELOW_THRESH
+[6/24     847s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=16 pu=1 pd=1 k=0 D=0        Rotated Ellipsoid  s=100 ok=1 f=9.97e-09 evals=  287657 r= 12.7 k= 1.0 t= 176.1s FITNESS_BELOW_THRESH
+[7/24    1017s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=16 pu=1 pd=1 k=0 D=0        Ellipsoid          s=100 ok=1 f=1.00e-08 evals=  286042 r= 49.7 k= 1.0 t= 811.7s FITNESS_BELOW_THRESH
+[8/24    1071s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0        Rotated Ellipsoid  s=100 ok=1 f=9.98e-09 evals=  340442 r=  4.5 k= 1.8 t=  54.1s FITNESS_BELOW_THRESH
+FAILED DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3|Rotated Ellipsoid|100|100: LinAlgError('Matrix is singular to machine precision.')
+[10/24    1102s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=16 pu=1 pd=1 k=0 D=0        Sphere             s=100 ok=1 f=9.93e-09 evals=   11900 r=  1.1 k= 1.0 t=   0.9s FITNESS_BELOW_THRESH
+[11/24    1107s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=16 pu=1 pd=1 k=0 D=0        Bent-Cigar         s=100 ok=1 f=9.76e-09 evals=   37230 r=  1.7 k= 1.0 t=   4.9s FITNESS_BELOW_THRESH
+[12/24    1121s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=16 pu=1 pd=1 k=0 D=0        Discus             s=100 ok=1 f=9.93e-09 evals=   86955 r=  1.8 k= 1.0 t=  13.9s FITNESS_BELOW_THRESH
+[13/24    1123s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=128 pu=1 pd=10 k=0 D=0      Sphere             s=100 ok=1 f=9.66e-09 evals=   11934 r=  1.2 k= 1.0 t=   2.4s FITNESS_BELOW_THRESH
+[14/24    1135s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=128 pu=1 pd=10 k=0 D=0      Bent-Cigar         s=100 ok=1 f=8.05e-09 evals=   36550 r=  1.8 k= 1.0 t=  11.8s FITNESS_BELOW_THRESH
+[15/24    1207s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=128 pu=1 pd=10 k=0 D=0      Discus             s=100 ok=1 f=9.70e-09 evals=   87550 r=  6.7 k= 1.0 t=  72.5s FITNESS_BELOW_THRESH
+[16/24    1210s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0        Sphere             s=100 ok=1 f=9.84e-09 evals=   11985 r=  1.0 k= 1.0 t=   2.6s FITNESS_BELOW_THRESH
+[17/24    1213s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0        Bent-Cigar         s=100 ok=1 f=8.69e-09 evals=   37298 r=  1.6 k= 1.0 t=   3.5s FITNESS_BELOW_THRESH
+[18/24    1228s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0        Discus             s=100 ok=1 f=9.14e-09 evals=   85765 r=  1.7 k= 1.0 t=  14.6s FITNESS_BELOW_THRESH
+[19/24    1231s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3  Sphere             s=100 ok=1 f=8.40e-09 evals=   11407 r=  1.2 k= 2.0 t=   3.0s FITNESS_BELOW_THRESH
+[20/24    1234s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3  Bent-Cigar         s=100 ok=1 f=9.48e-09 evals=   25177 r=  1.7 k= 2.0 t=   3.2s FITNESS_BELOW_THRESH
+[21/24    1237s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3  Discus             s=100 ok=1 f=8.89e-09 evals=   17238 r=  1.6 k= 2.0 t=   2.6s FITNESS_BELOW_THRESH
+[22/24    2340s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=128 pu=1 pd=10 k=0 D=0      Rosenbrock         s=100 ok=1 f=9.94e-09 evals=  406079 r= 18.5 k= 1.0 t=1914.2s FITNESS_BELOW_THRESH
+[23/24    2553s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=128 pu=1 pd=10 k=0 D=0      Rotated Ellipsoid  s=100 ok=1 f=9.93e-09 evals=  279735 r= 22.8 k= 1.0 t=1705.6s FITNESS_BELOW_THRESH
+[24/24    2906s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=128 pu=1 pd=10 k=0 D=0      Ellipsoid          s=100 ok=0 f=2.93e-02 evals=  222819 r= 43.7 k= 1.0 t=2700.4s MAX_WALL_TIME_REACHED
+done in 2918s
+T0p: 1 tasks to run (23 already done), 4 workers
+[1/1      80s] DLR-tune | lam=17 | s0=0.3 | B=10000n | f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3  Rotated Ellipsoid  s=100 ok=0 f=5.26e+00 evals=  172703 r=  nan k= nan t=  29.0s EXCEPTION LinAlgError: Matrix is singular to machine precision.
+done in 81s

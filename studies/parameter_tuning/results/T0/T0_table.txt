@@ -1,0 +1,64 @@
+== T0p: pilot, seed 100, budget 1e4 n, laptop 4 workers ==
+f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3
+         function  success    f_best  evals  budget  mean_rank  max_rank  mean_interval  wall_time  time_per_iter_ms                                                            stop
+        Ellipsoid        1 9.796e-09  27710 1000008      1.938         2              2      5.202             3.191                                            FITNESS_BELOW_THRESH
+       Rosenbrock        1  9.05e-09 196469 1000008      1.988         2              2      35.26             3.051                                            FITNESS_BELOW_THRESH
+           Sphere        1 8.403e-09  11407 1000008      1.209         2              2      3.035             4.523                                            FITNESS_BELOW_THRESH
+       Bent-Cigar        1 9.483e-09  25177 1000008      1.713         2              2      3.183             2.149                                            FITNESS_BELOW_THRESH
+           Discus        1 8.894e-09  17238 1000008      1.645         2              2      2.596              2.56                                            FITNESS_BELOW_THRESH
+Rotated Ellipsoid        0     5.263 172703 1000008        NaN       NaN            NaN      29.01               NaN EXCEPTION LinAlgError: Matrix is singular to machine precision.
+
+f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0
+         function  success    f_best   evals  budget  mean_rank  max_rank  mean_interval  wall_time  time_per_iter_ms                 stop
+        Ellipsoid        1 9.914e-09  440436 1000008      16.11        30          2.411      220.6             8.516 FITNESS_BELOW_THRESH
+       Rosenbrock        0     3.987 1000008 1000008      4.381         6          1.821      178.6             3.036     MAX_ITER_REACHED
+Rotated Ellipsoid        1 9.981e-09  340442 1000008      4.505         8          1.751      54.12             2.702 FITNESS_BELOW_THRESH
+           Sphere        1  9.84e-09   11985 1000008          1         1              1      2.592             3.676 FITNESS_BELOW_THRESH
+       Bent-Cigar        1 8.686e-09   37298 1000008       1.61         2              1       3.52             1.605 FITNESS_BELOW_THRESH
+           Discus        1 9.141e-09   85765 1000008      1.681         3              1      14.62             2.897 FITNESS_BELOW_THRESH
+
+f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=16 pu=1 pd=1 k=0 D=0
+         function  success    f_best  evals  budget  mean_rank  max_rank  mean_interval  wall_time  time_per_iter_ms                 stop
+       Rosenbrock        1 9.294e-09 409122 1000008      14.26        24              1      246.8             10.25 FITNESS_BELOW_THRESH
+Rotated Ellipsoid        1 9.973e-09 287657 1000008      12.75        32              1      176.1             10.41 FITNESS_BELOW_THRESH
+        Ellipsoid        1 9.996e-09 286042 1000008      49.73        86              1      811.7             48.24 FITNESS_BELOW_THRESH
+           Sphere        1 9.928e-09  11900 1000008      1.064         2              1     0.9025             1.289 FITNESS_BELOW_THRESH
+       Bent-Cigar        1 9.757e-09  37230 1000008      1.676         3              1      4.899             2.237 FITNESS_BELOW_THRESH
+           Discus        1 9.929e-09  86955 1000008      1.802         4              1      13.91              2.72 FITNESS_BELOW_THRESH
+
+f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=128 pu=1 pd=10 k=0 D=0
+         function  success    f_best  evals  budget  mean_rank  max_rank  mean_interval  wall_time  time_per_iter_ms                  stop
+           Sphere        1  9.66e-09  11934 1000008      1.177         2              1      2.365             3.369  FITNESS_BELOW_THRESH
+       Bent-Cigar        1 8.054e-09  36550 1000008      1.825         3              1      11.83             5.501  FITNESS_BELOW_THRESH
+           Discus        1 9.698e-09  87550 1000008      6.722        14              1      72.45             14.07  FITNESS_BELOW_THRESH
+       Rosenbrock        1  9.94e-09 406079 1000008      18.54        34              1       1914             80.14  FITNESS_BELOW_THRESH
+Rotated Ellipsoid        1 9.933e-09 279735 1000008      22.78        43              1       1706             103.7  FITNESS_BELOW_THRESH
+        Ellipsoid        0    0.0293 222819 1000008      43.67        80              1       2700               206 MAX_WALL_TIME_REACHED
+
+mean wall time per run: 342.2 s (laptop, 4 workers); Ryzen estimate 142.6 s
+mean wall time per configuration (s):
+label
+f1u=16 fmuu=16 g1=16 gmu=16 tol=0.3 q=0.99 bs=128 pu=10 pd=10 k=2 D=3     13.0
+f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0           79.0
+f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=16 pu=1 pd=1 k=0 D=0          209.0
+f1u=1 fmuu=1 g1=1 gmu=1 tol=0.001 q=0.5 bs=128 pu=1 pd=10 k=0 D=0       1067.8
+mean wall time per function (s):
+function
+Ellipsoid           934.5
+Rosenbrock          593.7
+Rotated Ellipsoid   491.2
+Sphere                2.2
+Bent-Cigar            5.9
+Discus               25.9
+
+== T0h: hold-out functions, seed 0, full budget ==
+DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto
+          function  success    f_best  evals  budget  mean_rank  max_rank  mean_interval  wall_time  time_per_iter_ms                 stop
+            Ackley        1 9.886e-09  20077 3000000          1         1              1      1.755             1.486 FITNESS_BELOW_THRESH
+Sum of Diff Powers        1 9.931e-09  57766 3000000      1.887         4          1.108      4.697             1.382 FITNESS_BELOW_THRESH
+
+CMA-ES korr. | lam=17 | s0=0.3 | int=1
+          function  success    f_best  evals  budget  mean_rank  max_rank  mean_interval  wall_time  time_per_iter_ms                 stop
+            Ackley        1 9.935e-09  21471 3000000        100       100              1      3.479             2.754 FITNESS_BELOW_THRESH
+Sum of Diff Powers        1 9.934e-09  58106 3000000        100       100              1      7.157             2.094 FITNESS_BELOW_THRESH
+

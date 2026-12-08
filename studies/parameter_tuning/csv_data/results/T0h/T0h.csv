@@ -1,0 +1,5 @@
+group,label,function,n,seed,pop,s0,sigma0,success,f_best,iterations,evals,budget,final_rank,mean_rank,max_rank,mean_interval,final_sigma,wall_time,time_per_iter_ms,stop,f1u,fmuu,g1,gmu,tol,quant,bsize,pup,pdown,kappa,dummy
+T0h,DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto,Ackley,100,0,17,0.3,3.0,1,9.88623627407037e-09,1181,20077,3000000,1,1.0,1,1.0,2.093444243172831e-09,1.7552110999822617,1.4862075359714324,FITNESS_BELOW_THRESH,,,,,,,,,,,
+T0h,CMA-ES korr. | lam=17 | s0=0.3 | int=1,Ackley,100,0,17,0.3,3.0,1,9.934524758392627e-09,1263,21471,3000000,100,100.0,100,1.0,2.063343390266933e-09,3.4789208999136463,2.754490023684597,FITNESS_BELOW_THRESH,,,,,,,,,,,
+T0h,DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto,Sum of Diff Powers,100,0,17,0.3,3.0,1,9.930841179284536e-09,3398,57766,3000000,4,1.8866980576809889,4,1.1077104178928783,4.0127912844685384e-05,4.696877500042319,1.38224764568638,FITNESS_BELOW_THRESH,,,,,,,,,,,
+T0h,CMA-ES korr. | lam=17 | s0=0.3 | int=1,Sum of Diff Powers,100,0,17,0.3,3.0,1,9.934464024103317e-09,3418,58106,3000000,100,100.0,100,1.0,5.730455104973964e-05,7.156976000056602,2.0939075482904044,FITNESS_BELOW_THRESH,,,,,,,,,,,

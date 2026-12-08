@@ -143,3 +143,8 @@ studies/parameter_study/csv_data/results_v0012/
 !studies/learning_rate_study/results/logs/
 !studies/learning_rate_study/results/logs/*.log
 studies/learning_rate_study/csv_data/
+
+# Parameter tuning: keep the run logs and per-run CSVs, traces local
+!studies/parameter_tuning/results/logs/
+!studies/parameter_tuning/results/logs/*.log
+studies/parameter_tuning/csv_data/**/traces/

@@ -1,0 +1,6 @@
+T0h: 4 tasks to run (0 already done), 4 workers
+[1/4      79s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto                                                         Ackley             s=0 ok=1 f=9.89e-09 evals=   20077 r=  1.0 k= 1.0 t=   1.8s FITNESS_BELOW_THRESH
+[2/4      81s] CMA-ES korr. | lam=17 | s0=0.3 | int=1                                                                         Ackley             s=0 ok=1 f=9.93e-09 evals=   21471 r=100.0 k= 1.0 t=   3.5s FITNESS_BELOW_THRESH
+[3/4      82s] DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto                                                         Sum of Diff Powers s=0 ok=1 f=9.93e-09 evals=   57766 r=  1.9 k= 1.1 t=   4.7s FITNESS_BELOW_THRESH
+[4/4      85s] CMA-ES korr. | lam=17 | s0=0.3 | int=1                                                                         Sum of Diff Powers s=0 ok=1 f=9.93e-09 evals=   58106 r=100.0 k= 1.0 t=   7.2s FITNESS_BELOW_THRESH
+done in 86s

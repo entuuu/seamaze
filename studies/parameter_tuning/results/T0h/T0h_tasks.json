@@ -1,0 +1,1 @@
+[["CMA-ES korr. | lam=17 | s0=0.3 | int=1", "Sum of Diff Powers", 0], ["CMA-ES korr. | lam=17 | s0=0.3 | int=1", "Ackley", 0], ["DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto", "Sum of Diff Powers", 0], ["DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto", "Ackley", 0]]
