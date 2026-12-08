@@ -47,8 +47,14 @@ Rang und Toleranz gibt es nur in DLR. Sie werden gegen den vollen Rang
    ändern. Varianten nur als Kopie in `variants/`, erzeugt durch
    `make_*.py`.
 2. Branch `parameter-study`. Er enthält upstream `9c36985` (v0.0.13) per
-   Merge. Commits nur auf Wunsch, nie auf `master`. Nie nach `upstream`
-   pushen (Push-URL ist gesperrt), nie force-pushen.
+   Merge. Commits nur auf Wunsch, nie auf `master`. Pushen nur nach
+   `origin` (Fork github.com/entuuu/seamaze), nie nach `upstream`
+   (github.com/pyanno4rt/seamaze), nie force-pushen. Die Push-URL von
+   `upstream` ist gesperrt; das ist eine lokale Git-Einstellung und muss
+   **auf jedem Rechner** gesetzt sein:
+   `git remote set-url --push upstream no_push`. Prüfen mit
+   `git remote -v`: Die Zeile `upstream ... (push)` muss `no_push` zeigen.
+   Auf dem Laptop (i5-10210U) fehlte sie bis 01.12.2026.
 3. **CMA-ES-Bezug ist die Bibliotheks-`CMAES`.** Sie enthält seit `ec782a1` die
    Korrektur des $p_\sigma$-Pfads (Hansen, arXiv:1604.00772, Gl. (31)) und ist
    bitgleich mit der früheren Kopie (`archiv_9c36985/variants/`). Das Label

@@ -40,7 +40,7 @@ Available benchmark functions are:
 """
 
 # Enter the function name
-name = 'Sphere'
+name = 'Bent-Cigar'
 
 # Enter the problem dimensionality
 ndim = 100
