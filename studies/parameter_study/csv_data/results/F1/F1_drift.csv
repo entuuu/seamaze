@@ -1,0 +1,2 @@
+group,label,function,n,seed,pop,s0,sigma0,success,f_best,iterations,evals,budget,final_rank,mean_rank,max_rank,mean_interval,final_sigma,wall_time,time_per_iter_ms,stop,warmup,measured_iters,iter_ms_median,iter_ms_mean
+F1,CMA-ES korr. | lam=21 | s0=0.3 | int=1 | it=330,Sphere,300,0,21,0.3,3.0,0,25.150296868683043,330,6930,9000000,300,300.0,300,1.0,0.16269359951023404,5.035229800036177,15.258272121321749,MAX_ITER_REACHED,30,300,14.359549968503416,14.76404233292366
