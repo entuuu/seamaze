@@ -572,6 +572,9 @@ def run_single(task, trace=None, callback=None):
     # Stage F: per-iteration timing after `warmup` iterations
     warmup = kwargs.pop('_warmup', None)
     kwargs.pop('_seeds', None)
+    # Tuning study, stage T1b: offset of the solver RNG seeds only; the
+    # start point still follows `seed` (absent = 0, runs unchanged)
+    rng_seed = seed + kwargs.pop('_rng_offset', 0)
 
     problem = FUNCTIONS[fname](n)
     if hasattr(problem, 'reseed'):
@@ -581,8 +584,8 @@ def run_single(task, trace=None, callback=None):
     sigma0 = s0 * width
 
     # Seed all RNGs used by the solver (own RNG, global numpy, numba)
-    np.random.seed(seed)
-    _seed_numba(seed)
+    np.random.seed(rng_seed)
+    _seed_numba(rng_seed)
     x0 = np.random.default_rng(10_000 + seed).uniform(lower, upper)
 
     pop = kwargs.get('number_of_individuals') or default_pop(n)
@@ -611,7 +614,7 @@ def run_single(task, trace=None, callback=None):
         sigma_threshold=over.get('sigma_threshold', 1e-14),
         min_log_level='critical',
         callback=cb,
-        random_state=seed,
+        random_state=rng_seed,
         **kwargs)
     if callback is not None and hasattr(callback, 'attach'):
         callback.attach(solver)

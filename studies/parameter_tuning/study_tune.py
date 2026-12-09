@@ -40,6 +40,7 @@ study.FUNCTIONS.setdefault('Sum of Diff Powers', SumOfDiffPowers)
 study.FUNCTIONS.setdefault('Ackley', Ackley)
 
 BUDGET_TUNE = 1e4          # evaluation budget factor in T1/T2 (x n)
+RNG_OFFSET = 1000          # solver RNG seed offset per dummy level (T1b)
 
 # label -> parameter point (for the CSV columns, filled when configurations
 # are built in the main process)
@@ -47,10 +48,13 @@ POINTS = {}
 
 
 def tune(group, point, funcs, budget_factor=BUDGET_TUNE, lam=LAM0,
-         n=NDIM, s0=S0_DEFAULT):
+         n=NDIM, s0=S0_DEFAULT, dummy_rng=False):
     """DLR-CMA-ES (adaptive rank, adaptive interval) on dlr_variant_tune
     with the parameters of `point`. budget_factor=None: full budget of
-    study.py (3e4 n)."""
+    study.py (3e4 n). dummy_rng=True: the dummy level D offsets the solver
+    RNG seeds by RNG_OFFSET * D (start point unchanged), so a dummy step
+    measures pure seed noise (stage T1b); D = 0 gives the runs and label
+    of stage T1."""
     kw = {'_solver': 'dlr_tune', 'number_of_individuals': lam,
           **space.to_kwargs(point)}
     btxt = 'full' if budget_factor is None else f'{budget_factor:g}n'
@@ -58,6 +62,9 @@ def tune(group, point, funcs, budget_factor=BUDGET_TUNE, lam=LAM0,
         kw['maximum_iterations'] = ceil(budget_factor * n / lam)
     label = (f'DLR-tune | lam={lam} | s0={s0:g} | B={btxt} | '
              f'{space.short(point)}')
+    if dummy_rng and point['dummy']:
+        kw['_rng_offset'] = RNG_OFFSET * int(point['dummy'])
+        label += f' | rng+{kw["_rng_offset"]}'
     POINTS[label] = dict(point)
     return (group, label, kw, s0, funcs)
 
@@ -118,6 +125,18 @@ def stageT1_configs():
     return cfgs
 
 
+def stageT1b_configs():
+    """T1 design points with dummy level D != 0, rerun with the solver RNG
+    offset by the dummy (PLAN.md, section 10, T1b). In T1 the dummy did not
+    reach the solver, so a dummy step repeated identical runs and its
+    effect was exactly 0. Points with D = 0 are unchanged and taken from
+    T1."""
+    pts = [space.point_from_index(idx)
+           for tr in t1_design()['trajectories'] for idx in tr['points']]
+    return [tune('T1b', p, SMOOTH, dummy_rng=True) for p in pts
+            if p['dummy']]
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
@@ -125,7 +144,8 @@ SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
 # stage: (configurations, seeds (list, or dict function -> list), n)
 STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T0h': (stageT0h_configs, [0], NDIM),
-          'T1': (stageT1_configs, SEEDS_T1, NDIM)}
+          'T1': (stageT1_configs, SEEDS_T1, NDIM),
+          'T1b': (stageT1b_configs, SEEDS_T1, NDIM)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0}
