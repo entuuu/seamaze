@@ -137,6 +137,35 @@ def stageT1b_configs():
             if p['dummy']]
 
 
+# %% T2 (PLAN.md, section 6 and 10): racing over kappa, quantile and the
+# coupled learning-rate factors f_u = f1u = fmuu, g = g1 = gmu (user
+# decision 09.12.2026); the other parameters stay at the library defaults
+
+T2_GRID = {'f_u': (2.52, 6.35, 16.0), 'g': (1.0, 2.52, 6.35),
+           'kappa': (0.0, 0.5, 1.0), 'quant': (0.95, 0.99)}
+T2_EXTRA = [{'f_u': 1.0, 'g': 1.0, 'kappa': 1.0, 'quant': 0.95},  # library
+            {'f_u': 1.0, 'g': 64.0, 'kappa': 1.0, 'quant': 0.95}]  # L5 f_d=64
+T2_SEED0 = 110             # round i (from 1) runs seed T2_SEED0 + i - 1
+
+
+def t2_point(f_u, g, kappa, quant):
+    p = space.default_point()
+    p.update({'f1u': f_u, 'fmuu': f_u, 'g1': g, 'gmu': g, 'kappa': kappa,
+              'quant': quant})
+    return p
+
+
+def stageT2_configs():
+    """Racing candidates (grid + library default + L5 point) and the CMA-ES
+    reference (interval 1), budget 1e4 n. The library default comes first
+    (race.py keeps it as the reference for the constraint)."""
+    from itertools import product
+    pts = [t2_point(**c) for c in T2_EXTRA]
+    pts += [t2_point(*v) for v in product(*T2_GRID.values())]
+    cfgs = [tune('T2', p, SMOOTH) for p in pts]
+    return cfgs, with_budget(cma('T2', SMOOTH))
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
