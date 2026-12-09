@@ -1,0 +1,115 @@
+== T2: Racing, n = 100, lambda = 17, Budget 1e4 n, Seeds 110-119 ==
+Läufe: 2220; Stop-Gründe:
+stop
+FITNESS_BELOW_THRESH     1916
+EXCEPTION LinAlgError     140
+MAX_COND_NUM_EXCEEDED      80
+SIGMA_BELOW_THRESH         78
+MAX_ITER_REACHED            6
+
+-- Runden --
+Runde  1: 56 Kandidaten, kein Test
+Runde  2: 56 Kandidaten, kein Test
+Runde  3: 56 Kandidaten, Friedman  162.6, p = 1.4e-12, KD = 235, heraus 18, geschützt 3, Standard wäre heraus: True
+Runde  4: 38 Kandidaten, Friedman   53.5, p = 0.039, KD = 194, heraus  0, geschützt 1, Standard wäre heraus: False
+Runde  5: 38 Kandidaten, Friedman   68.8, p = 0.0012, KD = 214, heraus 11, geschützt 3, Standard wäre heraus: True
+Runde  6: 27 Kandidaten, Friedman   52.4, p = 0.0016, KD = 166, heraus  4, geschützt 3, Standard wäre heraus: True
+Runde  7: 23 Kandidaten, Friedman   51.0, p = 0.00043, KD = 151, heraus  0, geschützt 3, Standard wäre heraus: True
+Runde  8: 23 Kandidaten, Friedman   59.8, p = 2.4e-05, KD = 160, heraus  1, geschützt 3, Standard wäre heraus: True
+Runde  9: 22 Kandidaten, Friedman   65.9, p = 1.6e-06, KD = 163, heraus  1, geschützt 3, Standard wäre heraus: True
+Runde 10: 21 Kandidaten, Friedman   77.0, p = 1.3e-08, KD = 162, heraus  4, geschützt 3, Standard wäre heraus: True
+
+-- Überlebende, alle 10 Runden (60 Läufe je Kandidat) --
+geomq: geometrisches Mittel von q (gekappt bei 10); ok_std: Nebenbedingung gegen den Standard
+                                 geomq  max_q  ok_std    k/N  crash  q_Sphere  q_Bent-Cigar  q_Discus  q_Ellipsoid  q_Rotated Ellipsoid  q_Rosenbrock
+f_u=16 g=2.52 k=1 q=0.99          0.61   6.59   False  59/60      0      0.94          0.70      0.19         0.10                 6.59          0.61
+f_u=16 g=2.52 k=1 q=0.95          0.62   6.46   False  58/60      0      0.93          0.69      0.18         0.10                 6.46          0.73
+f_u=16 g=1 k=0.5 q=0.95           0.65   4.95    True  59/60      0      0.97          0.76      0.21         0.17                 4.95          0.59
+f_u=16 g=1 k=0 q=0.95             0.65   4.95    True  59/60      0      0.97          0.76      0.21         0.17                 4.95          0.59
+f_u=16 g=1 k=0 q=0.99             0.66   5.05    True  59/60      0      0.97          0.76      0.21         0.17                 5.05          0.61
+f_u=6.35 g=6.35 k=0 q=0.99        0.69 299.40   False  46/60     10      0.99          0.67      0.18         0.08               299.40          1.14
+f_u=6.35 g=6.35 k=0.5 q=0.99      0.69 299.40   False  46/60     10      0.99          0.67      0.18         0.08               299.40          1.14
+f_u=6.35 g=6.35 k=0 q=0.95        0.71 299.40   False  45/60     10      0.98          0.66      0.18         0.08               299.40          1.40
+f_u=6.35 g=6.35 k=0.5 q=0.95      0.72 299.40   False  45/60     10      0.98          0.66      0.18         0.08               299.40          1.40
+f_u=16 g=2.52 k=0.5 q=0.95        0.93 299.40   False  41/60     10      0.93          0.69      0.18         0.08               299.40          6.43
+f_u=16 g=6.35 k=1 q=0.99          0.93 299.40   False  41/60     10      0.98          0.66      0.17         0.08               299.40          7.33
+f_u=1 g=64 k=1 q=0.95 [L5]        0.96 299.40   False  40/60      1      0.94          0.60      0.16         0.09               299.40         51.72
+f_u=16 g=6.35 k=0.5 q=0.99        0.97 299.40   False  40/60     10      0.98          0.66      0.17         0.07               299.40         51.72
+f_u=16 g=6.35 k=0 q=0.99          0.97 299.40   False  40/60     10      0.98          0.66      0.17         0.07               299.40         51.72
+f_u=16 g=6.35 k=0.5 q=0.95        0.97 299.40   False  40/60     10      0.98          0.67      0.17         0.07               299.40         51.72
+f_u=16 g=6.35 k=0 q=0.95          0.97 299.40   False  40/60     10      0.98          0.67      0.17         0.07               299.40         51.72
+f_u=1 g=1 k=1 q=0.95 [Standard]   1.60   5.40    True  59/60      0      1.01          0.99      0.98         1.60                 5.40          1.98
+
+-- k/N je Funktion (Überlebende) --
+function                        Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+f_u=16 g=2.52 k=1 q=0.99         10/10      10/10  10/10     10/10             10/10       9/10
+f_u=16 g=2.52 k=1 q=0.95         10/10      10/10  10/10     10/10             10/10       8/10
+f_u=16 g=1 k=0.5 q=0.95          10/10      10/10  10/10     10/10             10/10       9/10
+f_u=16 g=1 k=0 q=0.95            10/10      10/10  10/10     10/10             10/10       9/10
+f_u=16 g=1 k=0 q=0.99            10/10      10/10  10/10     10/10             10/10       9/10
+f_u=6.35 g=6.35 k=0 q=0.99       10/10      10/10  10/10     10/10              0/10       6/10
+f_u=6.35 g=6.35 k=0.5 q=0.99     10/10      10/10  10/10     10/10              0/10       6/10
+f_u=6.35 g=6.35 k=0 q=0.95       10/10      10/10  10/10     10/10              0/10       5/10
+f_u=6.35 g=6.35 k=0.5 q=0.95     10/10      10/10  10/10     10/10              0/10       5/10
+f_u=16 g=2.52 k=0.5 q=0.95       10/10      10/10  10/10     10/10              0/10       1/10
+f_u=16 g=6.35 k=1 q=0.99         10/10      10/10  10/10     10/10              0/10       1/10
+f_u=1 g=64 k=1 q=0.95 [L5]       10/10      10/10  10/10     10/10              0/10       0/10
+f_u=16 g=6.35 k=0.5 q=0.99       10/10      10/10  10/10     10/10              0/10       0/10
+f_u=16 g=6.35 k=0 q=0.99         10/10      10/10  10/10     10/10              0/10       0/10
+f_u=16 g=6.35 k=0.5 q=0.95       10/10      10/10  10/10     10/10              0/10       0/10
+f_u=16 g=6.35 k=0 q=0.95         10/10      10/10  10/10     10/10              0/10       0/10
+f_u=1 g=1 k=1 q=0.95 [Standard]  10/10      10/10  10/10     10/10             10/10       9/10
+
+Wahl nach Abschnitt 5 (bestes geom. Mittel unter Nebenbedingung): f_u=16 g=1 k=0.5 q=0.95
+Überlebende mit Nebenbedingung: 3 von 16
+
+-- Preis der Robustheit (Seeds 110-112, alle 56 Kandidaten) --
+                              bester Kandidat  ERT bester  ERT Wahl  ERT Standard  ERT CMA-ES  Preis bester ausgeschieden in Runde
+Sphere               f_u=16 g=2.52 k=0 q=0.95    1.11e+04  1.15e+04      1.19e+04    1.19e+04   1.04                            10
+Bent-Cigar         f_u=1 g=64 k=1 q=0.95 [L5]    2.23e+04  2.81e+04      3.64e+04    3.72e+04   1.26                             -
+Discus               f_u=16 g=6.35 k=1 q=0.95    1.49e+04  1.84e+04      8.66e+04    8.91e+04   1.23                             3
+Ellipsoid            f_u=16 g=6.35 k=0 q=0.99    2.23e+04  5.33e+04      4.72e+05    3.02e+05    2.4                             -
+Rotated Ellipsoid     f_u=2.52 g=1 k=0 q=0.95    3.19e+05  3.37e+05      3.74e+05    6.72e+04   1.06                             3
+Rosenbrock            f_u=6.35 g=1 k=0 q=0.99    2.12e+05  4.09e+05      6.49e+05    3.98e+05   1.93                             5
+Preis > 1,5 ("keine gemeinsame Einstellung"): Ellipsoid, Rosenbrock
+
+-- Ausgeschieden (Runde) --
+  R 3  f_u=16 g=6.35 k=1 q=0.95
+  R 3  f_u=2.52 g=1 k=0 q=0.95
+  R 3  f_u=2.52 g=1 k=0 q=0.99
+  R 3  f_u=2.52 g=1 k=0.5 q=0.95
+  R 3  f_u=2.52 g=1 k=0.5 q=0.99
+  R 3  f_u=2.52 g=1 k=1 q=0.95
+  R 3  f_u=2.52 g=1 k=1 q=0.99
+  R 3  f_u=2.52 g=2.52 k=0 q=0.95
+  R 3  f_u=2.52 g=2.52 k=0 q=0.99
+  R 3  f_u=2.52 g=2.52 k=0.5 q=0.95
+  R 3  f_u=2.52 g=2.52 k=0.5 q=0.99
+  R 3  f_u=2.52 g=2.52 k=1 q=0.95
+  R 3  f_u=2.52 g=2.52 k=1 q=0.99
+  R 3  f_u=6.35 g=1 k=0 q=0.95
+  R 3  f_u=6.35 g=1 k=0.5 q=0.95
+  R 3  f_u=6.35 g=1 k=0.5 q=0.99
+  R 3  f_u=6.35 g=1 k=1 q=0.95
+  R 3  f_u=6.35 g=1 k=1 q=0.99
+  R 5  f_u=16 g=1 k=0.5 q=0.99
+  R 5  f_u=16 g=1 k=1 q=0.95
+  R 5  f_u=16 g=1 k=1 q=0.99
+  R 5  f_u=2.52 g=6.35 k=0 q=0.99
+  R 5  f_u=2.52 g=6.35 k=0.5 q=0.99
+  R 5  f_u=2.52 g=6.35 k=1 q=0.95
+  R 5  f_u=2.52 g=6.35 k=1 q=0.99
+  R 5  f_u=6.35 g=1 k=0 q=0.99
+  R 5  f_u=6.35 g=2.52 k=0.5 q=0.95
+  R 5  f_u=6.35 g=2.52 k=1 q=0.95
+  R 5  f_u=6.35 g=2.52 k=1 q=0.99
+  R 6  f_u=2.52 g=6.35 k=0.5 q=0.95
+  R 6  f_u=6.35 g=2.52 k=0 q=0.95
+  R 6  f_u=6.35 g=2.52 k=0 q=0.99
+  R 6  f_u=6.35 g=2.52 k=0.5 q=0.99
+  R 8  f_u=6.35 g=6.35 k=1 q=0.99
+  R 9  f_u=2.52 g=6.35 k=0 q=0.95
+  R10  f_u=16 g=2.52 k=0 q=0.95
+  R10  f_u=16 g=2.52 k=0 q=0.99
+  R10  f_u=16 g=2.52 k=0.5 q=0.99
+  R10  f_u=6.35 g=6.35 k=1 q=0.95

@@ -617,3 +617,93 @@ Faktoren $f_u = f_{1u} = f_{\mu u}$ und $g = g_1 = g_\mu$. Toleranz,
 Bootstrap-Größe und Hysterese bleiben auf dem Standard. Preis: $c_1$ und
 $c_\mu$ werden nicht getrennt gestimmt, obwohl sie auf verschiedenen
 Funktionen wirken (`T1_functions.png`).
+
+### T2 gebaut und gestartet (09.12.2026, Ryzen, 5 Prozesse)
+
+- Kandidaten (`study_tune.stageT2_configs`): Gitter $f_u \in \{2{,}52;\
+  6{,}35;\ 16\}$, $g \in \{1;\ 2{,}52;\ 6{,}35\}$, $\kappa \in \{0;\
+  0{,}5;\ 1\}$, Quantil $\in \{0{,}95;\ 0{,}99\}$ (54 Punkte; $f = 16$
+  aus L1 ist darin), dazu Bibliotheksstandard und L5 ($f_u = 1$,
+  $g = 64$): 56 Kandidaten. $g = 16$ fehlt, weil $g_1 = 16$ in T1 zu 19 %
+  abstürzte. Übrige Parameter auf dem Standard. CMA-ES (Intervall 1) läuft
+  jede Runde als Referenz mit.
+- `race.py`: Runde $i$ = Seed $109 + i$ auf allen sechs Funktionen, Budget
+  $10^4 n$. Wert je Lauf $\log_{10}$ Evaluierungen, Fehlschlag
+  $\log_{10}$ Budget $+ 1$ (alle Fehlschläge gleich, hinter jedem Erfolg).
+  Ab Runde 3 Friedman-Test, $\alpha = 0{,}01$, Nachtest nach Conover
+  (kritische Differenz der Rangsummen, wie F-Race). Nie heraus: der
+  Bibliotheksstandard (Referenz der Nebenbedingung) und die drei besten
+  Kandidaten nach geometrischem Mittel von $q$ unter denen, die die
+  Nebenbedingung erfüllen. Ende bei $\le 5$ Kandidaten (ohne Standard)
+  oder nach 10 Runden. Entscheidungen nur aus der CSV, also fortsetzbar;
+  Protokoll `results/T2/T2_race.json`. Selbsttest mit künstlichen Daten
+  bestanden (Scheiternde heraus, Standard und Geschützte bleiben).
+- Umfang `[conjecture]`: Runde 1–3 je 342 Läufe, insgesamt etwa
+  1500–2500 Läufe, 2–4 h.
+
+### T2b (geplant 09.12.2026): Nachprüfung der übrigen Parameter
+
+Auftrag des Nutzers (09.12.2026): nach T2 die Parameter prüfen, die nicht
+im Racing waren, auch die der Parameterstudie (Stufen A–E). Methode:
+**einer nach dem anderen** um den Sieger von T2 (bei mehreren
+gleichwertigen Siegern um die besten zwei). Das ist eine Prüfung, ob der
+Sieger dort noch etwas verschenkt oder empfindlich wird, kein zweites
+Tuning.
+
+| Parameter | Herkunft | Stufen (Standard fett) | Warum prüfen |
+|---|---|---|---|
+| Energietoleranz | T1 grenzwertig, PS Stufe D | 0,001; **0,01**; 0,1; 0,3 | stärkster Hebel auf Rang und Rechenzeit; laut D kein Wert für alle Funktionen |
+| Hysterese ab | T1 grenzwertig | 1; **2**; 4; 10 | wirkt in T1 fast nur auf dem Ellipsoid |
+| Rang (fest statt adaptiv) | PS Stufe A | $r = 1$; voller Rang; adaptiv | wie viel kostet die Rangwahl mit den neuen Lernraten noch (Ursache (b))? |
+| Start-Schrittweite $\sigma_0$ | PS Stufe C | 0,1; **0,3**; 1,0 | größere Lernraten und $\kappa$ könnten die Empfindlichkeit ändern |
+| Populationsgröße $\lambda$ | PS Stufe B | **17**; 34 | trägt der Gewinn bei größerer Population? ($\lambda = 68$ folgt in T3b) |
+| Update-Intervall | PS Stufe E | – | steckt als $\kappa$ schon in T2 |
+| Bootstrap-Größe, Hysterese auf | T1 im Rauschen | – | nicht geprüft |
+
+- CMA-ES läuft für $\sigma_0$ und $\lambda$ mit derselben Einstellung mit
+  (sonst ist $q$ nicht definiert); DLR Standard ebenso, für die
+  Nebenbedingung.
+- Seeds 120–122, Rosenbrock 120–125 (neu, nicht in T1/T2), Budget
+  $10^4 n$, sechs Trainingsfunktionen. Zusätzlich zur Hauptgröße die
+  Modellzeit (Rang × Iterationen aus F1), vor allem für die Toleranz.
+- Umfang `[conjecture]`: je Sieger etwa 11 Varianten + Sieger + DLR
+  Standard + 3 CMA-ES-Referenzen, je 21 Läufe: etwa 340 Läufe, 1–1,5 h;
+  bei zwei Siegern das Doppelte. Genaue Zahl und Dauer nach T2, Start
+  erst nach OK.
+- Entscheidungsregel: Ein Parameter wird nachträglich geändert, wenn eine
+  Stufe das geometrische Mittel von $q$ um mehr als den Faktor 1,15
+  verbessert und die Nebenbedingung hält; sonst bleibt der Standard.
+
+### T2 gerechnet (09.12.2026, Ryzen, 5 Prozesse)
+
+2220 Läufe, 7228 s, 10 Runden (Seeds 110–119). Stop-Gründe: Ziel 1916,
+`EXCEPTION LinAlgError` 140 (alle Rotated Ellipsoid), Kondition 80,
+$\sigma$ 78, Budget 6. Tabelle `results/T2/T2_table.txt`, Bild
+`T2_survivors.png`, Protokoll `T2_race.json` `[numerical]`.
+
+- Das Racing verdichtet nicht auf $\le 5$: 16 Kandidaten + Standard
+  überleben. Ursache: Rangsummen bestrafen Fehlschläge kaum. 11 Überlebende
+  lösen den Rotated Ellipsoid in 0/10 Läufen, sind aber auf den anderen
+  Funktionen so schnell, dass sie nicht signifikant zurückfallen. Genau
+  dafür entscheidet am Ende das Maß aus Abschnitt 5.
+- **Wahl** (bestes geometrisches Mittel unter der Nebenbedingung; nur 3
+  Überlebende erfüllen sie): $f_u = 16$, $g = 1$, Quantil 0,95,
+  $\kappa = 0$ bzw. 0,5 (bitweise gleiche Läufe: Rang $\le 13$, beide
+  ergeben Intervall 1). Geometrisches Mittel $q = 0{,}65$ (Standard 1,60).
+  Je Funktion $q$: Sphere 0,97, Bent-Cigar 0,76, Discus 0,21, Ellipsoid
+  0,17, Rotated Ellipsoid 4,95 (Standard 5,40), Rosenbrock 0,59 (1,98);
+  59/60 gelöst wie der Standard. Das ist der einheitliche Faktor 16 aus L1,
+  aber mit Update in jeder Generation; L1 selbst ($\kappa = 1$) schied in
+  Runde 5 aus.
+- Quantil 0,95 und 0,99 liegen bei $g = 1$ praktisch gleich.
+- $g \ge 6{,}35$ und $f_u = 16, g = 2{,}52, \kappa = 0{,}5$ lösen den Rotated
+  Ellipsoid nie (Abstürze oder Budget); $f_u = 16, g = 2{,}52, \kappa = 1$
+  dagegen 10/10, verfehlt die Nebenbedingung aber knapp (Rotated
+  Ellipsoid $q = 6{,}6$ gegen 5,4).
+- **Preis der Robustheit** (Seeds 110–112, alle 56): Sphere 1,04,
+  Bent-Cigar 1,26, Discus 1,23, Rotated Ellipsoid 1,06, **Ellipsoid 2,4**,
+  **Rosenbrock 1,93**. Auf Ellipsoid und Rosenbrock gibt es also keine
+  gemeinsame Einstellung (Abschnitt 1); die jeweils besten Kandidaten
+  scheitern auf dem Rotated Ellipsoid.
+- Rang und Zeit der Wahl gegenüber dem Standard (Mittel über Seeds):
+  Ellipsoid mittlerer Rang 5,2 statt 19,2, Wandzeit 5,9 s statt 127 s.
