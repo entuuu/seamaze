@@ -1,0 +1,158 @@
+== T1: Morris-Screening, n = 100, lambda = 17, Budget 1e4 n ==
+Punkte mit D = 0 und Referenzen aus T1, Punkte mit D != 0 aus T1b (Dummy versetzt die RNG-Seeds des Lösers um 1000 D)
+Läufe: 1372, Konfigurationen: 98 (Design-Punkte: 96 + DLR Standard + CMA-ES)
+Stop-Gründe:
+stop
+FITNESS_BELOW_THRESH     1142
+EXCEPTION LinAlgError      79
+SIGMA_BELOW_THRESH         64
+MAX_COND_NUM_EXCEEDED      56
+MAX_ITER_REACHED           31
+Läufe am Sicherheitsnetz WALL_CAP: 0 (Konfiguration, Funktion)
+
+-- Referenzen (dieselben Seeds, Budget 1e4 n) --
+                   ERT CMA-ES  ERT DLR Std  q DLR Std k/N DLR Std
+Sphere              1.164e+04    1.192e+04      1.023         2/2
+Bent-Cigar          3.726e+04    3.712e+04     0.9961         2/2
+Discus              8.922e+04    8.696e+04     0.9747         2/2
+Ellipsoid           3.003e+05    4.582e+05      1.526         2/2
+Rotated Ellipsoid   6.711e+04    3.522e+05      5.249         2/2
+Rosenbrock          3.932e+05    9.966e+05      2.535         3/4
+DLR Standard: geom. Mittel q = 1.650 (gekappt), Erfolgsquote 0.93
+
+-- Hauptgröße: mean_f min(log10 q_f, 1), Effekt je Schritt (+2 Stufen) --
+mu: vorzeichenbehaftet (> 0: höherer Wert macht schlechter); lo/hi: 95-%-Bootstrap-KI von mu* über die 8 Pfade
+          mu  mustar  sigma    lo    hi  dropped   Einstufung
+gmu    0.046   0.117  0.149 0.059 0.177        0      wirksam
+fmuu  -0.008   0.115  0.133 0.080 0.145        0      wirksam
+f1u   -0.044   0.102  0.131 0.052 0.161        0      wirksam
+g1    -0.018   0.082  0.094 0.056 0.108        0      wirksam
+kappa  0.049   0.081  0.090 0.043 0.119        0      wirksam
+pdown  0.026   0.069  0.129 0.014 0.147        0  grenzwertig
+quant -0.037   0.053  0.082 0.016 0.104        0  grenzwertig
+tol    0.001   0.045  0.058 0.023 0.065        0  grenzwertig
+bsize  0.010   0.023  0.040 0.007 0.047        0            -
+dummy -0.001   0.016  0.026 0.005 0.028        0        Dummy
+pup   -0.007   0.010  0.015 0.004 0.020        0            -
+
+-- Gegenprobe Regression (Haupteffekte, 96 Punkte, R^2 = 0.38), Koeffizient je +2 Stufen --
+        coef    se      t   mu*     mu
+quant -0.069 0.019 -3.666 0.053 -0.037
+kappa  0.063 0.015  4.285 0.081  0.049
+dummy  0.041 0.018  2.253 0.016 -0.001
+bsize -0.027 0.018 -1.505 0.023  0.010
+tol    0.022 0.018  1.207 0.045  0.001
+pdown  0.014 0.016  0.880 0.069  0.026
+g1    -0.013 0.019 -0.693 0.082 -0.018
+gmu   -0.012 0.018 -0.693 0.117  0.046
+fmuu  -0.006 0.018 -0.322 0.115 -0.008
+pup   -0.002 0.015 -0.116 0.010 -0.007
+f1u   -0.001 0.019 -0.080 0.102 -0.044
+Spearman (mu*, |coef|) über die 10 Parameter: rho = -0.36 (p = 0.310)
+Reihenfolge mu*:   gmu > fmuu > f1u > g1 > kappa > pdown > quant > tol > bsize > pup
+Reihenfolge |coef|: quant > kappa > bsize > tol > pdown > g1 > gmu > fmuu > pup > f1u
+
+-- Erfolgsquote k/N (alle 14 Läufe je Konfiguration) --
+mu < 0: höherer Wert senkt die Erfolgsquote
+          mu  mustar  sigma    lo    hi  dropped   Einstufung
+gmu   -0.143   0.161  0.198 0.054 0.286        0      wirksam
+f1u   -0.054   0.125  0.182 0.045 0.223        0  grenzwertig
+fmuu  -0.027   0.116  0.166 0.045 0.196        0      wirksam
+g1    -0.098   0.098  0.132 0.018 0.196        0  grenzwertig
+tol   -0.045   0.080  0.085 0.054 0.107        0      wirksam
+kappa  0.080   0.080  0.097 0.018 0.143        0  grenzwertig
+quant  0.054   0.071  0.106 0.018 0.143        0  grenzwertig
+pdown -0.009   0.062  0.104 0.018 0.116        0  grenzwertig
+bsize  0.027   0.027  0.053 0.000 0.063        0            -
+pup    0.018   0.018  0.033 0.000 0.045        0            -
+dummy  0.000   0.018  0.038 0.000 0.045        0        Dummy
+
+-- Mittlerer Rang (Mittel über Funktionen) --
+         mu  mustar  sigma   lo    hi  dropped   Einstufung
+tol   -8.91    8.91   4.71 5.73 11.82        0      wirksam
+fmuu  -4.18    4.18   5.11 1.30  7.81        0      wirksam
+f1u    2.21    2.21   2.50 0.76  3.94        0  grenzwertig
+g1    -0.25    1.44   2.08 0.59  2.43        0  grenzwertig
+kappa -0.52    1.20   1.87 0.37  2.23        0  grenzwertig
+pdown  0.87    0.87   0.87 0.34  1.44        0  grenzwertig
+gmu    0.43    0.81   1.23 0.28  1.53        0  grenzwertig
+pup   -0.54    0.54   0.40 0.30  0.80        0            -
+dummy  0.35    0.35   0.64 0.08  0.81        0        Dummy
+quant -0.26    0.29   0.57 0.06  0.69        0            -
+bsize -0.13    0.17   0.26 0.04  0.34        0            -
+
+-- mu* je Funktion auf log10 q (* = KI über Dummy-KI) --
+       Sphere Bent-Cigar  Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+f1u    0.024*     0.075*  0.064*    0.143*            0.097*      0.389
+fmuu   0.041*      0.016  0.139*    0.363*              0.1*     0.408*
+g1     0.018*     0.054*  0.092*    0.324*            0.109*      0.331
+gmu    0.038*      0.018  0.098*    0.397*            0.081*      0.379
+tol     0.002      0.014  0.032*    0.108*            0.105*      0.226
+quant   0.011       0.01   0.013     0.022              0.04      0.264
+bsize   0.009      0.021   0.004     0.019             0.031      0.134
+pup     0.004       0.01   0.008      0.02             0.015      0.037
+pdown   0.011      0.011   0.012     0.263             0.013      0.166
+kappa   0.014      0.008  0.072*    0.449*             0.049      0.319
+dummy   0.005      0.011   0.005     0.014             0.016      0.077
+-- mu je Funktion auf log10 q (Vorzeichen) --
+       Sphere  Bent-Cigar  Discus  Ellipsoid  Rotated Ellipsoid  Rosenbrock
+f1u    -0.024      -0.075  -0.056     -0.143             +0.035      -0.001
+fmuu   +0.031      +0.005  -0.132     +0.096             +0.066      -0.117
+g1     -0.015      -0.051  -0.089     -0.286             +0.102      +0.228
+gmu    +0.033      +0.011  -0.098     +0.078             +0.044      +0.205
+tol    -0.000      -0.008  -0.031     -0.089             +0.105      +0.032
+quant  +0.006      +0.004  +0.004     +0.009             -0.038      -0.210
+bsize  +0.006      +0.003  -0.002     -0.001             -0.025      +0.080
+pup    -0.003      +0.002  +0.000     -0.014             +0.008      -0.035
+pdown  -0.006      -0.001  +0.008     +0.254             -0.010      -0.089
+kappa  -0.008      -0.002  +0.072     +0.449             -0.000      -0.215
+dummy  -0.000      -0.006  -0.001     +0.004             -0.008      +0.007
+-- mu* je Funktion auf k/N --
+       Sphere  Bent-Cigar  Discus  Ellipsoid  Rotated Ellipsoid  Rosenbrock
+f1u     0.000       0.000   0.000      0.000              0.375       0.250
+fmuu    0.000       0.000   0.000      0.125              0.250       0.281
+g1      0.000       0.000   0.000      0.062              0.250       0.188
+gmu     0.000       0.000   0.000      0.125              0.438       0.281
+tol     0.000       0.000   0.000      0.000              0.312       0.188
+quant   0.000       0.000   0.000      0.000              0.188       0.156
+bsize   0.000       0.000   0.000      0.000              0.188       0.062
+pup     0.000       0.000   0.000      0.000              0.062       0.031
+pdown   0.000       0.000   0.000      0.125              0.062       0.125
+kappa   0.000       0.000   0.000      0.062              0.125       0.250
+dummy   0.000       0.000   0.000      0.000              0.000       0.062
+
+-- Anteil EXCEPTION-Läufe je Stufe (Design-Punkte) --
+       Stufe 0  Stufe 1  Stufe 2  Stufe 3
+f1u      0.000    0.066    0.056    0.118
+fmuu     0.103    0.014    0.079    0.061
+g1       0.000    0.030    0.097    0.190
+gmu      0.080    0.021    0.068    0.038
+tol      0.009    0.058    0.057    0.117
+quant    0.094    0.018    0.084    0.039
+bsize    0.079    0.038    0.093    0.024
+pup      0.127    0.044    0.112    0.009
+pdown    0.092    0.050    0.006    0.078
+kappa    0.021    0.079    0.077    0.082
+dummy    0.019    0.109    0.033    0.062
+
+-- Effektiver Bootstrap-Index floor(q (b-1)) (effektives Quantil) --
+          q=0.5     q=0.75      q=0.9     q=0.99
+b=8    3 (0.43)   5 (0.71)   6 (0.86)   6 (0.86)
+b=16   7 (0.47)  11 (0.73)  13 (0.87)  14 (0.93)
+b=32  15 (0.48)  23 (0.74)  27 (0.87)  30 (0.97)
+b=64  31 (0.49)  47 (0.75)  56 (0.89)  62 (0.98)
+
+-- Beste Design-Punkte nach Hauptgröße (nur Hinweis: 2 Seeds, Rosenbrock 4) --
+ok_std: Nebenbedingung gegen DLR Standard auf denselben Seeds
+                                                                             gm_q  succ  rank  ok_std  q_Sphere  q_Bent-Cigar  q_Discus  q_Ellipsoid  q_Rotated Ellipsoid  q_Rosenbrock
+f1u=6.35 fmuu=16 g1=1 gmu=6.35 tol=0.001 q=0.9 bs=8 pu=4 pd=1 k=0 D=2        0.59  1.00  3.53   False      1.22          0.82      0.19         0.11                 5.38          0.38
+f1u=6.35 fmuu=16 g1=1 gmu=6.35 tol=0.001 q=0.9 bs=8 pu=4 pd=7 k=0 D=2        0.59  1.00  5.84    True      1.09          0.87      0.20         0.12                 4.95          0.38
+f1u=6.35 fmuu=6.35 g1=2.52 gmu=16 tol=0.3 q=0.99 bs=16 pu=10 pd=4 k=0 D=1    0.60  0.86  1.81   False      1.07          0.69      0.19         0.09                59.61          0.41
+f1u=6.35 fmuu=6.35 g1=2.52 gmu=2.52 tol=0.3 q=0.99 bs=16 pu=10 pd=4 k=0 D=1  0.65  1.00  1.73   False      0.99          0.66      0.22         0.12                 7.15          0.63
+f1u=6.35 fmuu=6.35 g1=2.52 gmu=2.52 tol=0.3 q=0.99 bs=16 pu=10 pd=4 k=0 D=3  0.65  1.00  1.76   False      0.98          0.69      0.22         0.11                 7.31          0.63
+f1u=16 fmuu=16 g1=1 gmu=16 tol=0.001 q=0.99 bs=16 pu=10 pd=4 k=0.5 D=0       0.67  0.86  3.87   False      1.02          0.82      0.19         0.11                 5.56          0.87
+f1u=2.52 fmuu=16 g1=6.35 gmu=16 tol=0.00669 q=0.5 bs=16 pu=7 pd=7 k=0.5 D=0  0.68  0.86  3.75   False      1.08          0.80      0.18         0.08                 6.52          1.20
+f1u=6.35 fmuu=16 g1=1 gmu=6.35 tol=0.0448 q=0.9 bs=8 pu=4 pd=7 k=0 D=2       0.69  0.86  1.97   False      1.08          0.86      0.19         0.11                19.31          0.54
+f1u=1 fmuu=16 g1=6.35 gmu=1 tol=0.001 q=0.75 bs=16 pu=10 pd=4 k=0 D=3        0.71  1.00  7.73   False      1.01          0.75      0.22         0.15                 7.02          0.76
+f1u=2.52 fmuu=2.52 g1=1 gmu=16 tol=0.3 q=0.9 bs=16 pu=7 pd=7 k=0.5 D=0       0.73  0.93  1.87   False      0.98          0.88      0.18         0.14                 8.26          0.83
+Design-Punkte, die die Nebenbedingung erfüllen: 20 von 97

@@ -106,6 +106,11 @@ Faktor wie in L1.
 **Dummy D:** Er misst den Rauschboden. Seine $\mu^\ast$ und $\sigma$
 entstehen nur aus Seed-Streuung. Ein Parameter gilt in T1 nur dann als
 wirksam bzw. wechselwirkend, wenn er deutlich über dem Dummy liegt.
+**Korrektur (09.12.2026):** In T1 erreichte der Dummy den Löser nicht.
+Bei festen Seeds wiederholte ein Dummy-Schritt bitweise dieselben Läufe,
+sein Effekt war exakt 0. Seit T1b versetzt die Stufe D die RNG-Seeds des
+Lösers um $1000\,D$; der Startpunkt bleibt. Ein Dummy-Schritt misst so
+nur die Streuung des Zufallsstroms (Abschnitt 10, T1b).
 
 **Nicht im Raum** (bewusst fest): Startrang 1, Rangschritt ±1 je Update,
 `low_rank_max_dimension`. Der Rangschritt ist eine strukturelle Regel,
@@ -548,3 +553,67 @@ weg und werden gezählt (Abschnitt 6, T1).
   cd studies\parameter_tuning
   cmd /c "..\..\.venv\Scripts\python.exe run_tune.py T1 5 > results\logs\T1.log 2>&1"
   ```
+
+### T1 gerechnet (08.12.2026, Ryzen 5 2600, 5 Prozesse)
+
+- 1372 Läufe, 98 Konfigurationen, 6656 s (1,9 h; geschätzt 3–5 h).
+  Stop-Gründe: Ziel 1157, `EXCEPTION LinAlgError` 70 (5,1 %; 50 Rotated
+  Ellipsoid, 19 Rosenbrock, 1 Ellipsoid), `SIGMA_BELOW_THRESH` 66,
+  `MAX_COND_NUM_EXCEEDED` 45, Budget 34, Wandzeitgrenze 0 `[numerical]`.
+- Abstürze steigen mit $g_1$ (Stufen 0–3: 0 %, 1,8 %, 9,4 %, 15,5 %) und
+  $f_{1u}$ (0 % bis 11,8 %) `[numerical]`; Ursache nicht untersucht.
+- **Fehler im Design:** Der Dummy wurde nicht an den Löser übergeben, und
+  jede Konfiguration lief auf denselben Seeds. Ein Dummy-Schritt
+  wiederholte daher bitweise dieselben 14 Läufe (geprüft für alle 8
+  Dummy-Schritte), $\mu^\ast_D = \sigma_D = 0$. Als Rauschboden für die
+  Morris-Intervalle unbrauchbar. Die Regression war nicht betroffen
+  (Dummy-Koeffizient $\ne 0$ durch Korrelation im Design).
+
+### T1b (09.12.2026, Ryzen, 5 Prozesse)
+
+Entscheidung des Nutzers: die Design-Punkte mit $D \ne 0$ neu rechnen, mit
+dem Dummy als Zufallsstrom. Umsetzung:
+- `study.py::run_single` nimmt optional `_rng_offset` und setzt numpy-,
+  numba- und Löser-Seed auf `seed + _rng_offset`; der Startpunkt folgt
+  weiter `seed`. Ohne den Schlüssel unverändert.
+- `study_tune.tune(..., dummy_rng=True)` setzt `_rng_offset = 1000 D` und
+  hängt ` | rng+1000D` an das Label (neue Labels, T1-Labels bleiben
+  gültig). Punkte mit $D = 0$ und die Referenzen kommen aus T1.
+- Prüfung (`results/logs/rngcheck_T1b.log`): $D = 0$ wiederholt T1
+  bitweise (Ellipsoid, Rotated Ellipsoid, Seed 101); $D = 2$ ändert den
+  Lauf bei gleichem Startpunkt.
+- Umfang: 73 Konfigurationen, 1022 Läufe. Bibliothek aus dem Worktree
+  (`PYTHONPATH`), weil im Hauptordner ein anderer Branch ausgecheckt war.
+- `analysis/analyze_T1.py` liest T1 ($D = 0$, Referenzen) und T1b.
+- Gerechnet: 1022 Läufe, 5873 s. Stop-Gründe: Ziel 837,
+  `EXCEPTION LinAlgError` 73, `SIGMA_BELOW_THRESH` 51,
+  `MAX_COND_NUM_EXCEEDED` 36, Budget 25, Wandzeitgrenze 0.
+
+**Ergebnis T1 mit T1b** (`results/T1/T1_table.txt`, `T1_morris.png`,
+`T1_functions.png`) `[numerical]`:
+- Dummy: $\mu^\ast = 0{,}016$, KI $[0{,}005;\ 0{,}028]$.
+- KI über dem Dummy-KI: $g_\mu$ 0,117, $f_{\mu u}$ 0,115, $f_{1u}$ 0,102,
+  $g_1$ 0,082, $\kappa$ 0,081. Grenzwertig ($\mu^\ast$ über, KI
+  überlappt): Hysterese ab 0,069, Quantil 0,053, Toleranz 0,045. Nicht
+  über dem Dummy: Bootstrap-Größe 0,023, Hysterese auf 0,010.
+- Die vier Lernratenfaktoren haben $|\mu| \ll \mu^\ast$ und
+  $\sigma > \mu^\ast$: Sie wirken stark, aber je nach Funktion in
+  entgegengesetzter Richtung (besser auf Discus/Ellipsoid, schlechter auf
+  Rotated Ellipsoid/Rosenbrock) und nichtlinear.
+- Regression (Haupteffekte, $R^2 = 0{,}38$): nur Quantil ($t = -3{,}7$)
+  und $\kappa$ ($t = 4{,}3$) über dem Dummy ($t = 2{,}3$); die
+  Lernratenfaktoren haben keinen linearen Haupteffekt. Reihenfolge
+  weicht von $\mu^\ast$ ab (Spearman $\rho = -0{,}36$), erklärbar durch
+  die Vorzeichenwechsel.
+- Erfolgsquote: Fehlschläge nur auf Rotated Ellipsoid, Rosenbrock und
+  selten Ellipsoid; stärkster Einfluss $g_\mu$, dann $f_{1u}$, $f_{\mu u}$.
+- Mittlerer Rang: Toleranz ($\mu^\ast = 8{,}9$), dann $f_{\mu u}$.
+- 20 von 97 Design-Punkten erfüllen die Nebenbedingung gegen DLR Standard
+  (2 Seeds, nur Hinweis).
+
+**Entscheidung nach T1** (09.12.2026, Nutzer): Weg 1. In T2 gehen
+$\kappa$, das Bootstrap-Quantil und die Lernraten als zwei gekoppelte
+Faktoren $f_u = f_{1u} = f_{\mu u}$ und $g = g_1 = g_\mu$. Toleranz,
+Bootstrap-Größe und Hysterese bleiben auf dem Standard. Preis: $c_1$ und
+$c_\mu$ werden nicht getrennt gestimmt, obwohl sie auf verschiedenen
+Funktionen wirken (`T1_functions.png`).

@@ -1,0 +1,5 @@
+D=0 Ellipsoid: T1 iters 4421 f np.float64(9.116624173293075e-09) | now 4421 9.116624173293075e-09: IDENTICAL
+D=0 Rotated Ellipsoid: T1 iters 35374 f np.float64(9.918866779852956e-09) | now 35374 9.918866779852956e-09: IDENTICAL
+D=2 Ellipsoid ( rng+2000): iters 4323 f 9.504826939598971e-09
+start point rule: default_rng(10000 + seed), offset only in the solver seeds (study.py run_single)
+RNGCHECK OK
