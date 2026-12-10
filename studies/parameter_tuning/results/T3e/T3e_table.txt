@@ -1,0 +1,20 @@
+== T3e: W mit Lernratenfaktor f, Rosenbrock, n = 100, Budget 3e4 n, 90 Läufe ==
+ lambda  f f*c_mu k/N Evals (Median) Rang  lokales Min.                       Abbruch der Fehlschläge f_best (Fehlschläge)
+     34  1 0.0015 5/5         562394  4.6             0                                             -                    -
+     34  2 0.0031 5/5         426088  4.0             0                                             -                    -
+     34  4 0.0062 5/5         319872  3.8             0                                             -                    -
+     34  8 0.0124 5/5         263194  2.9             0                                             -                    -
+     34 16 0.0248 5/5         233648  2.9             0                                             -                    -
+     34 32 0.0496 0/5              -  1.5             0 MAX_COND_NUM_EXCEEDED 4, SIGMA_BELOW_THRESH 1                0.472
+     68  1 0.0033 5/5         732904  4.2             0                                             -                    -
+     68  2 0.0065 5/5         561068  3.8             0                                             -                    -
+     68  4 0.0130 5/5         448664  3.6             0                                             -                    -
+     68  8 0.0260 5/5         394536  2.9             0                                             -                    -
+     68 16 0.0521 0/5              -  2.0             0                       MAX_COND_NUM_EXCEEDED 5               0.0724
+     68 32 0.1042 0/5              -  1.5             0 SIGMA_BELOW_THRESH 4, MAX_COND_NUM_EXCEEDED 1                 29.9
+    136  1 0.0066 5/5        1079976  3.8             0                                             -                    -
+    136  2 0.0132 5/5         857616  3.8             0                                             -                    -
+    136  4 0.0264 5/5         737256  2.9             0                                             -                    -
+    136  8 0.0529 0/5              -  2.5             0                       MAX_COND_NUM_EXCEEDED 5               0.0445
+    136 16 0.1058 0/5              -  2.0             0                       MAX_COND_NUM_EXCEEDED 5                0.103
+    136 32 0.2116 0/5              -  1.7             0 SIGMA_BELOW_THRESH 3, MAX_COND_NUM_EXCEEDED 2                 57.6

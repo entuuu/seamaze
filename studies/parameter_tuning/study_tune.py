@@ -258,6 +258,19 @@ def stageT3d_configs():
             t3_cma4('T3d', HOLDOUT)]
 
 
+# %% T3e (PLAN.md, section 10): stability limit of the learning-rate factor
+# on Rosenbrock for larger populations, W with f_u varied (tuning seeds)
+
+T3E_LAM = (34, 68, 136)
+T3E_F = (1.0, 2.0, 4.0, 8.0, 16.0, 32.0)
+
+
+def stageT3e_configs():
+    return [tune('T3e', t2_point(**{**T2B_WINNER, 'f_u': f}), ['Rosenbrock'],
+                 budget_factor=None, lam=lam)
+            for lam in T3E_LAM for f in T3E_F]
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
@@ -276,10 +289,11 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T3a': (stageT3a_configs, SEEDS_T3, NDIM),
           'T3b': (stageT3b_configs, SEEDS_T3, NDIM),
           'T3c': (stageT3c_configs, [0, 1, 2], T3_N),
-          'T3d': (stageT3d_configs, SEEDS_T3, NDIM)}
+          'T3d': (stageT3d_configs, SEEDS_T3, NDIM),
+          'T3e': (stageT3e_configs, [130, 131, 132, 133, 134], NDIM)}
 
 # Seeds with a trace (every 10 iterations)
-TRACE_SEEDS = {100, 0}
+TRACE_SEEDS = {100, 0, 130}
 
 
 def build_tasks(stage):

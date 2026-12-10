@@ -76,8 +76,8 @@ Evaluierungen also vergleichen, Wandzeiten nie mischen.
 
 ### 0.3 T3: Aufbau (gerechnet am 10.12.2026, Ryzen)
 
-Ergebnis in Abschnitt 10. Offen ist die Ursache des Scheiterns bei
-$\lambda = 68$; Diagnose und T4 nur nach OK des Nutzers. Fünf
+Ergebnis in Abschnitt 10. Zum Scheitern bei $\lambda = 68$ siehe T3e
+(Abschnitt 10); der Gegentest dort und T4 nur nach OK des Nutzers. Fünf
 Konfigurationen: $W$, DLR Standard, DLR $f = 16$ (L1), CMA-ES $f = 1$,
 CMA-ES $f = 4$. Budget $3\cdot10^4 n$ (`tune(..., budget_factor=None)`).
 
@@ -899,11 +899,8 @@ Kondition 21, $\sigma$ 6; keine Abstürze, keine Wandzeitgrenze. Tabelle
   nicht im lokalen Minimum. DLR Standard löst dort 10/10 (B). Verlauf
   Seed 0: $\sigma$ wächst bis $7\cdot10^4$, $\psi$ schrumpft zugleich auf
   $10^{-15}$; danach laufen die $\psi_i$ auseinander, am Ende
-  $\psi_{\max}/\psi_{\min} \approx 5\cdot10^{17}$. Das spricht für eine
-  echte Entartung und nicht für einen Fehlalarm des Tests; Mitursache
-  könnten absolute Konstanten der Größe $10^{-15}$ im Code sein
-  (Abschnitt zur $\alpha$-Skalierung), sobald $C$ selbst so klein ist
-  `[conjecture]`. Nicht untersucht.
+  $\psi_{\max}/\psi_{\min} \approx 5\cdot10^{17}$. Ursache vermutlich
+  absolute Konstanten der Größe $10^{-15}$ im Code, siehe T3e.
 - **Das Tuning bringt kaum mehr als $f = 16$ aus L1:** Faktor 1,07 (T3a),
   1,14 (T3c), 1,02 (T3d), alle unter der Effektschwelle 1,15. Der Gewinn
   durch $\kappa = 0$ sitzt auf dem Ellipsoid (1,33× bei $n = 100$, 1,61×
@@ -919,3 +916,81 @@ Kondition 21, $\sigma$ 6; keine Abstürze, keine Wandzeitgrenze. Tabelle
   1,6–51× schneller, auch dort.
 - Rastrigin: kein Lauf löst; Median des Endwerts 244 gegen 270 (Standard)
   und 267 (CMA-ES).
+
+### T3e vorbereitet (10.12.2026): Stabilitätsgrenze auf Rosenbrock
+
+Auftrag des Nutzers (10.12.2026). Frage: Ab welchem Lernratenfaktor $f$
+scheitert $W$ auf Rosenbrock, und wie hängt die Grenze von $\lambda$ ab?
+
+- $W$ mit $f_u \in \{1, 2, 4, 8, 16, 32\}$, $\lambda \in \{34, 68, 136\}$,
+  $n = 100$, Budget $3\cdot10^4 n$, Seeds 130–134 (neu; die
+  Bewertungsseeds 0–9 bleiben unberührt): 18 Konfigurationen, 90 Läufe.
+- Dauer auf dem Ryzen etwa 10–20 min `[conjecture]`. Start
+  `run_tune.py T3e 5`, Auswertung `analysis/analyze_T3e.py`.
+
+**Ausgangspunkt** `[numerical]` (Löser bei $n = 100$ konstruiert):
+
+| $\lambda$ | $c_\mu$ | $16\,c_\mu$ | $\sum w_i$ bei $f = 1$ | $\sum w_i$ bei $f = 16$ | Rosenbrock mit $f = 16$ |
+|---|---|---|---|---|---|
+| 17 | 0,00068 | 0,011 | −0,29 | 0,09 | 9/10 (T3a) |
+| 34 | 0,0015 | 0,025 | −0,13 | 0,61 | 6/6 (T2b) |
+| 68 | 0,0033 | 0,052 | −0,06 | 0,82 | 0/10 (T3b) |
+| 136 | 0,0066 | 0,106 | −0,03 | 0,92 | – |
+
+Bei $f = 16$ und großem $\lambda$ bleiben also kaum negative Gewichte
+übrig, und der Abklingfaktor $d = c_1 + c_\mu\sum w_i$ ist nicht mehr etwa
+0, sondern 0,046 je Generation ($\lambda = 68$).
+
+**Vorhersagen**, vor den Läufen festgelegt `[conjecture]`:
+- **H1:** Entscheidend ist $f\,c_\mu$, Grenze zwischen 0,025 und 0,052.
+  Dann scheitert bei $\lambda = 34$ erst $f = 32$, bei 68 erst $f = 16$, bei
+  136 schon $f = 8$.
+- **H2:** Entscheidend ist $f$ allein. Dann liegt die Grenze bei allen
+  $\lambda$ gleich. Das passt schon jetzt schlecht: $f = 16$ löst bei
+  $\lambda = 34$, aber nicht bei 68.
+- Trifft H1 zu, ist die Regel für T4 ein Deckel auf $f\,c_\mu$ statt eines
+  festen $f$.
+
+Was die Läufe nicht klären: ob absolute Konstanten der Größe $10^{-15}$
+im Code beteiligt sind. Dafür wird nur der Verlauf von $\psi$ und $\sigma$
+(Seed 130) mitgeschrieben.
+
+### T3e gerechnet (10.12.2026, Ryzen, 5 Prozesse)
+
+90 Läufe, 635 s. Tabelle `results/T3e/T3e_table.txt` `[numerical]`.
+Gelöste Läufe (Median der Evaluierungen):
+
+| $f$ | $\lambda = 34$ | $\lambda = 68$ | $\lambda = 136$ |
+|---|---|---|---|
+| 1 | 5/5 (562k) | 5/5 (733k) | 5/5 (1080k) |
+| 2 | 5/5 (426k) | 5/5 (561k) | 5/5 (858k) |
+| 4 | 5/5 (320k) | 5/5 (449k) | 5/5 (737k) |
+| 8 | 5/5 (263k) | 5/5 (395k) | **0/5** |
+| 16 | 5/5 (234k) | **0/5** | **0/5** |
+| 32 | **0/5** | **0/5** | **0/5** |
+
+- **H1 bestätigt:** Alle drei vorhergesagten Grenzen treffen genau. Bis
+  $f\,c_\mu = 0{,}026$ 5/5, ab 0,050 0/5. H2 ist widerlegt. Gilt so nur für
+  Rosenbrock bei $n = 100$.
+- **Aber $f\,c_\mu$ ist wohl nicht die eigentliche Ursache.** Verläufe
+  (Seed 130): In allen 8 gescheiterten Konfigurationen schrumpft $C$ (bei
+  wachsendem $\sigma$), und beim Unterschreiten von $\psi_{\min} = 10^{-14}$
+  ist noch alles gesund ($\psi_{\max}/\psi_{\min} = 9$ bis 25, $f$ fällt
+  stetig). In den vier genauer angesehenen Läufen kippt es bei
+  $\psi_{\min} \approx 10^{-15}$: Das Verhältnis springt innerhalb von 100
+  Iterationen auf über 100, $\sigma$ fällt danach. In allen 10 gelösten
+  Konfigurationen blieb $\psi_{\min} \ge 5\cdot10^{-14}$.
+- **Passt zu absoluten Schranken $10^{-15}$ im Code** (`_dlrcmaes.py`)
+  `[code]`: Eigenwertschranke in $C^{-1/2}\langle y\rangle_w$ (l. 1163,
+  wirkt auf $\sigma$), Lanczos-Abbruch (l. 1135) und Konditionstest
+  (l. 1044), Woodbury (l. 1374, 1380), Whitening der Rangwahl (l. 1538),
+  $\alpha$ (l. 1698). CMA-ES ist invariant unter $C \to aC$,
+  $\sigma \to \sigma/\sqrt a$; diese Schranken brechen das. Ein großes
+  $f\,c_\mu$ ließe $C$ dann nur schneller bis dorthin schrumpfen
+  `[conjecture]`. Die ähnliche absolute Schranke im CMA-ES-Abbruch ist aus
+  der Lernratenstudie (Stufe D, LC) bekannt.
+- **Gegentest (offen, nur nach OK):** Variante, die $C$ regelmäßig auf
+  Skala 1 bringt und $\sigma$, $p_c$ gegenrechnet (Faktoren als
+  Zweierpotenzen). Mathematisch dasselbe Verfahren. Lösen damit
+  $\lambda/f = 34/32$, $68/16$, $136/8$ (je 5 Seeds), sind die Schranken
+  die Ursache; sonst gilt der Deckel auf $f\,c_\mu$.
