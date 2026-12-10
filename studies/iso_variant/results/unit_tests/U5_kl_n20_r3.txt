@@ -1,0 +1,5 @@
+U5: KL optimality at fixed basis (n=20, r=3), 1000 perturbations, rel. size 1e-4..1e-1
+J(opt)                      : 2.597150208925e+01
+perturbations evaluated     : 998 (skipped, M not PD: 2)
+better than opt (< -1e-13)  : 0
+min rel. increase of J      : 3.328e-09

@@ -1,0 +1,14 @@
+U4 single updates at r = n = 20: rel. Frobenius deviation from dense C^+
+state                  neg_scale   dev library     dev iso  neg. eig. L
+start (core=0,psi=1)         1.0     2.163e-02     1.3e-15         0.30
+start (core=0,psi=1)         1.0     1.866e-02     1.5e-15         0.30
+start (core=0,psi=1)         1.0     1.904e-02     1.5e-15         0.30
+start (core=0,psi=1)         2.0     2.448e-02     1.6e-15         0.30
+start (core=0,psi=1)         2.0     2.408e-02     1.6e-15         0.30
+start (core=0,psi=1)         2.0     2.284e-02     1.4e-15         0.30
+mixed (core,psi>0)           1.0     1.220e-15     2.8e-15         0.00
+mixed (core,psi>0)           1.0     1.180e-15     2.8e-15         0.00
+mixed (core,psi>0)           1.0     1.093e-15     2.5e-15         0.00
+mixed (core,psi>0)           2.0     1.105e-15     3.1e-15         0.00
+mixed (core,psi>0)           2.0     1.283e-15     2.8e-15         0.00
+mixed (core,psi>0)           2.0     1.115e-15     2.7e-15         0.00

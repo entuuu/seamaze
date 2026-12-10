@@ -148,3 +148,8 @@ studies/learning_rate_study/csv_data/
 !studies/parameter_tuning/results/logs/
 !studies/parameter_tuning/results/logs/*.log
 studies/parameter_tuning/csv_data/**/traces/
+
+# Iso variant (stage I): keep the run logs and per-run CSVs, traces local
+!studies/iso_variant/results/logs/
+!studies/iso_variant/results/logs/*.log
+studies/iso_variant/csv_data/**/traces/

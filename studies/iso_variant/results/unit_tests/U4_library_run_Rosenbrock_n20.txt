@@ -1,0 +1,7 @@
+U4: every library update at r = n against dense C^+ (Rosenbrock, n=20, 150 iterations, seed 7)
+updates checked                  : 150
+rel. Frob. deviation  max/median : 2.468e-02 / 9.795e-03
+updates with deviation > 1e-12   : 1.00
+updates with L indefinite        : 1.00
+neg. eigenvalue fraction of L    : mean 0.19, max 0.30
+deviation where L psd  (max)     : nan

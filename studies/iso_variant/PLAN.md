@@ -60,9 +60,11 @@ folgenden Präzisierungen für diesen Ordner:
 
 ### 2.1 Darstellung
 
-$$C = U\Lambda U^\top + \psi\,P_\perp,\qquad P_\perp = I - UU^\top,\quad
+$$
+C = U\Lambda U^\top + \psi\,P_\perp,\qquad P_\perp = I - UU^\top,\quad
 U^\top U = I_r,\quad \Lambda = \mathrm{diag}(\lambda_1,\dots,\lambda_r)\succ0,
-\quad \psi>0\ \text{(Skalar)}.$$
+\quad \psi>0\ \text{(Skalar)}.
+$$
 
 **Achtung Semantik:** $\Lambda$ enthält die **vollen** Eigenwerte von $C$ in
 den $U$-Richtungen, nicht den Überschuss über die Diagonale wie das heutige
@@ -81,7 +83,7 @@ Mit $a = U^\top v$ und $v_\perp = v - Ua$:
 |---|---|---|
 | Sampling | $y = U(\sqrt{\lambda}\odot z_1) + \sqrt\psi\,(z_2 - U(U^\top z_2))$, $z_1\in\mathbb R^r$, $z_2\in\mathbb R^n$ | `ask` |
 | $C^{-1/2}v$ | $U(\lambda^{-1/2}\odot a) + \psi^{-1/2}v_\perp$ | `_lanczos_inverse_sqrt_product` |
-| $v^\top C^{-1}v$ | $\sum_j a_j^2/\lambda_j + \|v_\perp\|^2/\psi$ | Woodbury in Schritt 0 |
+| $v^\top C^{-1}v$ | $\sum_j a_j^2/\lambda_j + \lVert v_\perp\rVert^2/\psi$ | Woodbury in Schritt 0 |
 | Kondition | $\max(\lambda_\text{max},\psi)/\min(\lambda_\text{min},\psi)$ | `_lanczos_spectrum_extremes` |
 
 Bei $r=n$ ist $v_\perp = 0$; alle Formeln bleiben gültig, $\psi$ wirkt nicht.
@@ -90,7 +92,11 @@ In der Konditionsformel $\psi$ dann ignorieren.
 ### 2.3 Kovarianz-Update (ersetzt `_adaptive_bug_step`)
 
 Das CMA-ES-Ziel ist
-$$C^+ = (1-d)\,C + c_1\,p_cp_c^\top + c_\mu\sum_{i=1}^{\lambda} w_i\,y_iy_i^\top$$
+
+$$
+C^+ = (1-d)\,C + c_1\,p_cp_c^\top + c_\mu\sum_{i=1}^{\lambda} w_i\,y_iy_i^\top
+$$
+
 mit $d$, $w_i$ (inkl. Reskalierung der negativen Gewichte, jetzt mit exaktem
 $y^\top C^{-1}y$) wie in der Bibliothek. $C^+$ nie als $n\times n$ bilden.
 
@@ -101,8 +107,12 @@ $y^\top C^{-1}y$) wie in der Bibliothek. $C^+$ nie als $n\times n$ bilden.
    orthogonalisiert, bei Bedarf Zufallsvektoren) zu
    $\hat U\in\mathbb R^{n\times\hat r}$, $\hat r = \min(2r, n)$.
 3. **Galerkin-Matrix, inklusive isotropem Teil.** Mit $A = \hat U^\top U$:
-   $$\hat M = \hat U^\top C^+\hat U = (1-d)\big(A\Lambda A^\top + \psi\,(I - AA^\top)\big)
-   + c_1(\hat U^\top p_c)(\hat U^\top p_c)^\top + c_\mu\sum_i w_i(\hat U^\top y_i)(\hat U^\top y_i)^\top.$$
+
+   $$
+   \hat M = \hat U^\top C^+\hat U = (1-d)\big(A\Lambda A^\top + \psi\,(I - AA^\top)\big) +
+   c_1(\hat U^\top p_c)(\hat U^\top p_c)^\top + c_\mu\sum_i w_i(\hat U^\top y_i)(\hat U^\top y_i)^\top.
+   $$
+
    Das ist der entscheidende Unterschied zur Bibliothek: Dort geht nur der
    Niedrigrang-Teil in $\hat S$ ein, negative Eigenwerte werden auf 0
    gesetzt, und $\psi$ wird getrennt nachgeführt.
@@ -113,16 +123,24 @@ $y^\top C^{-1}y$) wie in der Bibliothek. $C^+$ nie als $n\times n$ bilden.
    Eigenpaaren. Phase 1: die **größten**. $U \leftarrow \hat U V_\text{sel}$,
    $\Lambda \leftarrow \hat\Lambda_\text{sel}$.
 6. **Rest.** Nur falls $r_\text{neu} < n$:
-   $$\psi \leftarrow \frac{\mathrm{tr}(P_\perp C^+)}{n - r_\text{neu}}.$$
+
+   $$
+   \psi \leftarrow \frac{\mathrm{tr}(P_\perp C^+)}{n - r_\text{neu}}.
+   $$
+
    Robust ohne Auslöschung, mit $\|P_\perp v\|^2$ als $\|v - U(U^\top v)\|^2$
    der **neuen** Basis:
-   $$\mathrm{tr}(P_\perp C^+) = (1-d)\Big(\sum_j\lambda^\text{alt}_j\|P_\perp u^\text{alt}_j\|^2
-   + \psi^\text{alt}\big(n - r_\text{alt} - r_\text{neu} + \|U^\top U_\text{alt}\|_F^2\big)\Big)
-   + c_1\|P_\perp p_c\|^2 + c_\mu\sum_i w_i\|P_\perp y_i\|^2.$$
+
+   $$
+   \mathrm{tr}(P_\perp C^+) = (1-d)\Big(\sum_j\lambda^\text{alt}_j\|P_\perp u^\text{alt}_j\|^2 +
+   \psi^\text{alt}\big(n - r_\text{alt} - r_\text{neu} + \|U^\top U_\text{alt}\|_F^2\big)\Big) +
+   c_1\|P_\perp p_c\|^2 + c_\mu\sum_i w_i\|P_\perp y_i\|^2.
+   $$
+
    Zur Kontrolle zusätzlich die Spurdifferenz
    $\mathrm{tr}\,C^+ - \sum_\text{sel}\hat\lambda_j$ mit
-   $\mathrm{tr}\,C^+ = (1-d)\big(\sum_j\lambda_j + (n-r)\psi\big) + c_1\|p_c\|^2
-   + c_\mu\sum_i w_i\|y_i\|^2$
+   $\mathrm{tr}\,C^+ = (1-d)\big(\sum_j\lambda_j + (n-r)\psi\big) + c_1\|p_c\|^2 +
+   c_\mu\sum_i w_i\|y_i\|^2$
    berechnen und die Abweichung loggen. Bei $r_\text{neu}=n$: $\psi$
    unverändert lassen.
    Ist $\psi\le0$ (nur numerisch möglich): Zähler hochsetzen, auf kleine
