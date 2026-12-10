@@ -101,8 +101,11 @@ werden soll. Wenn ja, aus dem Repo-Wurzelordner:
 ```
 git add studies/iso_variant/csv_data/results studies/iso_variant/results/logs
 git commit -m "Add stage I1 and I2 results (iso variant, Ryzen)"
+git pull --rebase origin iso-variant
 git push origin iso-variant
 ```
+Der `pull --rebase` ist nötig, weil auf dem Laptop inzwischen weitere
+Commits entstanden sein können (andere Dateien, keine Konflikte erwartet).
 Die Verläufe unter `csv_data/results/traces/` sind git-ignoriert und
 bleiben auf diesem Rechner.
 

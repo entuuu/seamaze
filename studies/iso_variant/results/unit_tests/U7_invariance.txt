@@ -8,6 +8,8 @@ case                                        function         f_end   max diff   
 (rec) iso r=10, Haar, C_0 = I (tie)         Rosenbrock     1.4e+01    1.7e+00           2
 (rec) iso r=5, Haar, z1 as in plan          Ellipsoid      2.3e+02    2.6e+00           1
 (rec) iso r=5, Haar, z1 as in plan          Rosenbrock     1.3e+01    1.2e+00           1
+iso adaptive, Haar                          Ellipsoid      4.3e+02    1.5e-13           -
+iso adaptive, Haar                          Rosenbrock     1.5e+01    3.8e-15           -
 iso r=1, Haar                               Ellipsoid      5.6e+02    5.0e-14           -
 iso r=1, Haar                               Rosenbrock     1.5e+01    3.8e-15           -
 iso r=10, Haar, distinct eigenvalues        Ellipsoid      2.7e+02    1.1e-11           -

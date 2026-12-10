@@ -24,8 +24,10 @@ for _p in (str(_PARAM), str(HERE / 'variants'), str(HERE)):
 
 import study  # noqa: E402  (path set above)
 from study import (  # noqa: E402
-    LAM0, NDIM, S0_DEFAULT, SMOOTH, _fixed, cma, dlr, make_label, n_seeds,
-    run_single, task_key)
+    LAM0, NDIM, S0_DEFAULT, SMOOTH, TOL_DEFAULT, _fixed, cma, dlr,
+    make_label, n_seeds, run_single, task_key)
+
+from rotated import Rotated, haar_rotation  # noqa: E402
 
 __all__ = ['STAGES', 'build_tasks', 'run_single', 'task_key', 'iso']
 
@@ -46,16 +48,21 @@ study._solver_class = _solver_class
 
 
 def iso(group, funcs, rank, interval=None, lam=LAM0, s0=S0_DEFAULT, n=NDIM):
-    """DLR-CMA-ES with isotropic remainder, fixed rank. rank: 'full' or an
+    """DLR-CMA-ES with isotropic remainder. rank: 'adaptive', 'full' or an
     int. interval=None: rank-dependent default as in the library."""
-    r = n if rank == 'full' else int(rank)
-    kw = {'_solver': 'dlr_iso', 'number_of_individuals': lam,
-          'low_rank_is_adaptive': False, 'low_rank_init_dimension': r}
+    kw = {'_solver': 'dlr_iso', 'number_of_individuals': lam}
+    if rank == 'adaptive':
+        kw['low_rank_energy_tolerance'] = TOL_DEFAULT
+        rank_txt, tol = 'adaptive', TOL_DEFAULT
+    else:
+        r = n if rank == 'full' else int(rank)
+        kw['low_rank_is_adaptive'] = False
+        kw['low_rank_init_dimension'] = r
+        rank_txt, tol = ('full' if rank == 'full' else f'r={r}'), None
     if interval is not None:
         kw['update_interval'] = interval
-    rank_txt = 'full' if rank == 'full' else f'r={r}'
-    return (group, make_label('DLR-Iso', lam, s0, interval, rank_txt), kw,
-            s0, funcs)
+    return (group, make_label('DLR-Iso', lam, s0, interval, rank_txt, tol),
+            kw, s0, funcs)
 
 
 # %% I1 full rank, I2 fixed rank
@@ -74,6 +81,58 @@ def stageI2_configs():
             for r in RANKS_I2 for k in (1, None) if (r, k) != (1, None)]
 
 
+# %% I3 rotations, I4 adaptive rank (PLAN.md, section 5, step 5; DRAFT: the
+# ranks of I3 are to be fixed with the user after I1 and I2)
+
+ROTATED_BASE = ['Ellipsoid', 'Discus', 'Bent-Cigar', 'Rosenbrock']
+N_ROTATIONS = 3
+ROTATIONS = {f'{f} R{k}': (f, 1000 + k)        # name: (function, Haar seed)
+             for f in ROTATED_BASE for k in range(1, N_ROTATIONS + 1)}
+RANKS_I3 = ['full', 1, 10]
+
+
+def rotation_of(fname, n):
+    """Rotation matrix of a rotated function, None for the others.
+    run_iso.py starts rotated runs at R^T x0, so that f~ = f(R x) starts
+    at the same function value as the unrotated run with this seed."""
+    if fname not in ROTATIONS:
+        return None
+    return haar_rotation(n, ROTATIONS[fname][1])
+
+
+def _make_rotated(fname):
+    def make(n):
+        base = study.FUNCTIONS[ROTATIONS[fname][0]](n)
+        return Rotated(base, rotation_of(fname, n))
+    return make
+
+
+for _f in ROTATIONS:
+    study.FUNCTIONS.setdefault(_f, _make_rotated(_f))
+
+
+def stageI3_configs():
+    """Rotated functions, interval 1; the unrotated runs come from stage A
+    (CMA-ES, library) and I1 / I2 (iso)."""
+    f = list(ROTATIONS)
+    cfgs = [cma('I3', f)]
+    for r in RANKS_I3:
+        cfgs += [dlr('I3', f, r, interval=1), iso('I3', f, r, interval=1)]
+    return cfgs
+
+
+def stageI4_configs():
+    """Adaptive rank: iso on the functions of I1 (library from stage A),
+    iso and library on the rotated functions."""
+    f = list(ROTATIONS)
+    cfgs = []
+    for k in (1, None):
+        cfgs += [iso('I4', SMOOTH, 'adaptive', interval=k),
+                 iso('I4', f, 'adaptive', interval=k),
+                 dlr('I4', f, 'adaptive', interval=k)]
+    return cfgs
+
+
 # %% Pilots (short, for the run time estimate)
 
 PILOT_ITERS = 20_000
@@ -90,6 +149,11 @@ def stageIp_configs():
     """Every I1/I2 configuration, seed 0, at most PILOT_ITERS iterations."""
     cfgs = stageI1_configs() + stageI2_configs()
     return [_capped(('Ip', *c[1:]), PILOT_ITERS) for c in cfgs]
+
+
+def stageI4p_configs():
+    """Pilot for I4: adaptive rank, interval 1, seed 0, capped."""
+    return [_capped(iso('I4p', SMOOTH, 'adaptive', interval=1), PILOT_ITERS)]
 
 
 def stageIt_configs():
@@ -115,7 +179,10 @@ def stageIr_configs():
 # stage: (configurations, number of seeds or None = study.SEEDS)
 STAGES = {'I1': (stageI1_configs, None),
           'I2': (stageI2_configs, None),
+          'I3': (stageI3_configs, None),
+          'I4': (stageI4_configs, None),
           'Ip': (stageIp_configs, 1),
+          'I4p': (stageI4p_configs, 1),
           'It': (stageIt_configs, 1),
           'Ir': (stageIr_configs, 1),
           # same as It / Ir, own result files for the second machine

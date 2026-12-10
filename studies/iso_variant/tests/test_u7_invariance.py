@@ -21,8 +21,7 @@ rotation. Control: for a signed permutation (which maps diagonal matrices
 to diagonal matrices) it must NOT deviate; this shows that the deviation
 comes from the diagonal and not from the test setup.
 
-The iso variant is tested with fixed rank only; adaptive rank follows in
-step 5 (phase 2).
+The iso variant is tested with fixed and with adaptive rank (start r = 1).
 """
 
 import numpy as np
@@ -112,6 +111,15 @@ def test_iso_is_rotation_invariant_distinct_start(benchmark):
     diff, s_a, s_b = compare(
         'iso r=10, Haar, distinct eigenvalues', iso.DLRCMAESIso, benchmark,
         HAAR, distinct=True, **fixed(10))
+    assert diff <= TOL
+    assert_rotated_state(s_a, s_b, HAAR)
+
+
+@by_name
+def test_iso_adaptive_is_rotation_invariant(benchmark):
+    diff, s_a, s_b = compare('iso adaptive, Haar', iso.DLRCMAESIso,
+                             benchmark, HAAR)
+    assert s_a.rank == s_b.rank
     assert diff <= TOL
     assert_rotated_state(s_a, s_b, HAAR)
 

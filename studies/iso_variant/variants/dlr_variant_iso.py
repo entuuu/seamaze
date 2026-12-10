@@ -287,12 +287,6 @@ class DLRCMAESIso:
             )
 
         self._low_rank_is_adaptive = low_rank_is_adaptive
-
-        # Variant (iso_variant): phase 1 supports a fixed rank only
-        if self._low_rank_is_adaptive:
-            raise NotImplementedError(
-                'DLRCMAESIso: adaptive rank selection is not built yet '
-                '(PLAN.md 2.4, phase 2); pass low_rank_is_adaptive=False')
         self._low_rank_energy_tolerance = low_rank_energy_tolerance
         self._low_rank_bootstrap_size = low_rank_bootstrap_size
         self._low_rank_bootstrap_quantile = low_rank_bootstrap_quantile
@@ -1199,6 +1193,62 @@ def _energy_rank_selection(eigenvalues, energy_fraction, min_rank):
 
 
 @njit(
+    f8(                 # Return: noise threshold
+        f8_2d,          # steps_aug (lambda x aug_dim)
+        f8_1d,          # weights_sorted
+        f8,             # lr_rank_mu
+        f8,             # psi_ref
+        i8,             # bootstrap_size
+        f8,             # bootstrap_quantile
+        ),
+    fastmath=True
+    )
+def _iso_noise_threshold(steps_aug, weights_sorted, lr_rank_mu, psi_ref,
+                         bootstrap_size, bootstrap_quantile):
+    """Bootstrap quantile of the largest absolute eigenvalue of
+    c_mu sum_i +-w_i y_i y_i^T / psi_ref (Rademacher signs)."""
+
+    # Get the number of steps and the augmented dimension
+    n_steps, aug_dim = steps_aug.shape
+
+    # Factor whose columns are the (scaled) steps: noise = F diag(.) F^T
+    factor = asfortranarray(steps_aug.T / sqrt(psi_ref))
+
+    # Check if there are fewer steps than dimensions
+    if n_steps < aug_dim:
+
+        # F = Q R: F D F^T and R D R^T have the same non-zero eigenvalues
+        _, factor_r = qr(factor)
+        factor = asfortranarray(factor_r)
+
+    # Initialize the noise spectrum
+    noise_spectrum = zeros(bootstrap_size)
+
+    # Loop over the bootstrap sampling size
+    for index in range(bootstrap_size):
+
+        # Generate Rademacher multipliers
+        signs = 2.0 * (rand(len(weights_sorted)) > 0.5) - 1.0
+
+        # Compute the bootstrap covariance update
+        noise_matrix = lr_rank_mu * (
+            (factor * (weights_sorted * signs)) @ factor.T
+            )
+
+        # Enforce symmetry
+        noise_matrix = 0.5 * (noise_matrix + noise_matrix.T)
+
+        # Get the maximum absolute eigenvalue
+        noise_eigenvalues, _ = eigh(noise_matrix)
+        noise_spectrum[index] = nmax(nabs(noise_eigenvalues))
+
+    # Estimate the empirical noise threshold by the corresponding quantile
+    return sort(noise_spectrum)[
+        int(bootstrap_quantile * (bootstrap_size - 1))
+        ]
+
+
+@njit(
     types.Tuple((f8_2d, f8_1d, f8, i8, i8, i8, i8, i8, f8, f8))(
         # Return: Tuple(basis_new, lam_new, psi_new, rank_new, streak,
         #   count_nonpos_eig, count_psi_clamped, count_reorth,
@@ -1230,8 +1280,7 @@ def _iso_bug_step(
     low_rank_energy_tolerance, low_rank_bootstrap_size,
     low_rank_bootstrap_quantile, streak, update_switch, rotation_t):
     """Perform a BUG step for C = U diag(lam) U^T + psi P_perp (PLAN.md 2.3).
-
-    Phase 1: fixed rank; the rank selection arguments are not used yet.
+    The rank selection arguments are used for low_rank_is_adaptive only.
     """
 
     # Ensure array layouts
@@ -1405,8 +1454,123 @@ def _iso_bug_step(
     if floor <= 0.0:
         floor = 1e-300
 
-    # Phase 1: keep the rank fixed
-    rank_new = max(1, min(rank, low_rank_max_dimension, dim))
+    # Check if the rank should be adapted (PLAN.md 2.4)
+    if low_rank_is_adaptive:
+
+        # Check if there is no isotropic remainder
+        if full_rank:
+
+            # Reference variance: mean of the smallest eigenvalues
+            n_small = max(1, dim // 10)
+            psi_ref = nsum(evals[dim - n_small:]) / n_small
+
+        else:
+
+            # Reference variance: remainder at the current rank
+            trace_ref = (
+                keep * (nsum(lam) + (dim - rank) * psi)
+                + lr_rank_one * (path_cov @ path_cov)
+                + lr_rank_mu * nsum(
+                    weights_sorted * nsum(steps_sorted**2, axis=1))
+                )
+            psi_ref = (trace_ref - nsum(evals[:rank])) / (dim - rank)
+
+        # Keep the reference positive
+        psi_ref = max(psi_ref, floor)
+
+        # Signal spectrum: relative deviation from the remainder
+        sigma_dev = sort(nabs(evals / psi_ref - 1.0))[::-1]
+
+        # Noise threshold from the bootstrap
+        noise_threshold = _iso_noise_threshold(
+            steps_aug, weights_sorted, lr_rank_mu, psi_ref,
+            low_rank_bootstrap_size, low_rank_bootstrap_quantile
+            )
+
+        # Apply a soft filter to the signal spectrum
+        signal_spectrum = maximum(sigma_dev - noise_threshold, 0.0)
+
+        # Select the rank from the relative spectral energy
+        rank_energy = _energy_rank_selection(
+            eigenvalues=signal_spectrum,
+            energy_fraction=1.0-low_rank_energy_tolerance,
+            min_rank=1
+            )
+
+        # Restrict the proposed rank to the available dimensions
+        rank_energy = min(rank_energy, low_rank_max_dimension, dim)
+
+        # Check if the proposed rank is smaller
+        if rank_energy < rank:
+
+            # Set the rank pressure to minus one
+            rank_pressure = -1
+
+        # Check if the proposed rank is larger
+        elif rank_energy > rank:
+
+            # Set the rank pressure to one
+            rank_pressure = 1
+
+        else:
+
+            # Set the rank pressure to zero
+            rank_pressure = 0
+
+        # Specify the hysteresis parameters
+        required_persistence_up = 5
+        required_persistence_down = 2
+
+        # Check if the rank pressure is positive
+        if rank_pressure > 0:
+
+            # Increment the streak positively
+            streak = max(1, streak + 1)
+
+        # Else, check if the rank pressure is negative
+        elif rank_pressure < 0:
+
+            # Increment the streak negatively
+            streak = min(-1, streak - 1)
+
+        else:
+
+            # Check if the streak is positive
+            if streak > 0:
+
+                # Increase the streak toward zero
+                streak -= 1
+
+            # Else, check if the streak is negative
+            elif streak < 0:
+
+                # Decrease the streak toward zero
+                streak += 1
+
+        # Initialize the actual rank step
+        rank_delta = 0
+
+        # Check if the streak has accumulated upward persistence
+        if streak >= required_persistence_up:
+
+            # Set the rank step to 1 and reset the streak
+            rank_delta = 1
+            streak = 0
+
+        # Else, check if the streak has accumulated downward persistence
+        elif streak <= -required_persistence_down:
+
+            # Set the rank step to -1 and reset the streak
+            rank_delta = -1
+            streak = 0
+
+        # Update the rank
+        rank_new = max(1, min(rank + rank_delta, low_rank_max_dimension, dim))
+
+    else:
+
+        # Keep the rank fixed
+        rank_new = max(1, min(rank, low_rank_max_dimension, dim))
 
     # Select the largest eigenpairs
     sel_evals = evals[:rank_new].copy()

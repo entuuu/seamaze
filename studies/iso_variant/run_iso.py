@@ -25,7 +25,7 @@ CSV = HERE / 'csv_data' / 'results'
 
 TRACE_EVERY = 10
 TRACE_SEEDS = {0}
-TRACE_STAGES = {'I1', 'I2', 'Ip'}
+TRACE_STAGES = {'I1', 'I2', 'I3', 'I4', 'Ip', 'I4p'}
 TRACE_COLS = ('iteration', 'evals', 'f_best', 'sigma', 'rank', 'interval',
               'lam_max', 'lam_min', 'psi', 'cond', 'wall')
 
@@ -54,9 +54,11 @@ def spectrum(solver):
 
 class Recorder:
     """Read-only callback: trace, largest condition number (both every
-    TRACE_EVERY iterations), final state of the iso variant."""
+    TRACE_EVERY iterations), final state of the iso variant. start_rotation
+    R: the run starts at R^T x0 instead of x0 (rotated functions)."""
 
-    def __init__(self, trace):
+    def __init__(self, trace, start_rotation=None):
+        self.start_rotation = start_rotation
         self.rows = [] if trace else None
         self.max_cond = NAN
         self.solver = None
@@ -64,6 +66,9 @@ class Recorder:
 
     def attach(self, solver):
         self.solver = solver
+        if self.start_rotation is not None:
+            optimize, rot = solver.optimize, self.start_rotation
+            solver.optimize = lambda x0: optimize(rot.T @ x0)
         self.t0 = perf_counter()
 
     def __call__(self, s):
@@ -115,7 +120,8 @@ def crash_row(task, rec, exc, wall):
 def run_task(task):
     """run_single without its own trace files (they would go to the
     parameter study) plus the iso columns."""
-    rec = Recorder(task[0] in TRACE_STAGES and task[6] in TRACE_SEEDS)
+    rec = Recorder(task[0] in TRACE_STAGES and task[6] in TRACE_SEEDS,
+                   study_iso.rotation_of(task[4], task[5]))
     t0 = perf_counter()
     try:
         row = run_single(task, trace=False, callback=rec)

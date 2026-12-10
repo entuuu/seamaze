@@ -18,8 +18,19 @@ Replaced parts (PLAN.md 2.2, 2.3)
                              isotropic part, eigh, largest r_new pairs,
                              psi = tr(P_perp C^+) / (n - r_new)
 
-Phase 1 (PLAN.md 2.4): fixed rank only. low_rank_is_adaptive=True raises
-NotImplementedError until phase 2 is built.
+Rank (PLAN.md 2.4): fixed (low_rank_is_adaptive=False) or adaptive. The
+adaptive rule is that of the library (Rademacher bootstrap, soft threshold,
+energy tolerance; restriction, hysteresis and rank step are copied from the
+library source at generation time), only the statistic differs:
+    signal   |eig(M / psi_ref - I)|, M the Galerkin matrix
+    noise    max |eig(c_mu sum_i +-w_i y_i y_i^T)| / psi_ref in the
+             augmented basis
+(library: whitened with the diagonal, diagonal removed). psi_ref is the
+isotropic remainder of step 6 at the current rank, computed as the trace
+difference (tr C^+ - sum of the r largest eigenvalues) / (n - r); at r = n
+there is no remainder and psi_ref is the mean of the smallest max(1, n//10)
+eigenvalues of M. If the augmented dimension exceeds lambda, the noise
+eigenvalues are computed from an equal lambda x lambda problem.
 
 Deviation from the library augmentation (documented, counted): if the
 augmented basis is not orthonormal (max |U^T U - I| > 1e-10, e.g. when the
@@ -104,6 +115,65 @@ def _iso_inverse_sqrt_product(vector, basis, lam, psi):
 
 # %% Kernel replacing _adaptive_bug_step
 
+ISO_NOISE_KERNEL = '''\
+@njit(
+    f8(                 # Return: noise threshold
+        f8_2d,          # steps_aug (lambda x aug_dim)
+        f8_1d,          # weights_sorted
+        f8,             # lr_rank_mu
+        f8,             # psi_ref
+        i8,             # bootstrap_size
+        f8,             # bootstrap_quantile
+        ),
+    fastmath=True
+    )
+def _iso_noise_threshold(steps_aug, weights_sorted, lr_rank_mu, psi_ref,
+                         bootstrap_size, bootstrap_quantile):
+    """Bootstrap quantile of the largest absolute eigenvalue of
+    c_mu sum_i +-w_i y_i y_i^T / psi_ref (Rademacher signs)."""
+
+    # Get the number of steps and the augmented dimension
+    n_steps, aug_dim = steps_aug.shape
+
+    # Factor whose columns are the (scaled) steps: noise = F diag(.) F^T
+    factor = asfortranarray(steps_aug.T / sqrt(psi_ref))
+
+    # Check if there are fewer steps than dimensions
+    if n_steps < aug_dim:
+
+        # F = Q R: F D F^T and R D R^T have the same non-zero eigenvalues
+        _, factor_r = qr(factor)
+        factor = asfortranarray(factor_r)
+
+    # Initialize the noise spectrum
+    noise_spectrum = zeros(bootstrap_size)
+
+    # Loop over the bootstrap sampling size
+    for index in range(bootstrap_size):
+
+        # Generate Rademacher multipliers
+        signs = 2.0 * (rand(len(weights_sorted)) > 0.5) - 1.0
+
+        # Compute the bootstrap covariance update
+        noise_matrix = lr_rank_mu * (
+            (factor * (weights_sorted * signs)) @ factor.T
+            )
+
+        # Enforce symmetry
+        noise_matrix = 0.5 * (noise_matrix + noise_matrix.T)
+
+        # Get the maximum absolute eigenvalue
+        noise_eigenvalues, _ = eigh(noise_matrix)
+        noise_spectrum[index] = nmax(nabs(noise_eigenvalues))
+
+    # Estimate the empirical noise threshold by the corresponding quantile
+    return sort(noise_spectrum)[
+        int(bootstrap_quantile * (bootstrap_size - 1))
+        ]
+
+
+'''
+
 ISO_BUG_KERNEL = '''\
 @njit(
     types.Tuple((f8_2d, f8_1d, f8, i8, i8, i8, i8, i8, f8, f8))(
@@ -137,8 +207,7 @@ def _iso_bug_step(
     low_rank_energy_tolerance, low_rank_bootstrap_size,
     low_rank_bootstrap_quantile, streak, update_switch, rotation_t):
     """Perform a BUG step for C = U diag(lam) U^T + psi P_perp (PLAN.md 2.3).
-
-    Phase 1: fixed rank; the rank selection arguments are not used yet.
+    The rank selection arguments are used for low_rank_is_adaptive only.
     """
 
     # Ensure array layouts
@@ -312,8 +381,54 @@ def _iso_bug_step(
     if floor <= 0.0:
         floor = 1e-300
 
-    # Phase 1: keep the rank fixed
-    rank_new = max(1, min(rank, low_rank_max_dimension, dim))
+    # Check if the rank should be adapted (PLAN.md 2.4)
+    if low_rank_is_adaptive:
+
+        # Check if there is no isotropic remainder
+        if full_rank:
+
+            # Reference variance: mean of the smallest eigenvalues
+            n_small = max(1, dim // 10)
+            psi_ref = nsum(evals[dim - n_small:]) / n_small
+
+        else:
+
+            # Reference variance: remainder at the current rank
+            trace_ref = (
+                keep * (nsum(lam) + (dim - rank) * psi)
+                + lr_rank_one * (path_cov @ path_cov)
+                + lr_rank_mu * nsum(
+                    weights_sorted * nsum(steps_sorted**2, axis=1))
+                )
+            psi_ref = (trace_ref - nsum(evals[:rank])) / (dim - rank)
+
+        # Keep the reference positive
+        psi_ref = max(psi_ref, floor)
+
+        # Signal spectrum: relative deviation from the remainder
+        sigma_dev = sort(nabs(evals / psi_ref - 1.0))[::-1]
+
+        # Noise threshold from the bootstrap
+        noise_threshold = _iso_noise_threshold(
+            steps_aug, weights_sorted, lr_rank_mu, psi_ref,
+            low_rank_bootstrap_size, low_rank_bootstrap_quantile
+            )
+
+        # Apply a soft filter to the signal spectrum
+        signal_spectrum = maximum(sigma_dev - noise_threshold, 0.0)
+
+        # Select the rank from the relative spectral energy
+        rank_energy = _energy_rank_selection(
+            eigenvalues=signal_spectrum,
+            energy_fraction=1.0-low_rank_energy_tolerance,
+            min_rank=1
+            )
+
+@@LIBRARY_HYSTERESIS@@
+    else:
+
+        # Keep the rank fixed
+        rank_new = max(1, min(rank, low_rank_max_dimension, dim))
 
     # Select the largest eigenpairs
     sel_evals = evals[:rank_new].copy()
@@ -418,15 +533,6 @@ PATCHES_CLASS = [
     ("        self.logger = Logging('DLR-CMA-ES', min_log_level)\n",
      "        self.logger = Logging('DLR-CMA-ES-Iso', min_log_level)\n"),
     *PATCH_ROTATION_STORE,
-    # phase 1: fixed rank only
-    ("        self._low_rank_is_adaptive = low_rank_is_adaptive\n",
-     "        self._low_rank_is_adaptive = low_rank_is_adaptive\n"
-     "\n"
-     "        # Variant (iso_variant): phase 1 supports a fixed rank only\n"
-     "        if self._low_rank_is_adaptive:\n"
-     "            raise NotImplementedError(\n"
-     "                'DLRCMAESIso: adaptive rank selection is not built yet '\n"
-     "                '(PLAN.md 2.4, phase 2); pass low_rank_is_adaptive=False')\n"),
     # initial state
     ("        self._basis, _ = qr(\n"
      "            standard_normal((self._number_of_variables, self.rank))\n"
@@ -577,9 +683,23 @@ LANCZOS_START = ("@njit(\n"
 LANCZOS_END = ("@njit(\n"
                "    types.Tuple((f8_1d, f8_1d, f8, f8_1d, f8))(\n")
 
+# Restriction, hysteresis and rank step, copied from the library source
+HYSTERESIS_START = (
+    "        # Restrict the proposed rank to the available dimensions\n")
+HYSTERESIS_END = (
+    "        rank_new = max(1, min(rank + rank_delta, low_rank_max_dimension, "
+    "dim))\n")
+
 # _adaptive_bug_step (replaced as a block, up to the end of the file)
 BUG_START = ("@njit(\n"
              "    types.Tuple((f8_2d, f8_1d, f8_1d, i8, i8))(\n")
+
+
+def extract_block(text, start, end):
+    """Text from marker start to marker end (inclusive, each unique)."""
+    assert text.count(start) == 1, start
+    assert text.count(end) == 1, end
+    return text[text.index(start):text.index(end) + len(end)]
 
 
 def replace_block(text, start, end, new, include_end=False):
@@ -597,13 +717,17 @@ def replace_block(text, start, end, new, include_end=False):
 
 if __name__ == '__main__':
     text = SRC.read_text(encoding='utf-8').replace('\r\n', '\n')
+    hysteresis = extract_block(text, HYSTERESIS_START, HYSTERESIS_END)
+    assert ISO_BUG_KERNEL.count('@@LIBRARY_HYSTERESIS@@\n') == 1
+    bug_kernel = ISO_BUG_KERNEL.replace('@@LIBRARY_HYSTERESIS@@\n',
+                                        hysteresis + '\n')
     text = apply(text, PATCHES_CLASS)
     text = replace_block(text, TELL_UPDATE_START, TELL_UPDATE_END,
                          TELL_UPDATE_NEW, include_end=True)
     text = replace_block(text, LANCZOS_START, LANCZOS_END,
                          ISO_SPECTRAL_KERNELS)
     text = apply(text, PATCHES_KERNELS)
-    text = replace_block(text, BUG_START, None, ISO_BUG_KERNEL)
+    text = replace_block(text, BUG_START, None, ISO_NOISE_KERNEL + bug_kernel)
     # No library kernel that works on core/psi may remain
     for name in ('_lanczos_spectrum_extremes', '_lanczos_inverse_sqrt_product',
                  '_adaptive_bug_step', 'self._core', 'self._psi\n',
