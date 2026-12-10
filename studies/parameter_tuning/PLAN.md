@@ -1,6 +1,7 @@
 # Plan: systematische Wahl der DLR-Parameter (Stufe T)
 
-Stand: 10.12.2026 (T0 bis T3 fertig, siehe Abschnitt 0). Folgeplan zur Parameterstudie
+Stand: 10.12.2026 (T0 bis T3 fertig, siehe Abschnitt 0; Ergebnisse
+zusammengefasst in `BERICHT.md`). Folgeplan zur Parameterstudie
 (`../parameter_study/PLAN.md`, `BERICHT.md`) und zur Lernratenstudie
 (`../learning_rate_study/PLAN.md`, `BERICHT.md`). Lies dieses Dokument
 ganz, bevor du etwas startest. Die festen Regeln aus
@@ -823,9 +824,12 @@ $\sigma$ 78, Budget 6. Tabelle `results/T2/T2_table.txt`, Bild
   Ellipsoid $q = 6{,}6$ gegen 5,4).
 - **Preis der Robustheit** (Seeds 110–112, alle 56): Sphere 1,04,
   Bent-Cigar 1,26, Discus 1,23, Rotated Ellipsoid 1,06, **Ellipsoid 2,4**,
-  **Rosenbrock 1,93**. Auf Ellipsoid und Rosenbrock gibt es also keine
-  gemeinsame Einstellung (Abschnitt 1); die jeweils besten Kandidaten
-  scheitern auf dem Rotated Ellipsoid.
+  **Rosenbrock 1,93**. Korrektur (10.12.2026): Ein echter Konflikt besteht
+  nur auf dem Ellipsoid; der dort beste Kandidat scheitert auf dem Rotated
+  Ellipsoid (0/10). Die 1,93 auf Rosenbrock kommen von einem einzigen
+  Fehllauf der Wahl (Seed 110, lokales Minimum); der dort beste Kandidat
+  löst den Rotated Ellipsoid (5/5) und ist auf gelösten Läufen langsamer
+  (223k gegen 176k).
 - Rang und Zeit der Wahl gegenüber dem Standard (Mittel über Seeds):
   Ellipsoid mittlerer Rang 5,2 statt 19,2, Wandzeit 5,9 s statt 127 s.
 
