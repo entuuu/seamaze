@@ -17,14 +17,19 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 _PARAM = HERE.parent / 'parameter_study'
-_LR = HERE.parent / 'learning_rate_study' / 'variants'
-for _p in (str(_PARAM), str(_LR), str(HERE / 'variants'), str(HERE)):
+_LR_STUDY = HERE.parent / 'learning_rate_study'
+_LR = _LR_STUDY / 'variants'
+for _p in (str(_LR_STUDY), str(_PARAM), str(_LR), str(HERE / 'variants'),
+           str(HERE)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 import study  # noqa: E402  (path set above)
 from study import (  # noqa: E402
-    LAM0, NDIM, S0_DEFAULT, SMOOTH, cma, dlr, run_single, task_key)
+    LAM0, NDIM, S0_DEFAULT, SMOOTH, cma, default_pop, dlr, run_single,
+    task_key)
+# Importing study_lr also registers the solver key 'cma_lr' (T3)
+from study_lr import lr as lr_factor  # noqa: E402
 
 from seamaze.benchmarks import Ackley, SumOfDiffPowers  # noqa: E402
 
@@ -208,18 +213,70 @@ def stageT2b_configs():
     return cfgs
 
 
+# %% T3 (PLAN.md, section 0.3 and 6): evaluation of the T2 choice on seeds
+# not used for tuning, full budget 3e4 n. DLR f = 16 and CMA-ES f = 4 carry
+# the labels of L1/L2, so their finished runs can be reused by the analysis
+
+T3_LAM = 68                # T3b
+T3_N = 300                 # T3c
+T3_FUNCS_C = ['Sphere', 'Discus', 'Ellipsoid', 'Rotated Ellipsoid']
+
+
+def t3_win(group, funcs, lam=LAM0):
+    return tune(group, t2_point(**T2B_WINNER), funcs, budget_factor=None,
+                lam=lam)
+
+
+def t3_f16(group, funcs, lam=LAM0, n=NDIM):
+    return lr_factor(dlr(group, funcs, 'adaptive', lam=lam, n=n), 16)
+
+
+def t3_cma4(group, funcs, lam=LAM0):
+    return lr_factor(cma(group, funcs, lam=lam), 4)
+
+
+def stageT3a_configs():
+    return [t3_win('T3a', SMOOTH + ['Rastrigin'])]
+
+
+def stageT3b_configs():
+    return [t3_win('T3b', SMOOTH, T3_LAM), t3_f16('T3b', SMOOTH, T3_LAM),
+            t3_cma4('T3b', SMOOTH, T3_LAM)]
+
+
+def stageT3c_configs():
+    """n = 300; f = 16 and CMA-ES f = 4 only where L2 has no runs."""
+    lam = default_pop(T3_N)
+    return [t3_win('T3c', T3_FUNCS_C, lam),
+            t3_f16('T3c', ['Rotated Ellipsoid'], lam, T3_N),
+            t3_cma4('T3c', ['Rotated Ellipsoid'], lam)]
+
+
+def stageT3d_configs():
+    return [t3_win('T3d', HOLDOUT), dlr('T3d', HOLDOUT, 'adaptive'),
+            t3_f16('T3d', HOLDOUT), cma('T3d', HOLDOUT),
+            t3_cma4('T3d', HOLDOUT)]
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
 SEEDS_T2B = {f: [120, 121, 122] for f in SMOOTH}
 SEEDS_T2B['Rosenbrock'] = [120, 121, 122, 123, 124, 125]
+# Evaluation seeds as in stage A (T3)
+SEEDS_T3 = {f: list(range(5)) for f in SMOOTH + ['Rastrigin'] + HOLDOUT}
+SEEDS_T3['Rosenbrock'] = list(range(10))
 
 # stage: (configurations, seeds (list, or dict function -> list), n)
 STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T0h': (stageT0h_configs, [0], NDIM),
           'T1': (stageT1_configs, SEEDS_T1, NDIM),
           'T1b': (stageT1b_configs, SEEDS_T1, NDIM),
-          'T2b': (stageT2b_configs, SEEDS_T2B, NDIM)}
+          'T2b': (stageT2b_configs, SEEDS_T2B, NDIM),
+          'T3a': (stageT3a_configs, SEEDS_T3, NDIM),
+          'T3b': (stageT3b_configs, SEEDS_T3, NDIM),
+          'T3c': (stageT3c_configs, [0, 1, 2], T3_N),
+          'T3d': (stageT3d_configs, SEEDS_T3, NDIM)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0}

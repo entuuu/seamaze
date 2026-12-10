@@ -1,7 +1,6 @@
 # Plan: systematische Wahl der DLR-Parameter (Stufe T)
 
-Stand: 10.12.2026 (T0, T1, T1b, T2, T2b fertig; T3 offen, siehe
-Abschnitt 0). Folgeplan zur Parameterstudie
+Stand: 10.12.2026 (T0 bis T3 fertig, siehe Abschnitt 0). Folgeplan zur Parameterstudie
 (`../parameter_study/PLAN.md`, `BERICHT.md`) und zur Lernratenstudie
 (`../learning_rate_study/PLAN.md`, `BERICHT.md`). Lies dieses Dokument
 ganz, bevor du etwas startest. Die festen Regeln aus
@@ -27,7 +26,7 @@ in Abschnitt 10.
 | T0, T1, T1b | fertig | Wirksam sind die vier Lernratenfaktoren und $\kappa$; grenzwertig Hysterese ab, Quantil, Toleranz |
 | T2 (Racing) | fertig | Wahl $W$, geometrisches Mittel $q = 0{,}65$ (Standard 1,60) |
 | T2b (Nachprüfung) | fertig | keine Stufe besser als Faktor 1,15, $W$ bleibt |
-| **T3 (Bewertung)** | **nicht gebaut, nicht freigegeben** | nächster Schritt |
+| **T3 (Bewertung)** | fertig | $W$ hält auf neuen Seeds, bei $n = 300$ und auf neuen Funktionen; bei $\lambda = 68$ scheitert es auf Rosenbrock (0/10). Kaum besser als $f = 16$ aus L1 (Abschnitt 10) |
 | T4 | nur nach Rückfrage | – |
 
 **Die Wahl $W$:** $f_u = f_{1u} = f_{\mu u} = 16$, $g = g_1 = g_\mu = 1$,
@@ -36,7 +35,9 @@ Standard. Im Code: `t2_point(**T2B_WINNER)` in `study_tune.py`.
 
 Was man über $W$ wissen muss:
 - Die Zahlen aus T2 und T2b sind Tuning-Zahlen (Seeds ab 100, Budget
-  $10^4 n$). Berichtet werden erst die aus T3 (Abschnitt 8).
+  $10^4 n$). Berichtet werden die aus T3 (Abschnitte 8 und 10).
+- $W$ gilt nur für $\lambda$ nahe dem Standard: bei $\lambda = 34$ noch 6/6
+  auf Rosenbrock (T2b), bei $\lambda = 68$ 0/10 (T3b).
 - $f_u = 16$ und $g = 1$ liegen am Rand des Rasters.
 - $\kappa = 0$ und $\kappa = 0{,}5$ sind nur gleich, solange der Rang klein
   bleibt (T2: $\le 13$ bei $n = 100$). Bei $n = 300$ hatte $f = 16$ auf dem
@@ -73,9 +74,10 @@ gleich. Bei vollem Rang gilt das nicht: Der `idcheck` endet dort nach 1445
 (Laptop) bzw. 1456 (Ryzen) Iterationen. Für CMA-ES ist es nicht geprüft.
 Evaluierungen also vergleichen, Wandzeiten nie mischen.
 
-### 0.3 Nächster Schritt: T3 bauen
+### 0.3 T3: Aufbau (gerechnet am 10.12.2026, Ryzen)
 
-Vor dem Bauen und vor dem Start jeweils OK des Nutzers einholen. Fünf
+Ergebnis in Abschnitt 10. Offen ist die Ursache des Scheiterns bei
+$\lambda = 68$; Diagnose und T4 nur nach OK des Nutzers. Fünf
 Konfigurationen: $W$, DLR Standard, DLR $f = 16$ (L1), CMA-ES $f = 1$,
 CMA-ES $f = 4$. Budget $3\cdot10^4 n$ (`tune(..., budget_factor=None)`).
 
@@ -87,8 +89,17 @@ CMA-ES $f = 4$. Budget $3\cdot10^4 n$ (`tune(..., budget_factor=None)`).
 | T3d, Hold-out | alle fünf | 50 | – |
 | Summe | | 213 | |
 
-Dauer auf dem Laptop, 4 Prozesse: etwa 1,5–2 h, davon rund die Hälfte
-T3c `[conjecture]` (Ryzen-Zeiten × 2,4).
+Dauer auf dem Ryzen: 27 min mit 5 Prozessen.
+
+**Start** (PowerShell, aus `studies\parameter_tuning`; Laptop: 4 statt 5):
+```
+foreach ($s in 'T3a','T3b','T3c','T3d') { cmd /c "..\..\.venv\Scripts\python.exe run_tune.py $s 5 > results\logs\$s.log 2>&1" }
+..\..\.venv\Scripts\python.exe analysis\analyze_T3.py
+```
+Auf dem Ryzen im Worktree `seamaze_ps` liegt kein `.venv`: dort den
+Interpreter aus `seamaze\.venv` nehmen und `PYTHONPATH` auf den Worktree
+setzen. Alle Teile auf demselben Rechner. Abbruch: derselbe Befehl setzt
+fort, das Log wird dabei überschrieben.
 
 **Wo die vorhandenen Läufe liegen:**
 - A, B, F2: `../parameter_study/csv_data/results/<Stufe>/<Stufe>.csv` (in
@@ -98,28 +109,27 @@ T3c `[conjecture]` (Ryzen-Zeiten × 2,4).
   in `../learning_rate_study/results/logs/L1.log` und `L2.log` (in git).
   `analyze_T3.py` liest sie von dort.
 
-**Beim Bauen beachten:**
-- `STAGES` in `study_tune.py` kennt je Stufe nur ein $n$. T3a, T3b, T3c,
-  T3d werden deshalb vier Stufen.
-- CMA-ES mit $f = 4$ läuft über den Löser `cma_lr`. Den kennt
-  `study._solver_class` nicht; `../learning_rate_study/study_lr.py` hat den
-  nötigen Wrapper, `study_tune.py` noch nicht.
-- DLR $f = 16$ ist $W$ mit $\kappa = 1$ und geht mit `tune()` (T0: bitweise
-  gleich wie `dlr_lr`).
-- Die „Modellzeit“ in T2b ist Rang × Iterationen. Für T3 gilt die
-  Definition aus Abschnitt 5 (F1-Kosten je Iteration).
+**Gebaut und geprüft** `[numerical]`:
+- `study_tune.py`: Stufen `T3a` (40), `T3b` (105), `T3c` (18), `T3d` (50),
+  je Stufe ein $n$. DLR $f = 16$ und CMA-ES $f = 4$ tragen die Labels aus
+  L1/L2 (über `study_lr.lr`, das auch den Löser `cma_lr` registriert).
+- Vier wiederholte Läufe aus L1 ($f = 16$ und CMA-ES $f = 4$, Sphere und
+  Discus, Seed 0): Evaluierungen und Endwert wie im Log. Labels von T1,
+  T1b, T2b unverändert.
+- `analysis/analyze_T3.py` steht vor den Läufen fest und ist mit
+  Platzhalterdaten getestet. Die Modellzeit nutzt F1 (Intervall
+  automatisch); für $W$ ist sie deshalb eine untere Grenze, für
+  $\lambda = 68$ gibt es keine. Nach den Läufen nur Bildtitel,
+  Beschriftung und Achsenstriche geändert, keine Regel.
 
-### 0.4 Offene Entscheidungen
+### 0.4 Entscheidungen vor T3 (10.12.2026, Nutzer)
 
-1. **Rosenbrock bei $n = 300$?** Der ursprüngliche Plan nahm ihn als
-   vorhanden an, er fehlt aber in F2 und L2. Es wären 15 Läufe zusätzlich,
-   die bis zum Budget von $9\cdot10^6$ Evaluierungen laufen können.
-   Empfehlung: weglassen; oben ist er nicht mitgezählt.
-2. **Toleranz 0,1 oder 0,3 in T3 aufnehmen?** In T2b gleiches Mittel wie
-   $W$ bei kleinerem Rang, dafür etwas schlechter auf dem Rotated
-   Ellipsoid. Nur 3 Seeds. Empfehlung: höchstens 0,3 in T3a (40 Läufe).
-3. **$\kappa$ bei $n = 300$:** nur 0 oder auch 0,5 (12 Läufe mehr)?
-   Empfehlung: zuerst nur 0.
+T3 läuft ohne Zusätze:
+1. **Kein Rosenbrock bei $n = 300$.** Er fehlt in F2 und L2; 15 Läufe bis
+   zu $9\cdot10^6$ Evaluierungen wären zu teuer.
+2. **Keine Toleranz 0,1 oder 0,3.** T2b sah dort das gleiche Mittel wie
+   $W$ bei kleinerem Rang, aber nur mit 3 Seeds; bleibt offen.
+3. **Bei $n = 300$ nur $\kappa = 0$.**
 
 ## 1. Ziel
 
@@ -484,7 +494,7 @@ Vergleich: Beide Verfahren sind dann abgestimmt.
 |---|---|---|
 | T3a | $n = 100$, sechs Funktionen und Rastrigin, Seeds 0–4, Rosenbrock 0–9, volles Budget $3\cdot10^4 n$ | nur die 1–3 neuen Konfigurationen: bis 3 × 40 = 120 |
 | T3b | $\lambda = 68$, sonst wie T3a, ohne Rastrigin | neue Konfigurationen und DLR $f = 16$, CMA-ES $f = 4$: bis 5 × 35 = 175 |
-| T3c | $n = 300$, $\lambda = 21$, Sphere, Discus, Ellipsoid, Rotated Ellipsoid, Seeds 0–2 (wie F2); Rosenbrock offen (0.4) | 18 (Abschnitt 0.3) |
+| T3c | $n = 300$, $\lambda = 21$, Sphere, Discus, Ellipsoid, Rotated Ellipsoid, Seeds 0–2 (wie F2); ohne Rosenbrock (0.4) | 18 (Abschnitt 0.3) |
 | T3d | Hold-out-Funktionen Sum of Different Powers und Ackley, $n = 100$, Seeds 0–4 | alle Konfigurationen; mit $W$ als einziger neuer 5 × 10 = 50 |
 
 **Wiederverwendet, nicht neu gerechnet** (bitweise gleiche Läufe, in A–L
@@ -866,3 +876,46 @@ Budget 3; keine Abstürze. Tabelle `results/T2b/T2b_table.txt`, Bild
 - Zeit: Modellzeit auf dem Ellipsoid $1{,}4\cdot10^4$ ($W$) gegen
   $5{,}2\cdot10^5$ (Standard); Summe der Wandzeiten über die sechs
   Funktionen 55 s gegen 211 s (5 Prozesse parallel, grob).
+
+### T3 gerechnet (10.12.2026, Ryzen, 5 Prozesse)
+
+213 Läufe, 1611 s (256, 352, 860, 143 s). Stop-Gründe: Ziel 186,
+Kondition 21, $\sigma$ 6; keine Abstürze, keine Wandzeitgrenze. Tabelle
+`results/T3/T3_table.txt`, Bilder `T3_q.png`, `T3_pareto.png`
+`[numerical]`. Geometrisches Mittel von $q$ (gekappt bei 10):
+
+| | $W$ | DLR Standard | DLR $f = 16$ | CMA-ES $f = 4$ | $W$ gegen CMA-ES $f = 4$ | Nebenbedingung $W$ |
+|---|---|---|---|---|---|---|
+| T3a, neue Seeds | 0,58 | 1,57 | 0,62 | 0,67 | 0,87 | erfüllt |
+| T3b, $\lambda = 68$ | 1,24 | 1,61 | 1,27 | 0,70 | 1,67 | **verletzt** (Rosenbrock 0/10) |
+| T3c, $n = 300$ | 0,58 | 1,72 | 0,66 | 0,56 | 1,03 | erfüllt |
+| T3d, Hold-out | 0,53 | 0,99 | 0,54 | 0,81 | 0,66 | erfüllt |
+
+- **$W$ verallgemeinert beim Standard-$\lambda$.** T3a bestätigt T2 (0,58
+  gegen 0,65): Ellipsoid 0,16, Discus 0,21, Rosenbrock 0,32 (9/10 gegen
+  7/10). Auf Sum of Different Powers 0,31, Ackley 0,93.
+- **$\lambda = 68$: $W$ und $f = 16$ scheitern auf Rosenbrock, 0/10.** Alle
+  20 Läufe enden mit `MAX_COND_NUM_EXCEEDED` bei $f = 0{,}06$–$0{,}11$, also
+  nicht im lokalen Minimum. DLR Standard löst dort 10/10 (B). Verlauf
+  Seed 0: $\sigma$ wächst bis $7\cdot10^4$, $\psi$ schrumpft zugleich auf
+  $10^{-15}$; danach laufen die $\psi_i$ auseinander, am Ende
+  $\psi_{\max}/\psi_{\min} \approx 5\cdot10^{17}$. Das spricht für eine
+  echte Entartung und nicht für einen Fehlalarm des Tests; Mitursache
+  könnten absolute Konstanten der Größe $10^{-15}$ im Code sein
+  (Abschnitt zur $\alpha$-Skalierung), sobald $C$ selbst so klein ist
+  `[conjecture]`. Nicht untersucht.
+- **Das Tuning bringt kaum mehr als $f = 16$ aus L1:** Faktor 1,07 (T3a),
+  1,14 (T3c), 1,02 (T3d), alle unter der Effektschwelle 1,15. Der Gewinn
+  durch $\kappa = 0$ sitzt auf dem Ellipsoid (1,33× bei $n = 100$, 1,61×
+  bei $n = 300$).
+- **Rotated Ellipsoid bleibt ungelöst:** $q = 4{,}9$ bis $7{,}3$, gegen
+  CMA-ES $f = 4$ sogar 8,5× (T3a). Ursache (a).
+- **Fairer Vergleich mit abgestimmtem CMA-ES:** In T3a ist $W$ auf fünf
+  von sechs Funktionen besser (Ellipsoid 0,27×, Discus 0,47×, Rosenbrock
+  0,51×), im Mittel aber nur 0,87×. Bei $n = 300$ gleichauf in
+  Evaluierungen.
+- **Rechenzeit** (Modellzeit, $W$ untere Grenze): T3a 3–10× schneller als
+  CMA-ES $f = 4$, außer auf dem Rotated Ellipsoid (3× langsamer). T3c
+  1,6–51× schneller, auch dort.
+- Rastrigin: kein Lauf löst; Median des Endwerts 244 gegen 270 (Standard)
+  und 267 (CMA-ES).

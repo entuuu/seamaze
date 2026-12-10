@@ -1,0 +1,172 @@
+== T3a: n = 100, lambda = 17, Budget 3e4 n ==
+-- q = ERT / ERT CMA-ES f=1 --
+function     Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock geom. Mittel gegen CMA f=4
+conf                                                                                                   
+W              0.94       0.76   0.21      0.16              4.93       0.32         0.58          0.87
+DLR Standard   0.99       1.00   0.97      1.57              5.68       1.75         1.57          2.35
+DLR f=16       0.94       0.76   0.21      0.21              5.07       0.37         0.62          0.93
+CMA-ES f=1     1.00       1.00   1.00      1.00              1.00       1.00         1.00          1.50
+CMA-ES f=4     1.02       0.91   0.44      0.59              0.58       0.64         0.67          1.00
+-- ERT --
+function         Sphere Bent-Cigar     Discus  Ellipsoid Rotated Ellipsoid Rosenbrock
+conf                                                                                 
+W             1.139e+04  2.815e+04  1.844e+04  4.955e+04         3.297e+05  2.451e+05
+DLR Standard  1.204e+04  3.686e+04  8.691e+04  4.819e+05         3.799e+05  1.322e+06
+DLR f=16      1.139e+04  2.808e+04  1.844e+04  6.602e+04         3.392e+05  2.762e+05
+CMA-ES f=1    1.212e+04  3.692e+04  8.989e+04  3.071e+05          6.69e+04  7.562e+05
+CMA-ES f=4    1.242e+04  3.361e+04  3.914e+04  1.825e+05         3.855e+04  4.833e+05
+-- k/N --
+function     Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+conf                                                                        
+W               5/5        5/5    5/5       5/5               5/5       9/10
+DLR Standard    5/5        5/5    5/5       5/5               5/5       7/10
+DLR f=16        5/5        5/5    5/5       5/5               5/5       9/10
+CMA-ES f=1      5/5        5/5    5/5       5/5               5/5       8/10
+CMA-ES f=4      5/5        5/5    5/5       5/5               5/5       8/10
+-- mittlerer Rang --
+function     Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+conf                                                                        
+W               1.0        1.7    1.4       4.7               3.5        3.0
+DLR Standard    1.0        1.6    1.6      19.3               3.8        5.0
+DLR f=16        1.0        1.7    1.4       6.5               3.7        3.2
+CMA-ES f=1    100.0      100.0  100.0     100.0             100.0      100.0
+CMA-ES f=4    100.0      100.0  100.0     100.0             100.0      100.0
+-- Modellzeit bis zum Ziel in s (ERT / lambda x F1-Zeit je Iteration; W: untere Grenze) --
+function     Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+conf                                                                        
+W             0.397      0.984  0.644      1.74              11.6        8.6
+DLR Standard   0.42       1.29   3.04      19.2              13.3       46.5
+DLR f=16      0.397      0.982  0.644      2.38              11.9       9.69
+CMA-ES f=1     1.16       3.52   8.58      29.3              6.38       72.1
+CMA-ES f=4     1.19       3.21   3.73      17.4              3.68       46.1
+Nebenbedingung gegen DLR Standard, W: erfüllt
+Nebenbedingung gegen DLR Standard, DLR f=16: erfüllt
+-- Rastrigin: Median des Endwerts (k/N) --
+  W              243.8  (0/5)
+  DLR Standard   269.6  (0/5)
+  CMA-ES f=1     266.6  (0/5)
+
+== T3b: n = 100, lambda = 68, Budget 3e4 n ==
+-- q = ERT / ERT CMA-ES f=1 --
+function     Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock geom. Mittel gegen CMA f=4
+conf                                                                                                   
+W              0.91       0.74   0.33      0.23              7.31      94.44         1.24          1.67
+DLR Standard   0.99       0.99   0.97      1.47              8.22       1.50         1.61          2.16
+DLR f=16       0.91       0.74   0.33      0.26              7.27      94.44         1.27          1.71
+CMA-ES f=1     1.00       1.00   1.00      1.00              1.00       1.00         1.00          1.42
+CMA-ES f=4     1.02       0.86   0.54      0.49              0.59       0.90         0.70          1.00
+-- ERT --
+function         Sphere Bent-Cigar     Discus  Ellipsoid Rotated Ellipsoid Rosenbrock
+conf                                                                                 
+W              2.36e+04  5.745e+04  3.373e+04  8.218e+04          6.86e+05      6e+07
+DLR Standard  2.568e+04  7.715e+04  1.002e+05  5.243e+05         7.708e+05  9.516e+05
+DLR f=16       2.36e+04  5.745e+04  3.373e+04  9.309e+04         6.824e+05      6e+07
+CMA-ES f=1    2.604e+04  7.767e+04  1.029e+05  3.556e+05          9.38e+04  6.353e+05
+CMA-ES f=4    2.656e+04  6.713e+04  5.515e+04  1.734e+05         5.545e+04  5.706e+05
+-- k/N --
+function     Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+conf                                                                        
+W               5/5        5/5    5/5       5/5               5/5       0/10
+DLR Standard    5/5        5/5    5/5       5/5               5/5      10/10
+DLR f=16        5/5        5/5    5/5       5/5               5/5       0/10
+CMA-ES f=1      5/5        5/5    5/5       5/5               5/5      10/10
+CMA-ES f=4      5/5        5/5    5/5       5/5               5/5       9/10
+-- mittlerer Rang --
+function     Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+conf                                                                        
+W               1.0        1.5    1.1       3.4               2.3        2.0
+DLR Standard    1.0        1.6    1.2      14.0               4.7        4.7
+DLR f=16        1.0        1.5    1.1       4.4               2.3        2.0
+CMA-ES f=1    100.0      100.0  100.0     100.0             100.0      100.0
+CMA-ES f=4    100.0      100.0  100.0     100.0             100.0      100.0
+Nebenbedingung gegen DLR Standard, W: verletzt: Rosenbrock (ERT 63.05x)
+Nebenbedingung gegen DLR Standard, DLR f=16: verletzt: Rosenbrock (ERT 63.05x)
+
+== T3c: n = 300, lambda = 21, Budget 3e4 n ==
+-- q = ERT / ERT CMA-ES f=1 --
+function     Sphere Discus Ellipsoid Rotated Ellipsoid geom. Mittel gegen CMA f=4
+conf                                                                             
+W              0.98   0.14      0.16              4.97         0.58          1.03
+DLR Standard   1.00   1.00      1.62              5.48         1.72          3.00
+DLR f=16       0.98   0.14      0.27              5.23         0.66          1.16
+CMA-ES f=1     1.00   1.00      1.00              1.00         1.00          1.79
+CMA-ES f=4     0.99   0.36      0.56              0.48         0.56          1.00
+-- ERT --
+function         Sphere     Discus  Ellipsoid Rotated Ellipsoid
+conf                                                           
+W             3.382e+04  7.614e+04  3.756e+05         2.605e+06
+DLR Standard  3.453e+04  5.405e+05    3.7e+06         2.869e+06
+DLR f=16      3.382e+04  7.592e+04  6.063e+05          2.74e+06
+CMA-ES f=1    3.445e+04  5.431e+05  2.283e+06         5.239e+05
+CMA-ES f=4    3.428e+04   1.95e+05  1.277e+06         2.535e+05
+-- k/N --
+function     Sphere Discus Ellipsoid Rotated Ellipsoid
+conf                                                  
+W               3/3    3/3       3/3               3/3
+DLR Standard    3/3    3/3       3/3               3/3
+DLR f=16        3/3    3/3       3/3               3/3
+CMA-ES f=1      3/3    3/3       3/3               3/3
+CMA-ES f=4      3/3    3/3       3/3               3/3
+-- mittlerer Rang --
+function     Sphere Discus Ellipsoid Rotated Ellipsoid
+conf                                                  
+W               1.0    1.7      12.6               9.4
+DLR Standard    1.0    1.6      28.1               7.5
+DLR f=16        1.0    1.7      25.0               7.7
+CMA-ES f=1    300.0  300.0     300.0             300.0
+CMA-ES f=4    300.0  300.0     300.0             300.0
+-- Modellzeit bis zum Ziel in s (ERT / lambda x F1-Zeit je Iteration; W: untere Grenze) --
+function     Sphere Discus Ellipsoid Rotated Ellipsoid
+conf                                                  
+W              1.38   3.06      17.9               117
+DLR Standard   1.41   21.8       262               123
+DLR f=16       1.38   3.05      38.9               118
+CMA-ES f=1     24.7    390  1.64e+03               376
+CMA-ES f=4     24.6    140       917               182
+Nebenbedingung gegen DLR Standard, W: erfüllt
+Nebenbedingung gegen DLR Standard, DLR f=16: erfüllt
+
+== T3d: Hold-out, n = 100, lambda = 17, Budget 3e4 n ==
+-- q = ERT / ERT CMA-ES f=1 --
+function     Sum of Diff Powers Ackley geom. Mittel gegen CMA f=4
+conf                                                             
+W                          0.31   0.93         0.53          0.66
+DLR Standard               0.99   0.99         0.99          1.21
+DLR f=16                   0.31   0.93         0.54          0.66
+CMA-ES f=1                 1.00   1.00         1.00          1.23
+CMA-ES f=4                 0.61   1.08         0.81          1.00
+-- ERT --
+function     Sum of Diff Powers     Ackley
+conf                                      
+W                     1.823e+04  1.917e+04
+DLR Standard          5.894e+04  2.022e+04
+DLR f=16              1.849e+04  1.917e+04
+CMA-ES f=1             5.95e+04  2.052e+04
+CMA-ES f=4            3.642e+04  2.221e+04
+-- k/N --
+function     Sum of Diff Powers Ackley
+conf                                  
+W                           5/5    5/5
+DLR Standard                5/5    5/5
+DLR f=16                    5/5    5/5
+CMA-ES f=1                  5/5    5/5
+CMA-ES f=4                  5/5    5/5
+-- mittlerer Rang --
+function     Sum of Diff Powers Ackley
+conf                                  
+W                           1.7    1.0
+DLR Standard                1.8    1.0
+DLR f=16                    1.8    1.0
+CMA-ES f=1                100.0  100.0
+CMA-ES f=4                100.0  100.0
+-- Modellzeit bis zum Ziel in s (ERT / lambda x F1-Zeit je Iteration; W: untere Grenze) --
+function     Sum of Diff Powers Ackley
+conf                                  
+W                         0.638  0.668
+DLR Standard               2.06  0.705
+DLR f=16                  0.647  0.668
+CMA-ES f=1                 5.68   1.96
+CMA-ES f=4                 3.47   2.12
+Nebenbedingung gegen DLR Standard, W: erfüllt
+Nebenbedingung gegen DLR Standard, DLR f=16: erfüllt
+
