@@ -1,6 +1,7 @@
 # Plan: systematische Wahl der DLR-Parameter (Stufe T)
 
-Stand: 08.12.2026. Folgeplan zur Parameterstudie
+Stand: 10.12.2026 (T0, T1, T1b, T2, T2b fertig; T3 offen, siehe
+Abschnitt 0). Folgeplan zur Parameterstudie
 (`../parameter_study/PLAN.md`, `BERICHT.md`) und zur Lernratenstudie
 (`../learning_rate_study/PLAN.md`, `BERICHT.md`). Lies dieses Dokument
 ganz, bevor du etwas startest. Die festen Regeln aus
@@ -13,6 +14,112 @@ ganz, bevor du etwas startest. Die festen Regeln aus
 - Nach jedem Schritt berichten und auf Okay warten.
 - Bezug ist CMA-ES mit korrigiertem Pfad (Bibliotheks-`CMAES` seit
   `ec782a1`), Intervall 1.
+
+## 0. Stand und Weiterarbeit auf dem Laptop (10.12.2026)
+
+Dieser Abschnitt reicht zum Wiedereinstieg. Details zu jeder Stufe stehen
+in Abschnitt 10.
+
+### 0.1 Wo die Studie steht
+
+| Stufe | Stand | Ergebnis `[numerical]` |
+|---|---|---|
+| T0, T1, T1b | fertig | Wirksam sind die vier Lernratenfaktoren und $\kappa$; grenzwertig Hysterese ab, Quantil, Toleranz |
+| T2 (Racing) | fertig | Wahl $W$, geometrisches Mittel $q = 0{,}65$ (Standard 1,60) |
+| T2b (Nachprüfung) | fertig | keine Stufe besser als Faktor 1,15, $W$ bleibt |
+| **T3 (Bewertung)** | **nicht gebaut, nicht freigegeben** | nächster Schritt |
+| T4 | nur nach Rückfrage | – |
+
+**Die Wahl $W$:** $f_u = f_{1u} = f_{\mu u} = 16$, $g = g_1 = g_\mu = 1$,
+$\kappa = 0$ (Update in jeder Generation), Quantil 0,95, alles andere
+Standard. Im Code: `t2_point(**T2B_WINNER)` in `study_tune.py`.
+
+Was man über $W$ wissen muss:
+- Die Zahlen aus T2 und T2b sind Tuning-Zahlen (Seeds ab 100, Budget
+  $10^4 n$). Berichtet werden erst die aus T3 (Abschnitt 8).
+- $f_u = 16$ und $g = 1$ liegen am Rand des Rasters.
+- $\kappa = 0$ und $\kappa = 0{,}5$ sind nur gleich, solange der Rang klein
+  bleibt (T2: $\le 13$ bei $n = 100$). Bei $n = 300$ hatte $f = 16$ auf dem
+  Ellipsoid Rang 18–30 und Intervall 2,5–3 (L2); dort unterscheiden sie
+  sich vermutlich `[conjecture]`.
+- Auf dem Rotated Ellipsoid bringt $W$ kaum etwas ($q = 4{,}95$ gegen
+  5,40). Das war zu erwarten, Ursache (a).
+
+### 0.2 Auf dem Laptop einrichten
+
+```
+git fetch origin
+git switch parameter-study
+git pull --ff-only origin parameter-study
+git remote -v          # upstream muss bei push "no_push" zeigen
+cd studies\parameter_tuning
+..\..\.venv\Scripts\python.exe run_tune.py idcheck    # 1-2 min, IDCHECK OK
+```
+
+- Arbeitsbranch der Tuning-Studie ist `parameter-study`. Auf `iso-variant`
+  fehlt alles ab T1b, auch der nötige Schalter `_rng_offset` in
+  `../parameter_study/study.py`.
+- `PYTHONPATH` ist nur nötig, wenn man in einem zweiten Worktree arbeitet
+  (auf dem Ryzen: `seamaze_ps`). Sonst nimmt Python die Bibliothek aus dem
+  Hauptordner.
+- Der Laptop rechnet mit 4 Prozessen, der Ryzen mit 5.
+- `.claude/CLAUDE.md` liegt nicht in git. Die Kopie auf dem Laptop kann
+  veraltet sein; für die Tuning-Studie gilt dieser Plan.
+
+**Zahlen vom Ryzen dürfen weiterverwendet werden** `[numerical]`: Sechs
+Läufe DLR Standard (Seed 100, alle sechs Funktionen) gibt es von beiden
+Rechnern (T0p Laptop, T1 Ryzen); Evaluierungen und Endwert sind exakt
+gleich. Bei vollem Rang gilt das nicht: Der `idcheck` endet dort nach 1445
+(Laptop) bzw. 1456 (Ryzen) Iterationen. Für CMA-ES ist es nicht geprüft.
+Evaluierungen also vergleichen, Wandzeiten nie mischen.
+
+### 0.3 Nächster Schritt: T3 bauen
+
+Vor dem Bauen und vor dem Start jeweils OK des Nutzers einholen. Fünf
+Konfigurationen: $W$, DLR Standard, DLR $f = 16$ (L1), CMA-ES $f = 1$,
+CMA-ES $f = 4$. Budget $3\cdot10^4 n$ (`tune(..., budget_factor=None)`).
+
+| Teil | neu zu rechnen | Läufe | schon vorhanden |
+|---|---|---|---|
+| T3a, $n = 100$ | $W$ (mit Rastrigin) | 40 | Standard, CMA-ES: A; $f = 16$, CMA-ES $f = 4$: L1 (ohne Rastrigin) |
+| T3b, $\lambda = 68$ | $W$, $f = 16$, CMA-ES $f = 4$ | 105 | Standard, CMA-ES: B |
+| T3c, $n = 300$ | $W$ auf vier Funktionen (12); $f = 16$ und CMA-ES $f = 4$ auf dem Rotated Ellipsoid (6) | 18 | Standard, CMA-ES: F2; $f = 16$, CMA-ES $f = 4$: L2 (Sphere, Discus, Ellipsoid) |
+| T3d, Hold-out | alle fünf | 50 | – |
+| Summe | | 213 | |
+
+Dauer auf dem Laptop, 4 Prozesse: etwa 1,5–2 h, davon rund die Hälfte
+T3c `[conjecture]` (Ryzen-Zeiten × 2,4).
+
+**Wo die vorhandenen Läufe liegen:**
+- A, B, F2: `../parameter_study/csv_data/results/<Stufe>/<Stufe>.csv` (in
+  git).
+- L1, L2: Die CSVs sind git-ignoriert und liegen nur auf dem Ryzen. Alle
+  nötigen Werte (`evals`, `ok`, mittlerer Rang `r`, je Seed) stehen aber
+  in `../learning_rate_study/results/logs/L1.log` und `L2.log` (in git).
+  `analyze_T3.py` liest sie von dort.
+
+**Beim Bauen beachten:**
+- `STAGES` in `study_tune.py` kennt je Stufe nur ein $n$. T3a, T3b, T3c,
+  T3d werden deshalb vier Stufen.
+- CMA-ES mit $f = 4$ läuft über den Löser `cma_lr`. Den kennt
+  `study._solver_class` nicht; `../learning_rate_study/study_lr.py` hat den
+  nötigen Wrapper, `study_tune.py` noch nicht.
+- DLR $f = 16$ ist $W$ mit $\kappa = 1$ und geht mit `tune()` (T0: bitweise
+  gleich wie `dlr_lr`).
+- Die „Modellzeit“ in T2b ist Rang × Iterationen. Für T3 gilt die
+  Definition aus Abschnitt 5 (F1-Kosten je Iteration).
+
+### 0.4 Offene Entscheidungen
+
+1. **Rosenbrock bei $n = 300$?** Der ursprüngliche Plan nahm ihn als
+   vorhanden an, er fehlt aber in F2 und L2. Es wären 15 Läufe zusätzlich,
+   die bis zum Budget von $9\cdot10^6$ Evaluierungen laufen können.
+   Empfehlung: weglassen; oben ist er nicht mitgezählt.
+2. **Toleranz 0,1 oder 0,3 in T3 aufnehmen?** In T2b gleiches Mittel wie
+   $W$ bei kleinerem Rang, dafür etwas schlechter auf dem Rotated
+   Ellipsoid. Nur 3 Seeds. Empfehlung: höchstens 0,3 in T3a (40 Läufe).
+3. **$\kappa$ bei $n = 300$:** nur 0 oder auch 0,5 (12 Läufe mehr)?
+   Empfehlung: zuerst nur 0.
 
 ## 1. Ziel
 
@@ -377,8 +484,8 @@ Vergleich: Beide Verfahren sind dann abgestimmt.
 |---|---|---|
 | T3a | $n = 100$, sechs Funktionen und Rastrigin, Seeds 0–4, Rosenbrock 0–9, volles Budget $3\cdot10^4 n$ | nur die 1–3 neuen Konfigurationen: bis 3 × 40 = 120 |
 | T3b | $\lambda = 68$, sonst wie T3a, ohne Rastrigin | neue Konfigurationen und DLR $f = 16$, CMA-ES $f = 4$: bis 5 × 35 = 175 |
-| T3c | $n = 300$, $\lambda = 21$, Sphere, Discus, Ellipsoid, Rotated Ellipsoid, Rosenbrock, Seeds 0–2 (wie F2, L2) | nur was in F2, L2 fehlt; genaue Zahl nach T2 |
-| T3d | Hold-out-Funktionen Sum of Different Powers und Ackley, $n = 100$, Seeds 0–4 | alle 7 Konfigurationen: 7 × 10 = 70 |
+| T3c | $n = 300$, $\lambda = 21$, Sphere, Discus, Ellipsoid, Rotated Ellipsoid, Seeds 0–2 (wie F2); Rosenbrock offen (0.4) | 18 (Abschnitt 0.3) |
+| T3d | Hold-out-Funktionen Sum of Different Powers und Ackley, $n = 100$, Seeds 0–4 | alle Konfigurationen; mit $W$ als einziger neuer 5 × 10 = 50 |
 
 **Wiederverwendet, nicht neu gerechnet** (bitweise gleiche Läufe, in A–L
 geprüft):
@@ -386,7 +493,8 @@ geprüft):
   CMA-ES $f = 4$ aus L1.
 - $\lambda = 68$: DLR Standard und CMA-ES aus Stufe B.
 - $n = 300$: DLR Standard und CMA-ES aus F2; DLR $f = 16$ bzw. höher und
-  CMA-ES $f = 4$ aus L2, soweit vorhanden.
+  CMA-ES $f = 4$ aus L2, soweit vorhanden (Korrektur 10.12.2026: F2 hat
+  keinen Rosenbrock, L2 nur Sphere, Discus, Ellipsoid; Abschnitt 0.3).
 
 T3c ist teuer (Ellipsoid DLR Standard bei $n = 300$: 1455 s je Lauf);
 Dauer nach T2 abschätzen und vorher nennen.
@@ -464,7 +572,8 @@ studies/parameter_tuning/
   ist kein Fehlschlag, sondern „nicht entschieden“. Er geht nicht ins ERT
   ein, wird aber je Konfiguration gezählt und berichtet. Häufen sich
   solche Läufe, nachfragen.
-- **Rechner:** T0 auf dem Laptop, T1–T3 ganz auf dem Ryzen. Vor dem Start
+- **Rechner:** T0 auf dem Laptop, T1–T2b ganz auf dem Ryzen; ab
+  10.12.2026 geht es auf dem Laptop weiter (Abschnitt 0.2). Vor dem Start
   `git pull`, danach CSVs committen (auf Wunsch). Zeiten zwischen Ryzen
   und Laptop nicht mischen. Die wiederverwendeten Läufe aus A, B, F2, L1,
   L2 stammen ebenfalls vom Ryzen.
@@ -477,6 +586,7 @@ studies/parameter_tuning/
 2. **Parameterraum:** $c_1$ und $c_\mu$ getrennt, also 10 Parameter plus
    Dummy (Abschnitt 3).
 3. **Rechner:** T0 auf dem Laptop, T1–T3 auf dem Ryzen (Abschnitt 6, T0).
+   Seit 10.12.2026: Weiterarbeit auf dem Laptop (Abschnitt 0.2).
 4. **Pakete:** Morris und Racing selbst geschrieben, nur numpy/scipy.
 5. **Hold-out-Funktionen:** Sum of Different Powers und Ackley in T3
    (Teil T3d).
