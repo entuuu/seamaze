@@ -1,0 +1,17 @@
+T3f: 15 tasks to run (0 already done), 5 workers
+[1/15      93s] DLR-tune | lam=34 | s0=0.3 | B=full | f1u=32 fmuu=32 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=130 ok=1 f=9.90e-09 evals=  219198 r=  2.2 k= 1.0 t=  10.9s FITNESS_BELOW_THRESH
+[2/15      93s] DLR-tune | lam=34 | s0=0.3 | B=full | f1u=32 fmuu=32 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=131 ok=1 f=9.60e-09 evals=  224400 r=  2.2 k= 1.0 t=  11.1s FITNESS_BELOW_THRESH
+[3/15      94s] DLR-tune | lam=34 | s0=0.3 | B=full | f1u=32 fmuu=32 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=134 ok=1 f=9.91e-09 evals=  222020 r=  2.1 k= 1.0 t=  11.1s FITNESS_BELOW_THRESH
+[4/15      94s] DLR-tune | lam=34 | s0=0.3 | B=full | f1u=32 fmuu=32 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=133 ok=1 f=9.29e-09 evals=  230860 r=  2.1 k= 1.0 t=  11.6s FITNESS_BELOW_THRESH
+[5/15      94s] DLR-tune | lam=34 | s0=0.3 | B=full | f1u=32 fmuu=32 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=132 ok=1 f=9.70e-09 evals=  230418 r=  2.1 k= 1.0 t=  11.6s FITNESS_BELOW_THRESH
+[6/15     108s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=130 ok=1 f=9.97e-09 evals=  364820 r=  2.2 k= 1.0 t=  15.0s FITNESS_BELOW_THRESH
+[7/15     109s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=131 ok=1 f=9.65e-09 evals=  372028 r=  2.2 k= 1.0 t=  15.5s FITNESS_BELOW_THRESH
+[8/15     109s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=134 ok=1 f=9.59e-09 evals=  364684 r=  2.2 k= 1.0 t=  15.0s FITNESS_BELOW_THRESH
+[9/15     109s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=132 ok=1 f=8.95e-09 evals=  376584 r=  2.3 k= 1.0 t=  15.6s FITNESS_BELOW_THRESH
+[10/15     110s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=133 ok=1 f=9.25e-09 evals=  371348 r=  2.3 k= 1.0 t=  15.5s FITNESS_BELOW_THRESH
+[11/15     131s] DLR-tune | lam=136 | s0=0.3 | B=full | f1u=8 fmuu=8 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resca Rosenbrock         s=130 ok=1 f=9.40e-09 evals=  679048 r=  3.0 k= 1.0 t=  22.5s FITNESS_BELOW_THRESH
+[12/15     132s] DLR-tune | lam=136 | s0=0.3 | B=full | f1u=8 fmuu=8 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resca Rosenbrock         s=131 ok=1 f=8.25e-09 evals=  679728 r=  3.1 k= 1.0 t=  22.9s FITNESS_BELOW_THRESH
+[13/15     132s] DLR-tune | lam=136 | s0=0.3 | B=full | f1u=8 fmuu=8 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resca Rosenbrock         s=134 ok=1 f=9.53e-09 evals=  675512 r=  2.8 k= 1.0 t=  22.5s FITNESS_BELOW_THRESH
+[14/15     132s] DLR-tune | lam=136 | s0=0.3 | B=full | f1u=8 fmuu=8 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resca Rosenbrock         s=132 ok=1 f=8.91e-09 evals=  688160 r=  2.9 k= 1.0 t=  23.0s FITNESS_BELOW_THRESH
+[15/15     133s] DLR-tune | lam=136 | s0=0.3 | B=full | f1u=8 fmuu=8 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resca Rosenbrock         s=133 ok=1 f=9.67e-09 evals=  694688 r=  2.9 k= 1.0 t=  23.3s FITNESS_BELOW_THRESH
+done in 134s

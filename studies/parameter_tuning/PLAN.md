@@ -26,7 +26,7 @@ in Abschnitt 10.
 | T0, T1, T1b | fertig | Wirksam sind die vier Lernratenfaktoren und $\kappa$; grenzwertig Hysterese ab, Quantil, Toleranz |
 | T2 (Racing) | fertig | Wahl $W$, geometrisches Mittel $q = 0{,}65$ (Standard 1,60) |
 | T2b (Nachprüfung) | fertig | keine Stufe besser als Faktor 1,15, $W$ bleibt |
-| **T3 (Bewertung)** | fertig | $W$ hält auf neuen Seeds, bei $n = 300$ und auf neuen Funktionen; bei $\lambda = 68$ scheitert es auf Rosenbrock (0/10). Kaum besser als $f = 16$ aus L1 (Abschnitt 10) |
+| **T3 (Bewertung)** | fertig | $W$ hält auf neuen Seeds, bei $n = 300$ und auf neuen Funktionen; bei $\lambda = 68$ scheitert es auf Rosenbrock (0/10), Ursache sind absolute Schranken im Code (T3f). Kaum besser als $f = 16$ aus L1 (Abschnitt 10) |
 | T4 | nur nach Rückfrage | – |
 
 **Die Wahl $W$:** $f_u = f_{1u} = f_{\mu u} = 16$, $g = g_1 = g_\mu = 1$,
@@ -76,8 +76,8 @@ Evaluierungen also vergleichen, Wandzeiten nie mischen.
 
 ### 0.3 T3: Aufbau (gerechnet am 10.12.2026, Ryzen)
 
-Ergebnis in Abschnitt 10. Zum Scheitern bei $\lambda = 68$ siehe T3e
-(Abschnitt 10); der Gegentest dort und T4 nur nach OK des Nutzers. Fünf
+Ergebnis in Abschnitt 10, Ursache des Scheiterns bei $\lambda = 68$ in T3f.
+Alles Weitere nur nach OK des Nutzers. Fünf
 Konfigurationen: $W$, DLR Standard, DLR $f = 16$ (L1), CMA-ES $f = 1$,
 CMA-ES $f = 4$. Budget $3\cdot10^4 n$ (`tune(..., budget_factor=None)`).
 
@@ -989,8 +989,46 @@ Gelöste Läufe (Median der Evaluierungen):
   $f\,c_\mu$ ließe $C$ dann nur schneller bis dorthin schrumpfen
   `[conjecture]`. Die ähnliche absolute Schranke im CMA-ES-Abbruch ist aus
   der Lernratenstudie (Stufe D, LC) bekannt.
-- **Gegentest (offen, nur nach OK):** Variante, die $C$ regelmäßig auf
+- **Gegentest (gerechnet, siehe T3f):** Variante, die $C$ regelmäßig auf
   Skala 1 bringt und $\sigma$, $p_c$ gegenrechnet (Faktoren als
   Zweierpotenzen). Mathematisch dasselbe Verfahren. Lösen damit
   $\lambda/f = 34/32$, $68/16$, $136/8$ (je 5 Seeds), sind die Schranken
   die Ursache; sonst gilt der Deckel auf $f\,c_\mu$.
+
+### T3f (10.12.2026, Ryzen): Gegentest zu den absoluten Schranken
+
+`variants/make_dlr_tunescale.py` → `dlr_variant_tunescale.py`: wie
+`dlr_variant_tune`, aber liegt $\mathrm{tr}(C)/n$ nach einer Generation
+außerhalb $[2^{-20}, 2^{20}]$, wird $C$ mit $4^k$, $p_c$ mit $2^k$ und
+$\sigma$ mit $2^{-k}$ multipliziert. Die Suchverteilung bleibt gleich.
+Vorprüfung (Grenze $2^{\pm2}$, Rosenbrock und Ellipsoid, $\lambda = 34$ und
+68, bis 1000 Iterationen): `f_best` und mittlerer Rang bitweise gleich wie
+$W$, $\sigma$ genau um eine Zweierpotenz versetzt `[numerical]`.
+
+15 Läufe, 134 s, Rosenbrock, Seeds 130–134 `[numerical]`:
+
+| $\lambda$ | $f$ | $W$ (T3e) | $W$ mit Reskalierung | Evaluierungen (Median) | Vergleich: halbes $f$ (T3e) |
+|---|---|---|---|---|---|
+| 34 | 32 | 0/5 | **5/5** | 224k | 234k |
+| 68 | 16 | 0/5 | **5/5** | 371k | 395k |
+| 136 | 8 | 0/5 | **5/5** | 680k | 737k |
+
+- **Ursache bestätigt:** Das Scheitern kommt von den absoluten Schranken
+  $10^{-15}$, nicht von den Lernraten. H1 beschreibt nur, wann $C$ klein
+  genug wird. Ein Deckel auf $f\,c_\mu$ ist nicht die richtige Regel. Die
+  wahre Grenze für $f$ ist damit offen. Welche der Schranken entscheidet,
+  ist nicht getrennt.
+- **Was noch betroffen ist** (vorhandene Verläufe, ein Seed je
+  Konfiguration, Erfolg aus den CSVs; Merkmal $\psi_{\max} < 10^{-13}$ zu
+  irgendeinem Zeitpunkt; das zeigt Zusammentreffen, keine Ursache;
+  abgestürzte Läufe haben keinen Verlauf) `[numerical]`:
+  - Parameterstudie (A–E, P): keiner der Verläufe. T3a, T3c, T3d: keiner.
+  - T1b: 15 von 32 gescheiterten (Rosenbrock 10, Rotated Ellipsoid 5).
+  - Lernratenstudie, gescheitert: $f = 32$ auf dem Rotated Ellipsoid (L0,
+    alle 3), voller Rang $f = 16$ auf Rosenbrock (L1), $\beta = 1$ (L3,
+    beide), $f_d = 64$ auf Rosenbrock (L5).
+  - Nicht betroffen: $f_d \ge 64$ auf dem Rotated Ellipsoid (L5).
+- **Folge für den Parameterraum** `[conjecture]`: Die Obergrenze $f = 16$
+  (Abschnitt 3) stützt sich auf die drei L0-Läufe mit $f = 32$, die alle
+  betroffen sind. Größere $f$ könnten mit Reskalierung gehen; dann lag
+  die Suche in T1 und T2 zu eng.

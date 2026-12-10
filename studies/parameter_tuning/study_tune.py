@@ -271,6 +271,28 @@ def stageT3e_configs():
             for lam in T3E_LAM for f in T3E_F]
 
 
+# %% T3f (PLAN.md, section 10): counter-test to T3e. The first failing f per
+# lambda again, on the variant that keeps C at order 1 (same algorithm
+# mathematically), same seeds
+
+T3F_CASES = ((34, 32.0), (68, 16.0), (136, 8.0))
+T3F_EXPONENT = 20
+
+
+def rescaled(cfg, exponent=T3F_EXPONENT):
+    g, lab, kw, s0, fs = cfg
+    new = f'{lab} | rescale={exponent}'
+    POINTS[new] = POINTS[lab]
+    return (g, new, {**kw, '_solver': 'dlr_tunescale',
+                     'rescale_exponent': exponent}, s0, fs)
+
+
+def stageT3f_configs():
+    return [rescaled(tune('T3f', t2_point(**{**T2B_WINNER, 'f_u': f}),
+                          ['Rosenbrock'], budget_factor=None, lam=lam))
+            for lam, f in T3F_CASES]
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
@@ -290,7 +312,8 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T3b': (stageT3b_configs, SEEDS_T3, NDIM),
           'T3c': (stageT3c_configs, [0, 1, 2], T3_N),
           'T3d': (stageT3d_configs, SEEDS_T3, NDIM),
-          'T3e': (stageT3e_configs, [130, 131, 132, 133, 134], NDIM)}
+          'T3e': (stageT3e_configs, [130, 131, 132, 133, 134], NDIM),
+          'T3f': (stageT3f_configs, [130, 131, 132, 133, 134], NDIM)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0, 130}
