@@ -707,3 +707,52 @@ $\sigma$ 78, Budget 6. Tabelle `results/T2/T2_table.txt`, Bild
   scheitern auf dem Rotated Ellipsoid.
 - Rang und Zeit der Wahl gegenüber dem Standard (Mittel über Seeds):
   Ellipsoid mittlerer Rang 5,2 statt 19,2, Wandzeit 5,9 s statt 127 s.
+
+### T2b gebaut und gestartet (09.12.2026, Ryzen, 5 Prozesse)
+
+Mit OK des Nutzers. Sieger $W$: $f_u = 16$, $g = 1$, Quantil 0,95,
+$\kappa = 0$ (gleich $\kappa = 0{,}5$, Abschnitt T2). `study_tune.py`:
+`stageT2b_configs`, `tune(..., rank=...)` für festen Rang (Label-Zusatz
+`| r=1` bzw. `| r=full`, adaptive Labels unverändert).
+
+- 20 Konfigurationen, 420 Läufe (Seeds 120–122, Rosenbrock 120–125,
+  Budget $10^4 n$): $W$; Toleranz 0,001/0,1/0,3; Hysterese ab 1/4/10;
+  fester Rang 1 und voll; $\sigma_0$ 0,1 und 1,0; $\lambda = 34$. DLR
+  Standard und CMA-ES (Intervall 1) laufen bei $\sigma_0 \in \{0{,}1; 0{,}3;
+  1{,}0\}$ und $\lambda \in \{17, 34\}$ mit.
+- Start: `run_tune.py T2b 5`, Protokoll `results/logs/T2b.log`.
+
+### T2b gerechnet (09.12.2026, Ryzen, 5 Prozesse)
+
+420 Läufe, 1896 s. Stop-Gründe: Ziel 395, $\sigma$ 13, Kondition 9,
+Budget 3; keine Abstürze. Tabelle `results/T2b/T2b_table.txt`, Bild
+`T2b_variants.png` `[numerical]`. Seeds 120–122, Rosenbrock 120–125.
+
+- **Ergebnis: nichts wird geändert, $W$ bleibt.** Keine Stufe verbessert
+  das geometrische Mittel von $q$ ($W$: 0,66) um mehr als 1,15. Beste
+  Stufe: Hysterese ab 1, Faktor 1,07 (Rosenbrock 6/6, $q = 0{,}45$).
+- Alle 25 Fehlschläge liegen auf Rosenbrock (lokales Minimum
+  $f = 3{,}987$ oder Kondition), bis auf einen Lauf mit vollem Rang auf dem
+  Rotated Ellipsoid. Die Nebenbedingung fällt fast nur über $k/N$ auf
+  Rosenbrock bei 6 Seeds; Unterschiede von 1–2 Erfolgen sind dort nicht
+  aussagekräftig (z. B. 4/6 gegen 6/6: Fisher zweiseitig $p \approx 0{,}45$).
+  Hysterese ab 4 (3/6) gegen 10 (5/6) ist nicht monoton, vermutlich
+  Rauschen `[conjecture]`.
+- Toleranz 0,1 und 0,3 sowie fester Rang 1: geometrisches Mittel gleich
+  $W$; Rang auf dem Ellipsoid 1–2 statt 4,7, Modellzeit dort etwa 3×
+  kleiner; dafür Rotated Ellipsoid $q = 5{,}7$–$6{,}7$ statt 4,9 (Rang 1
+  verletzt damit die Nebenbedingung). Toleranz 0,001: Rang 24, Rosenbrock
+  3/6 (zweimal Kondition), schlechter.
+- **Voller Rang mit $f_u = 16$ scheitert auf Rosenbrock:** 0/6, alle mit
+  `MAX_COND_NUM_EXCEEDED`; geometrisches Mittel 1,25. Mit den großen
+  Lernraten muss der Rang also klein bleiben. Dass er adaptiv sein muss,
+  folgt daraus nicht: fester Rang 1 erreicht dasselbe geometrische Mittel
+  wie $W$.
+- **$\sigma_0$ und $\lambda$:** $W$ liegt bei $\sigma_0 = 0{,}1/0{,}3/1{,}0$
+  bei 0,67/0,66/0,70, bei $\lambda = 34$ bei 0,64; der Standard bei
+  1,47–1,62. Faktor 2,1–2,45 zugunsten von $W$. Bei $\sigma_0 = 1$ verletzt
+  $W$ die Nebenbedingung (Rosenbrock 4/6 gegen 6/6, beide Fehlschläge im
+  lokalen Minimum).
+- Zeit: Modellzeit auf dem Ellipsoid $1{,}4\cdot10^4$ ($W$) gegen
+  $5{,}2\cdot10^5$ (Standard); Summe der Wandzeiten über die sechs
+  Funktionen 55 s gegen 211 s (5 Prozesse parallel, grob).

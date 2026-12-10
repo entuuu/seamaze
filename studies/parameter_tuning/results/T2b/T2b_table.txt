@@ -1,0 +1,37 @@
+== T2b: ein Parameter nach dem anderen um W (f_u = 16, g = 1, q = 0.95, kappa = 0) ==
+n = 100, Budget 1e4 n, Seeds 120-122 (Rosenbrock 120-125)
+Läufe: 420; Stop-Gründe:
+stop
+FITNESS_BELOW_THRESH     395
+SIGMA_BELOW_THRESH        13
+MAX_COND_NUM_EXCEEDED      9
+MAX_ITER_REACHED           3
+
+-- Ergebnisse (q gegen CMA-ES mit gleichem lambda, sigma_0; ok_std gegen Standard mit gleichem lambda, sigma_0) --
+Gewinn = geomq(W) / geomq(Variante), nur für Varianten bei lambda = 17, s0 = 0.3; rank_Ell: mittlerer Rang auf dem Ellipsoid; model_Ell: Rang x Iterationen; wall_sum: Summe der mittleren Wandzeiten über die Funktionen in s (5 Prozesse parallel, grob)
+   Einstellung  lam  s0 geomq max_q  ok_std   k/N k_Ros  crash rank_Ell rank_mean model_Ell wall_sum q_Sphere q_Bent-Cigar q_Discus q_Ellipsoid q_Rotated Ellipsoid q_Rosenbrock Gewinn
+             W   17 0.1  0.67  4.60    True 20/21   5/6      0      5.5       2.7  1.74e+04       56     0.96         0.76     0.20        0.18                4.60         0.72       
+      Standard   17 0.1  1.61  5.08    True 20/21   5/6      0     19.5       5.5  5.45e+05      215     1.00         0.99     0.99        1.59                5.08         2.24       
+             W   17 0.3  0.66  4.93    True 20/21   5/6      0      4.7       2.5  1.37e+04       55     0.96         0.74     0.21        0.16                4.93         0.69       
+      Standard   17 0.3  1.62  5.58    True 20/21   5/6      0     18.8       5.3  5.23e+05      211     0.99         0.98     0.98        1.56                5.58         2.15       
+  W, tol=0.001   17 0.3  0.76  4.31   False 18/21   3/6      0     24.3       7.2  1.03e+05      160     0.96         0.75     0.21        0.24                4.31         1.24   0.87
+    W, tol=0.1   17 0.3  0.66  6.04    True 20/21   5/6      0      2.0       1.6  4.44e+03       51     0.96         0.75     0.21        0.13                6.04         0.71   1.00
+    W, tol=0.3   17 0.3  0.65  5.69    True 20/21   5/6      0      1.9       1.6  4.31e+03       47     0.96         0.74     0.21        0.13                5.69         0.68   1.02
+    W, pdown=1   17 0.3  0.61  5.10    True 21/21   6/6      0      4.2       2.3  1.16e+04       48     0.95         0.75     0.21        0.16                5.10         0.45   1.07
+   W, pdown=10   17 0.3  0.68  4.70    True 20/21   5/6      0      7.2       3.4   2.6e+04       66     0.95         0.74     0.21        0.20                4.70         0.72   0.96
+    W, pdown=4   17 0.3  0.77  4.60   False 18/21   3/6      0      5.8       2.9  1.86e+04       67     0.96         0.75     0.21        0.18                4.60         1.71   0.85
+   W, rank=r=1   17 0.3  0.66  6.65   False 20/21   5/6      0      1.0       1.0  2.07e+03       42     0.95         0.74     0.21        0.12                6.65         0.75   1.00
+W, rank=r=full   17 0.3  1.25 30.34   False 14/21   0/6      0    100.0     100.0  1.93e+05      300     1.38         1.63     0.21        0.11                7.48        30.34   0.53
+             W   17 1.0  0.70  5.12   False 19/21   4/6      0      5.6       2.6  1.81e+04       62     0.97         0.77     0.21        0.18                5.12         0.79       
+      Standard   17 1.0  1.47  5.59    True 21/21   6/6      0     20.3       5.8  5.89e+05      217     1.00         1.00     0.97        1.59                5.59         1.18       
+             W   34 0.3  0.64  5.93    True 21/21   6/6      0      3.8       2.2  6.65e+03       41     0.97         0.75     0.26        0.18                5.93         0.35       
+      Standard   34 0.3  1.50  6.51    True 21/21   6/6      0     15.5       4.8  2.29e+05      121     1.02         1.00     1.00        1.55                6.51         1.12       
+
+-- Entscheidungsregel: Gewinn > 1.15 und Nebenbedingung --
+Ändern: nichts (W bleibt)
+
+-- W gegen Standard bei anderem sigma_0 / lambda --
+lam=17 s0=0.1: geomq W 0.67, Standard 1.61, Faktor 2.42; W ok_std True; k/N W 20/21, Standard 20/21
+lam=17 s0=0.3: geomq W 0.66, Standard 1.62, Faktor 2.45; W ok_std True; k/N W 20/21, Standard 20/21
+lam=17 s0=1: geomq W 0.70, Standard 1.47, Faktor 2.12; W ok_std False; k/N W 19/21, Standard 21/21
+lam=34 s0=0.3: geomq W 0.64, Standard 1.50, Faktor 2.33; W ok_std True; k/N W 21/21, Standard 21/21

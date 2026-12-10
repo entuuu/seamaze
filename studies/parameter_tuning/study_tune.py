@@ -48,13 +48,14 @@ POINTS = {}
 
 
 def tune(group, point, funcs, budget_factor=BUDGET_TUNE, lam=LAM0,
-         n=NDIM, s0=S0_DEFAULT, dummy_rng=False):
+         n=NDIM, s0=S0_DEFAULT, dummy_rng=False, rank='adaptive'):
     """DLR-CMA-ES (adaptive rank, adaptive interval) on dlr_variant_tune
     with the parameters of `point`. budget_factor=None: full budget of
     study.py (3e4 n). dummy_rng=True: the dummy level D offsets the solver
     RNG seeds by RNG_OFFSET * D (start point unchanged), so a dummy step
     measures pure seed noise (stage T1b); D = 0 gives the runs and label
-    of stage T1."""
+    of stage T1. rank: 'adaptive' (default, label unchanged), 'full' or an
+    int (fixed rank, stage T2b)."""
     kw = {'_solver': 'dlr_tune', 'number_of_individuals': lam,
           **space.to_kwargs(point)}
     btxt = 'full' if budget_factor is None else f'{budget_factor:g}n'
@@ -65,6 +66,11 @@ def tune(group, point, funcs, budget_factor=BUDGET_TUNE, lam=LAM0,
     if dummy_rng and point['dummy']:
         kw['_rng_offset'] = RNG_OFFSET * int(point['dummy'])
         label += f' | rng+{kw["_rng_offset"]}'
+    if rank != 'adaptive':
+        r = n if rank == 'full' else int(rank)
+        kw['low_rank_is_adaptive'] = False
+        kw['low_rank_init_dimension'] = r
+        label += ' | r=full' if rank == 'full' else f' | r={r}'
     POINTS[label] = dict(point)
     return (group, label, kw, s0, funcs)
 
@@ -166,15 +172,54 @@ def stageT2_configs():
     return cfgs, with_budget(cma('T2', SMOOTH))
 
 
+# %% T2b (PLAN.md, section 10): one parameter at a time around the T2 choice
+# (f_u = 16, g = 1, quantile 0.95, kappa = 0), with the parameters of T1
+# and of the parameter study that were not raced
+
+T2B_WINNER = dict(f_u=16.0, g=1.0, kappa=0.0, quant=0.95)
+T2B_TOL = (1e-3, 0.1, 0.3)         # standard 0.01
+T2B_PDOWN = (1, 4, 10)             # standard 2
+T2B_RANK = (1, 'full')             # standard adaptive
+T2B_S0 = (0.1, 1.0)                # standard 0.3
+T2B_LAM = (34,)                    # standard 17
+
+
+def stageT2b_configs():
+    """Winner and its one-at-a-time variants; DLR Standard (library default
+    point) and CMA-ES (interval 1) at every sigma_0 and lambda used, all
+    with budget 1e4 n."""
+    win = t2_point(**T2B_WINNER)
+    std = space.default_point()
+    cfgs = [tune('T2b', win, SMOOTH), tune('T2b', std, SMOOTH),
+            with_budget(cma('T2b', SMOOTH))]
+    for key, levels in (('tol', T2B_TOL), ('pdown', T2B_PDOWN)):
+        for v in levels:
+            cfgs.append(tune('T2b', {**win, key: v}, SMOOTH))
+    for r in T2B_RANK:
+        cfgs.append(tune('T2b', win, SMOOTH, rank=r))
+    for s0 in T2B_S0:
+        cfgs += [tune('T2b', win, SMOOTH, s0=s0),
+                 tune('T2b', std, SMOOTH, s0=s0),
+                 with_budget(cma('T2b', SMOOTH, s0=s0))]
+    for lam in T2B_LAM:
+        cfgs += [tune('T2b', win, SMOOTH, lam=lam),
+                 tune('T2b', std, SMOOTH, lam=lam),
+                 with_budget(cma('T2b', SMOOTH, lam=lam))]
+    return cfgs
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
+SEEDS_T2B = {f: [120, 121, 122] for f in SMOOTH}
+SEEDS_T2B['Rosenbrock'] = [120, 121, 122, 123, 124, 125]
 
 # stage: (configurations, seeds (list, or dict function -> list), n)
 STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T0h': (stageT0h_configs, [0], NDIM),
           'T1': (stageT1_configs, SEEDS_T1, NDIM),
-          'T1b': (stageT1b_configs, SEEDS_T1, NDIM)}
+          'T1b': (stageT1b_configs, SEEDS_T1, NDIM),
+          'T2b': (stageT2b_configs, SEEDS_T2B, NDIM)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0}
