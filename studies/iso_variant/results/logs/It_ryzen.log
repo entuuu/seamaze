@@ -1,0 +1,18 @@
+It_ryzen: 16 tasks to run (0 already done), 1 workers
+[1/16     51s] DLR | lam=17 | s0=0.3 | full | int=1 | it=330        Ellipsoid          s=0 ok=0 f=1.26e+06 evals=    5610 t=   1.4s ms= 4.26 MAX_ITER_REACHED
+[2/16     69s] DLR-Iso | lam=17 | s0=0.3 | full | int=1 | it=330    Ellipsoid          s=0 ok=0 f=2.19e+06 evals=    5610 t=   1.0s ms= 3.14 MAX_ITER_REACHED
+[3/16     71s] DLR | lam=17 | s0=0.3 | r=50 | int=1 | it=330        Ellipsoid          s=0 ok=0 f=1.87e+06 evals=    5610 t=   1.3s ms= 3.95 MAX_ITER_REACHED
+[4/16     72s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | it=330    Ellipsoid          s=0 ok=0 f=1.65e+06 evals=    5610 t=   1.2s ms= 3.50 MAX_ITER_REACHED
+[5/16     72s] DLR | lam=17 | s0=0.3 | r=10 | int=1 | it=330        Ellipsoid          s=0 ok=0 f=1.66e+06 evals=    5610 t=   0.4s ms= 1.08 MAX_ITER_REACHED
+[6/16     72s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | it=330    Ellipsoid          s=0 ok=0 f=1.29e+06 evals=    5610 t=   0.2s ms= 0.69 MAX_ITER_REACHED
+[7/16     73s] DLR | lam=17 | s0=0.3 | r=1 | int=1 | it=330         Ellipsoid          s=0 ok=0 f=2.82e+06 evals=    5610 t=   0.3s ms= 0.81 MAX_ITER_REACHED
+[8/16     73s] DLR-Iso | lam=17 | s0=0.3 | r=1 | int=1 | it=330     Ellipsoid          s=0 ok=0 f=2.95e+06 evals=    5610 t=   0.2s ms= 0.47 MAX_ITER_REACHED
+[9/16     74s] CMA-ES korr. | lam=17 | s0=0.3 | int=1 | it=330      Ellipsoid          s=0 ok=0 f=2.81e+06 evals=    5610 t=   0.7s ms= 1.99 MAX_ITER_REACHED
+[10/16     74s] DLR | lam=17 | s0=0.3 | full | int=auto | it=330     Ellipsoid          s=0 ok=0 f=1.77e+06 evals=    5610 t=   0.5s ms= 1.47 MAX_ITER_REACHED
+[11/16     74s] DLR-Iso | lam=17 | s0=0.3 | full | int=auto | it=330 Ellipsoid          s=0 ok=0 f=3.14e+06 evals=    5610 t=   0.3s ms= 0.88 MAX_ITER_REACHED
+[12/16     75s] DLR | lam=17 | s0=0.3 | r=50 | int=auto | it=330     Ellipsoid          s=0 ok=0 f=1.70e+06 evals=    5610 t=   0.5s ms= 1.55 MAX_ITER_REACHED
+[13/16     75s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=auto | it=330 Ellipsoid          s=0 ok=0 f=1.87e+06 evals=    5610 t=   0.4s ms= 1.20 MAX_ITER_REACHED
+[14/16     76s] DLR | lam=17 | s0=0.3 | r=10 | int=auto | it=330     Ellipsoid          s=0 ok=0 f=2.20e+06 evals=    5610 t=   0.3s ms= 0.84 MAX_ITER_REACHED
+[15/16     76s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=auto | it=330 Ellipsoid          s=0 ok=0 f=3.08e+06 evals=    5610 t=   0.2s ms= 0.54 MAX_ITER_REACHED
+[16/16     76s] CMA-ES korr. | lam=17 | s0=0.3 | int=auto | it=330   Ellipsoid          s=0 ok=0 f=2.16e+06 evals=    5610 t=   0.2s ms= 0.69 MAX_ITER_REACHED
+done in 77s
