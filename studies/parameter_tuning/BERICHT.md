@@ -1,7 +1,7 @@
 # Abschlussbericht: Wahl der DLR-Parameter (Stufe T)
 
-Stand: 10.12.2026. Grundlage: 5495 Läufe (T0 bis T3 nach Plan, T2b, T3e bis
-T3h als Ergänzung). Aufbau und alle Einzelergebnisse: `PLAN.md`,
+Stand: 10.12.2026. Grundlage: 6329 Läufe (T0 bis T3 nach Plan; T2b, T3e bis
+T3h und T5 bis T7 als Ergänzung). Aufbau und alle Einzelergebnisse: `PLAN.md`,
 Abschnitte 3 bis 6 und 10. Vorgeschichte: `../parameter_study/BERICHT.md`
 (im Folgenden PS) und `../learning_rate_study/BERICHT.md` (LR).
 
@@ -32,6 +32,16 @@ dem Quelltext; `[conjecture]` = nicht durch einen eigenen Lauf belegt.
   braucht dort etwa 5× so viele Evaluierungen wie CMA-ES, bei
   $\lambda = 68$ etwa 7× `[numerical]`. Das passt zum Befund aus PS, dass
   dort die Darstellung schuld ist.
+- **Die Populationsgröße ist kein Hebel.** Zwischen $\lambda = 8$ und 34,
+  jeweils mit passendem Lernratenfaktor, bringt kein Wert mehr als 1,09×
+  gegenüber dem Standard $\lambda = 17$ `[numerical]`.
+- **Auch drei weitere Parameter ändern die Wahl nicht:** schnellere
+  Varianzen, getrennte Faktoren für $c_1$ und $c_\mu$ und $c_c$ bringen
+  höchstens 1,04× `[numerical]`.
+- **Eine größere Energietoleranz (0,1 statt 0,01) spart Rechenzeit**, vor
+  allem auf dem Ellipsoid: $W$ wird dort 2× schneller ($n = 100$) bzw. 7×
+  ($n = 300$), DLR Standard 9,5×. Auf dem Rotated Ellipsoid kostet sie
+  dafür Evaluierungen `[numerical]`.
 - **Gegen ein ebenfalls abgestimmtes CMA-ES** (Faktor 4) ist der Vorsprung
   bei den Evaluierungen klein: 0,87× bei $n = 100$, keiner bei $n = 300$.
   Der Vorteil von DLR bleibt dann die Rechenzeit `[numerical]`.
@@ -53,6 +63,9 @@ immer nur eine davon variiert. Diese Studie fragt:
 | T2b | Nachprüfung der übrigen Parameter um den Sieger | 420 |
 | T3 | Bewertung auf neuen Seeds, $\lambda = 68$, $n = 300$, neuen Funktionen | 213 |
 | T3e–T3h | nicht geplant: Ursache des Scheiterns bei $\lambda = 68$, größere Lernraten | 220 |
+| T5 | nicht geplant: Populationsgröße und Lernrate zusammen | 357 |
+| T6 | nicht geplant: schnellere Varianzen, $c_1$ und $c_\mu$ getrennt, $c_c$ | 357 |
+| T7 | nicht geplant: Rechenzeit gegen Energietoleranz | 120 |
 
 **Aufbau:** $n = 100$, $\lambda = 17$, Ziel $f < 10^{-8}$, sechs glatte
 Funktionen (Sphere, Bent-Cigar, Discus, Ellipsoid, Rotated Ellipsoid,
@@ -185,10 +198,133 @@ Reskalierung).
 
 **Größere Lernraten (T3h, nur ein Hinweis):** Mit Reskalierung laufen auch
 $f = 32$ und $64$ stabil. $f = 32$ ist im Mittel 1,26× besser als $f = 16$,
-ohne Rosenbrock nur 1,10×. Das ist Tuning nach der Bewertung und auf
-keinen unabhängigen Läufen bestätigt; die Wahl bleibt deshalb $W$.
+ohne Rosenbrock nur 1,10×. Auf den neuen Seeds von T5 bestätigt sich das
+nicht: Dort beträgt der Gewinn nur 1,01× (ohne Rosenbrock 1,04×). Die Wahl
+bleibt deshalb $W$.
 
-## 5. Einordnung
+## 5. Populationsgröße (T5)
+
+**Warum nachträglich:** Der Plan hatte $\lambda$ als allgemeine
+CMA-ES-Größe (Ursache (c)) ausgeschlossen und nur als Prüfachse benutzt.
+Das war zu knapp begründet. PS, Stufe B, zeigt bei größerem $\lambda$ auch
+DLR-eigene Effekte: Auf Rosenbrock löst der Standard ab $\lambda = 34$
+10/10 statt 7/10, und auf dem Ellipsoid sinkt der zu hohe Rang von 19 auf
+9,5. Werte unter 17 waren nie getestet. Außerdem wächst $c_\mu$ mit
+$\lambda$, zu jedem $\lambda$ gehört also ein eigener Lernratenfaktor.
+
+**Aufbau:** $\lambda \in \{8, 12, 17, 24, 34\}$ mal $f \in \{8, 16, 32\}$, sonst
+wie $W$, mit Reskalierung; neue Seeds (150–152, Rosenbrock 150–155). $q$
+ist immer auf CMA-ES mit $\lambda = 17$ bezogen. Vorab festgelegt: Ein
+anderes $\lambda$ lohnt sich erst ab einem Gewinn von 1,15×, auch ohne
+Rosenbrock gerechnet.
+
+Je $\lambda$ das $f$ mit dem besten Mittel `[numerical]`,
+`results/T5/T5_table.txt`:
+
+| $\lambda$ | $f$ | Mittel von $q$ | Gewinn gegen $\lambda = 17$ | Gewinn ohne Rosenbrock* | $q$ Rotated Ellipsoid | Generationen gegen $\lambda = 17$ |
+|---|---|---|---|---|---|---|
+| 8 | 32 | 0,59 | 1,09 | 1,05 | 4,16 | 2,18× |
+| 12 | 16 | 0,60 | 1,09 | 1,07 | 4,47 | 1,39× |
+| **17** | 32 | 0,65 | 1 | 1 | 4,99 | 1 |
+| 24 | 32 | 0,64 | 1,02 | 0,92 | 5,35 | 0,78× |
+| 34 | 32 | 0,73 | 0,89 | 0,81 | 6,31 | 0,64× |
+
+\* je $\lambda$ mit dem dafür besten $f$.
+
+- **Ergebnis: $\lambda = 17$ bleibt.** Das Optimum ist zwischen 8 und 24
+  flach; kein Wert erreicht die Schwelle.
+- **Kleineres $\lambda$** spart Evaluierungen vor allem auf dem Rotated
+  Ellipsoid (im besten Fall $q = 3{,}67$ bei $\lambda = 8$, $f = 8$), braucht
+  aber mehr Generationen und damit mehr Rechenzeit. Auch dort bleibt DLR
+  weit hinter CMA-ES.
+- **Größeres $\lambda$** kostet Evaluierungen, auch mit passendem $f$. Bei
+  $\lambda = 34$ wird DLR auf Sphere und Rotated Ellipsoid sogar schlechter
+  als der Standard mit $\lambda = 17$ (1,27–1,42×). Es spart aber
+  Generationen. Das lohnt sich, wenn Auswertungen parallel laufen.
+- **Rosenbrock:** $\lambda = 34$ löst mit jedem $f$ 6/6, die kleineren Werte
+  4–6 von 6. Das passt zu PS, ist bei 6 Seeds aber kein Beleg.
+- **Nicht erfasst:** Rastrigin, wo $\lambda$ am stärksten wirkt (PS: Endwert
+  von CMA-ES 267 → 4,0 bei $\lambda = 544$, DLR ähnlich). Kein Verfahren
+  erreicht dort das Ziel, deshalb zählt die Funktion nicht zur Hauptgröße.
+
+## 6. Weitere Parameter (T6)
+
+Drei Parameter waren nach der Bewertung noch offen. T6 prüft sie um $W$
+herum mit Reskalierung, auf neuen Seeds (160–162, Rosenbrock 160–165) und
+mit derselben Regel wie T5. **Keine der 14 Änderungen lohnt sich**
+`[numerical]`, `results/T6/T6_table.txt`:
+
+| Änderung | Mittel von $q$ ($W$: 0,49) | Gewinn gegen $W$ | $q$ Ellipsoid ($W$: 0,17) | $q$ Rotated Ellipsoid ($W$: 4,86) |
+|---|---|---|---|---|
+| Varianzen 2,5× schneller ($f = 16$) | 0,51 | 0,97 | 0,08 | **0/3 gelöst** |
+| Varianzen 6,4× schneller ($f = 16$, gekappt bei 64) | 0,48 | 1,04 | 0,07 | **0/3 gelöst** |
+| Varianzen 2,5× schneller ($f = 6{,}35$) | 0,50 | 0,99 | 0,12 | 5,55 |
+| Varianzen 6,4× schneller ($f = 6{,}35$) | 0,52 | 0,94 | 0,08 | **0/3 gelöst** |
+| $c_1$ größer ($f_1 = 32$, $f_\mu = 16$) | 0,47 | 1,04 | 0,17 | 4,75 |
+| $c_1$ größer ($f_1 = 64$, $f_\mu = 16$) | 0,54 | 0,91 | 0,25 | 5,87 |
+| $c_\mu$ kleiner ($f_1 = 16$, $f_\mu = 4$) | 0,56 | 0,88 | 0,23 | 5,31 |
+| $c_1$ kleiner ($f_1 = 4$, $f_\mu = 16$) | 0,56 | 0,88 | 0,20 | 5,69 |
+| $c_c$ halbiert | 0,48 | 1,03 | 0,17 | 4,95 |
+| $c_c$ vervierfacht | 0,54 | 0,92 | 0,19 | 6,24 |
+
+(Auszug. Die Nebenbedingung halten davon nur $f_1 = 32$, $f_1 = 64$,
+$f_\mu = 4$ und $c_c$ halbiert; auch $W$ selbst verfehlt sie hier knapp, mit
+5/6 statt 6/6 gelösten Läufen auf Rosenbrock. Das Mittel kappt je Funktion bei 10,
+deshalb sieht man ihm die ungelösten Läufe kaum an.)
+
+- **Schnellere Varianzen** sind auf dem Ellipsoid bis 2,4× besser, führen
+  auf dem Rotated Ellipsoid aber zum Abbruch (`LinAlgError`), auch mit
+  Reskalierung. Sie sind in T2 also zu Recht ausgeschieden; der Konflikt
+  aus Abschnitt 3.3 ist echt.
+- **$c_1$ und $c_\mu$ getrennt:** In LR (L4) sank der Abstand auf dem
+  Rotated Ellipsoid, wenn nur $c_1$ groß war (3,8× statt 5,8× CMA-ES).
+  Zusammen mit großem $c_\mu$ bleibt davon nichts übrig.
+- **$c_c$** ist fast wirkungslos.
+
+## 7. Rechenzeit und Energietoleranz (T7)
+
+**Frage:** Wie viel schneller wird der Algorithmus, wenn die
+Energietoleranz der Rangwahl größer ist als der Standard 0,01? Gemessen
+mit einem Prozess auf dem Ryzen, Seeds 170–172 ($n = 300$: 170, 171).
+
+Toleranz 0,1 gegen 0,01, Mittel über die gelösten Läufe `[numerical]`,
+`results/T7/T7_table.txt`:
+
+| | Zeit bis zum Ziel | schneller um | Evaluierungen | Rang |
+|---|---|---|---|---|
+| **DLR Standard, $n = 100$** | | | | |
+| Ellipsoid | 98 → 10 s | **9,5×** | 0,44× | 20 → 2,3 |
+| Rotated Ellipsoid | 18,7 → 22,4 s | 0,83× | 1,28× | 4,5 → 2,0 |
+| Rosenbrock (nur 1/3 gelöst) | 38 → 32 s | 1,2× | 0,87× | 4,9 → 2,0 |
+| **$W$, $n = 100$** | | | | |
+| Ellipsoid | 3,7 → 1,8 s | **2,0×** | 0,82× | 4,4 → 1,9 |
+| Rotated Ellipsoid | 21,2 → 20,2 s | 1,05× | 1,21× | 3,7 → 2,0 |
+| Rosenbrock | 10,7 → 9,4 s | 1,14× | 0,98× | 2,9 → 2,0 |
+| **$W$, $n = 300$** | | | | |
+| Ellipsoid | 93 → 13 s | **6,9×** | 0,61× | 12,7 → 2,1 |
+| Rotated Ellipsoid | 409 → 246 s | 1,7× | 1,60× | 10,1 → 2,1 |
+
+Sphere, Bent-Cigar und Discus ändern sich nicht: Der Rang liegt dort schon
+bei Toleranz 0,01 unter 2. Geometrisches Mittel über alle sechs Funktionen
+bei $n = 100$: 1,45× (Standard), 1,15× ($W$). Unterschiede bis etwa 20 %
+sind bei kurzen Läufen Messrauschen.
+
+- **Wo der Rang zu hoch wird, ist der Gewinn groß,** und er wächst mit $n$.
+  Auf dem Ellipsoid sinken Zeit je Iteration und Evaluierungen zugleich.
+  Das bestätigt PS: Der Rang 20 bis 34 des Standards ist dort
+  überflüssig, Ursache (b).
+- **Preis:** Auf dem Rotated Ellipsoid braucht DLR mehr Evaluierungen, bei
+  $n = 300$ das 1,6-Fache. Dass der Lauf trotzdem schneller ist, gilt nur
+  für sehr billige Zielfunktionen: Ab etwa 0,1 ms je Auswertung kehrt es
+  sich um (bei $n = 100$ schon ab etwa 15 µs). Nach dem Maß dieser Studie,
+  den Evaluierungen, wäre 0,1 dort eine Verschlechterung.
+- **0,3 statt 0,1** bringt nichts zusätzlich.
+
+**Folgerung:** 0,1 lohnt sich, wenn Rechenzeit zählt, die Zielfunktion
+billig ist oder sie annähernd separabel ist. Sind Auswertungen teuer und
+die Variablen stark gekoppelt, bleibt 0,01 besser.
+
+## 8. Einordnung
 
 | Schwäche von DLR Standard | Was die Studie zeigt |
 |---|---|
@@ -201,37 +337,42 @@ keinen unabhängigen Läufen bestätigt; die Wahl bleibt deshalb $W$.
 **Empfehlung:** Für DLR-CMA-ES bei $n = 100$ bis 300 und $\lambda$ nahe dem
 Standard genügt auf den getesteten Funktionen der Faktor 16 auf $c_1$ und
 $c_\mu$. Das Update in jeder Generation hilft zusätzlich auf dem
-Ellipsoid. Bei großem $\lambda$ braucht es die Reskalierung.
+Ellipsoid. $\lambda$ kann auf dem Standardwert bleiben; bei großem $\lambda$
+braucht es die Reskalierung. Zählt die Rechenzeit, zusätzlich die
+Energietoleranz auf 0,1 setzen (Abschnitt 7).
 
-## 6. Einschränkungen und offene Fragen
+## 9. Einschränkungen und offene Fragen
 
-- **Suchraum vielleicht zu eng** `[conjecture]`: Die Obergrenze $f = 16$
-  stützt sich auf drei LR-Läufe, die vermutlich selbst an den Schranken
-  aus Abschnitt 4 scheiterten. Von 32 gescheiterten T1b-Läufen mit Verlauf
-  tragen 15 das Merkmal. Für T2 gibt es keine Verläufe; ob dort gute
-  Einstellungen (vor allem mit schnelleren Varianzen) deswegen
-  ausschieden, ist offen.
+- **Schranken in T1 und T2:** Die absoluten Schranken aus Abschnitt 4
+  haben auch einzelne Läufe der Suche getroffen (Merkmal bei 15 von 32
+  gescheiterten T1b-Läufen mit Verlauf; für T2 gibt es keine Verläufe).
+  Dass dadurch eine deutlich bessere Einstellung verloren ging, ist nach
+  T5 und T6 unwahrscheinlich: Größeres $f$ und schnellere Varianzen helfen
+  auch mit Reskalierung nicht. Alle anderen Kombinationen sind nicht
+  erneut geprüft.
 - **Abhängigkeit von $n$:** Nur $n = 100$ und 300 geprüft. LR sah bei
   $n = 300$ noch Gewinne bis $f = 256$; der beste Faktor wächst also
   vermutlich mit $n$. Das wäre Stufe T4 (nicht gerechnet).
 - **Wenige Wiederholungen:** 5 Seeds je Funktion, 3 bei $n = 300$. Auf
   Rosenbrock sind Unterschiede von ein bis zwei gelösten Läufen nicht
   aussagekräftig.
-- **Nicht geprüft:** Rosenbrock bei $n = 300$, größere Toleranz bei
-  $n = 300$, getrennte Faktoren für $c_1$ und $c_\mu$, andere rotierte
-  Funktionen als der Ellipsoid.
-- **`LinAlgError`:** Die Abstürze in T1 und T2 (fast alle auf dem Rotated
-  Ellipsoid und Rosenbrock, bei großen Faktoren) sind nicht untersucht.
+- **Populationsgröße nur bei $n = 100$** und ohne Rastrigin getunt (T5).
+- **Nicht geprüft:** Rosenbrock bei $n = 300$, $c_\sigma$, $d_\sigma$, $c_m$,
+  Startrang und Rangschritt, andere rotierte Funktionen als der
+  Ellipsoid.
+- **`LinAlgError`:** Die Abstürze in T1, T2 und T6 (fast alle auf dem
+  Rotated Ellipsoid und Rosenbrock, bei großen Faktoren) sind nicht
+  untersucht. Sie treten auch mit Reskalierung auf.
 - **Welche Schranke entscheidet,** ist nicht getrennt. Die Autoren der
   Bibliothek sind noch nicht informiert.
 
-## 7. Dateien (relativ zu `studies/parameter_tuning/`)
+## 10. Dateien (relativ zu `studies/parameter_tuning/`)
 
 | Datei | Inhalt |
 |---|---|
 | `PLAN.md` | Plan, Regeln, alle Einzelergebnisse (§10) |
 | `space.py`, `study_tune.py`, `run_tune.py`, `race.py` | Parameterraum, Konfigurationen, Runner, Racing |
-| `variants/make_dlr_tune.py`, `make_dlr_tunescale.py` | erzeugen die Varianten (Parameter, Reskalierung) |
+| `variants/make_dlr_tune.py`, `make_dlr_tunescale.py`, `make_dlr_tunecc.py` | erzeugen die Varianten (Parameter, Reskalierung, $c_c$) |
 | `analysis/analyze_*.py` | Tabellen und Bilder je Stufe |
 | `results/<stufe>/` | Tabellen, Bilder, Task-Listen |
 | `csv_data/results/<stufe>/` | Ergebnis je Lauf |

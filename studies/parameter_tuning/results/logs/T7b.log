@@ -1,0 +1,14 @@
+T7b: 12 tasks to run (0 already done), 1 workers
+[1/12     159s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0        Ellipsoid          s=170 ok=1 f=9.99e-09 evals=  376383 r= 13.2 k= 1.0 t=  99.1s FITNESS_BELOW_THRESH
+[2/12     246s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0        Ellipsoid          s=171 ok=1 f=9.97e-09 evals=  376215 r= 12.3 k= 1.0 t=  87.2s FITNESS_BELOW_THRESH
+[3/12     259s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.1 q=0.95 bs=32 pu=5 pd=2 k=0 D=0         Ellipsoid          s=170 ok=1 f=9.99e-09 evals=  230160 r=  2.1 k= 1.0 t=  13.4s FITNESS_BELOW_THRESH
+[4/12     273s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.1 q=0.95 bs=32 pu=5 pd=2 k=0 D=0         Ellipsoid          s=171 ok=1 f=9.61e-09 evals=  231840 r=  2.0 k= 1.0 t=  13.5s FITNESS_BELOW_THRESH
+[5/12     287s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.3 q=0.95 bs=32 pu=5 pd=2 k=0 D=0         Ellipsoid          s=170 ok=1 f=9.98e-09 evals=  239295 r=  1.9 k= 1.0 t=  13.9s FITNESS_BELOW_THRESH
+[6/12     300s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.3 q=0.95 bs=32 pu=5 pd=2 k=0 D=0         Ellipsoid          s=171 ok=1 f=9.80e-09 evals=  234108 r=  1.9 k= 1.0 t=  13.0s FITNESS_BELOW_THRESH
+[7/12     720s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0        Rotated Ellipsoid  s=170 ok=1 f=1.00e-08 evals= 2611161 r= 10.1 k= 1.0 t= 420.5s FITNESS_BELOW_THRESH
+[8/12    1117s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0        Rotated Ellipsoid  s=171 ok=1 f=9.98e-09 evals= 2589594 r= 10.0 k= 1.0 t= 396.3s FITNESS_BELOW_THRESH
+[9/12    1357s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.1 q=0.95 bs=32 pu=5 pd=2 k=0 D=0         Rotated Ellipsoid  s=170 ok=1 f=9.95e-09 evals= 4182801 r=  2.1 k= 1.0 t= 240.5s FITNESS_BELOW_THRESH
+[10/12    1609s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.1 q=0.95 bs=32 pu=5 pd=2 k=0 D=0         Rotated Ellipsoid  s=171 ok=1 f=9.99e-09 evals= 4152057 r=  2.1 k= 1.0 t= 252.1s FITNESS_BELOW_THRESH
+[11/12    1932s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.3 q=0.95 bs=32 pu=5 pd=2 k=0 D=0         Rotated Ellipsoid  s=170 ok=1 f=9.99e-09 evals= 4264092 r=  2.0 k= 1.0 t= 323.1s FITNESS_BELOW_THRESH
+[12/12    2257s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.3 q=0.95 bs=32 pu=5 pd=2 k=0 D=0         Rotated Ellipsoid  s=171 ok=1 f=9.99e-09 evals= 4289628 r=  2.0 k= 1.0 t= 324.4s FITNESS_BELOW_THRESH
+done in 2258s

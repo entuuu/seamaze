@@ -30,6 +30,7 @@ Bewertung dazu und stehen nicht im ursprünglichen Plan.
 | T2b (Nachprüfung) | fertig | keine Stufe besser als Faktor 1,15, $W$ bleibt |
 | **T3 (Bewertung)** | fertig | $W$ hält auf neuen Seeds, bei $n = 300$ und auf neuen Funktionen; bei $\lambda = 68$ scheitert es auf Rosenbrock (0/10), Ursache sind absolute Schranken im Code (T3f); mit Reskalierung 10/10 (T3g). Kaum besser als $f = 16$ aus L1 (Abschnitt 10) |
 | T4 | nur nach Rückfrage | – |
+| T5, T6, T7 (Ergänzung) | fertig | $\lambda$, schnellere Varianzen, $c_1/c_\mu$ und $c_c$ ändern die Wahl nicht; Toleranz 0,1 spart Rechenzeit (Abschnitt 10) |
 
 **Die Wahl $W$:** $f_u = f_{1u} = f_{\mu u} = 16$, $g = g_1 = g_\mu = 1$,
 $\kappa = 0$ (Update in jeder Generation), Quantil 0,95, alles andere
@@ -1085,3 +1086,122 @@ wie in T3f:
   Läufe): T3h ist Tuning nach der Bewertung und steht nicht im Plan, die
   Ergebnisse auf diesen Seeds sind schon bekannt, und der Gewinn ist
   klein. Die Wahl bleibt $W$; $f = 32$ ist nur ein Hinweis.
+
+### T5 (10.12.2026, Ryzen): Populationsgröße und Lernrate zusammen
+
+Ergänzung nach dem Abschlussbericht, mit OK des Nutzers. Anlass: $\lambda$
+wurde nie mitgetunt (Abschnitt 1, „Nicht Ziel“). Die Begründung „Ursache
+(c)“ war zu schwach: Stufe B zeigt auch DLR-eigene Effekte (Rosenbrock
+7/10 → 10/10 ab $\lambda = 34$; Rang auf dem Ellipsoid 19 → 9,5). Werte
+unter 17 sind nirgends getestet, und $c_\mu$ wächst mit $\lambda$, also
+gehört zu jedem $\lambda$ ein eigenes $f$.
+
+- $W$ mit $\lambda \in \{8, 12, 17, 24, 34\}$ und $f \in \{8, 16, 32\}$, alle
+  mit Reskalierung (T3f); dazu DLR Standard und CMA-ES (Intervall 1) bei
+  $\lambda = 17$. $n = 100$, Budget $3\cdot10^4 n$, Seeds 150–152, Rosenbrock
+  150–155: 17 Konfigurationen, 357 Läufe, etwa 30–60 min `[conjecture]`.
+- **Maß:** $q$ immer gegen CMA-ES mit $\lambda = 17$. Würde man gegen
+  CMA-ES mit gleichem $\lambda$ normieren (wie T2b), fiele der Effekt von
+  $\lambda$ zum Teil heraus.
+- **Regel, vorab festgelegt:** Je $\lambda$ zählt das beste $f$. Ein
+  anderes $\lambda$ als 17 lohnt sich, wenn sein geometrisches Mittel von
+  $q$ um mehr als 1,15 besser ist als das beste bei $\lambda = 17$, und
+  zwar **auch ohne Rosenbrock** (Lehre aus T3h: 6 Seeds dort sind zu
+  wenig), und die Nebenbedingung gegen DLR Standard hält.
+- Daneben: Zahl der Generationen (zählt, wenn Auswertungen parallel
+  laufen) und $k/N$. `analysis/analyze_T5.py`.
+
+**Ergebnis T5** (357 Läufe, 1339 s, keine Abstürze;
+`results/T5/T5_table.txt`) `[numerical]`: **$\lambda = 17$ bleibt.** Kein
+anderes $\lambda$ erreicht den Gewinn 1,15. Geometrisches Mittel von $q$
+gegen CMA-ES bei $\lambda = 17$, je $\lambda$ das beste $f$:
+
+| $\lambda$ | bestes $f$ | Mittel | Gewinn gegen 17 | ohne Rosenbrock |
+|---|---|---|---|---|
+| 8 | 32 | 0,594 | 1,09 | 1,05 |
+| 12 | 16 | 0,598 | 1,09 | 1,07 |
+| 17 | 32 | 0,649 | 1 | 1 |
+| 24 | 32 | 0,635 | 1,02 | 0,92 |
+| 34 | 32 | 0,732 | 0,89 | 0,81 |
+
+(Ohne Rosenbrock ist das beste $f$ zum Teil ein anderes.)
+- Das Optimum ist zwischen $\lambda = 8$ und 24 flach. Kleineres $\lambda$
+  hilft am meisten auf dem Rotated Ellipsoid (bis 3,67 statt 4,93 bei
+  $\lambda = 8$, $f = 8$); dort ist DLR also weiter klar schlechter als
+  CMA-ES. Es kostet aber Rechenzeit, weil mehr Generationen nötig sind.
+- Größeres $\lambda$ kostet Evaluierungen, auch mit passendem $f$, spart
+  aber Generationen: bei $\lambda = 34$, $f = 32$ 0,5–0,7× derer von
+  $\lambda = 17$, $f = 16$. Das lohnt nur, wenn Auswertungen parallel laufen.
+- $f$ und $\lambda$ hängen schwach zusammen: Auf dem Ellipsoid passt bei
+  $\lambda = 8$ $f = 16$, ab $\lambda = 12$ $f = 32$.
+- Alle Fehlschläge enden auf Rosenbrock im lokalen Minimum (4–6 von 6
+  gelöst, ohne erkennbaren Gang mit $\lambda$ außer 6/6 bei $\lambda = 34$).
+
+### T6 und T7 (10.12.2026, Ryzen): drei weitere Parameter, Rechenzeit
+
+Ergänzung mit OK des Nutzers, nach T5 (nacheinander, nie gleichzeitig).
+
+**T6** um $W$ ($\lambda = 17$), alles mit Reskalierung (T3f), volles Budget,
+Seeds 160–162, Rosenbrock 160–165; dazu $W$ selbst, DLR Standard und
+CMA-ES: 17 Konfigurationen, 357 Läufe, etwa 30–45 min `[conjecture]`.
+
+| Parameter | Werte | Frage |
+|---|---|---|
+| schnellere Varianzen, $g = g_1 = g_\mu$ | $(f_u, g)$: (16; 2,52), (16; 6,35), (6,35; 2,52), (6,35; 6,35) | In T2 auf dem Ellipsoid bis 2,4× schneller als $W$, aber auf dem Rotated Ellipsoid gescheitert. Lag das an den absoluten Schranken? |
+| $c_1$, $c_\mu$ getrennt | $(f_1, f_\mu)$: (4, 16), (8, 16), (16, 4), (16, 8), (32, 16), (64, 16) | Hilft ein größeres Verhältnis $c_1 / c_\mu$ auf dem Rotated Ellipsoid (LR, L4: nur $c_1$ schnell 3,8× statt 5,8× CMA-ES), ohne anderswo zu schaden? |
+| $c_c$ (Pfad $p_c$) | Faktor 0,25; 0,5; 2; 4 | noch nie getestet |
+
+- Das Produkt $f_u g$ ist wie in T1 bei 64 gekappt. $c_c$ wirkt bei
+  $\kappa = 0$ nicht auf das Intervall. Variante
+  `variants/make_dlr_tunecc.py`.
+- **Regel, vorab festgelegt:** wie T5. Eine Änderung lohnt sich, wenn das
+  geometrische Mittel von $q$ um mehr als 1,15 besser ist als $W$, auch ohne
+  Rosenbrock, und die Nebenbedingung hält. Bei 14 Varianten ist ein
+  knapper Treffer Zufall zuzutrauen; er wäre auf neuen Seeds zu
+  bestätigen. Getrennt berichtet: $q$ auf dem Rotated Ellipsoid.
+
+**T7**: Wie viel schneller macht eine größere Energietoleranz den
+Algorithmus? Ein Prozess, sonst keine Last, Zeit je Iteration ohne die
+ersten 50 Iterationen. Toleranz 0,01, 0,1, 0,3.
+- **T7a**, $n = 100$: $W$ und DLR Standard, sechs Funktionen, Seeds
+  170–172 (108 Läufe).
+- **T7b**, $n = 300$: $W$, Ellipsoid und Rotated Ellipsoid, Seeds 170, 171
+  (12 Läufe).
+- Dauer etwa 65 min `[conjecture]`. Maß: gemessene Wandzeit bis zum Ziel,
+  zerlegt in Evaluierungen und Zeit je Iteration.
+
+**Ergebnis T6** (357 Läufe, 1280 s; `results/T6/T6_table.txt`)
+`[numerical]`: **Keine der 14 Änderungen lohnt sich.** Der größte Gewinn
+gegen $W$ ist 1,04 ($f_1 = 32$, $f_\mu = 16$), ohne Rosenbrock 1,00; die
+Schwelle ist 1,15.
+
+- **Schnellere Varianzen ($g$):** Auf dem Ellipsoid bis 2,4× schneller
+  ($q = 0{,}07$ statt 0,17). Aber drei der vier Punkte scheitern auf dem
+  Rotated Ellipsoid in 0/3 Läufen, alle mit `LinAlgError`, **auch mit
+  Reskalierung**. Die Vermutung, dass T2 sie nur wegen der absoluten
+  Schranken verlor, ist damit widerlegt, soweit die Reskalierung diese
+  Schranken umgeht (sie hält $\mathrm{tr}(C)/n$ bei etwa 1, nicht jedes
+  $\psi_i$). Der vierte Punkt ($f_u = 6{,}35$, $g = 2{,}52$) ist stabil,
+  aber im Mittel gleich $W$ und hat auf dem Ellipsoid Rang 26.
+- **$c_1$, $c_\mu$ getrennt:** Auf dem Rotated Ellipsoid bestenfalls 4,75
+  statt 4,86. Der Effekt aus L4 (nur $c_1$ schnell: 3,8) tritt bei hohem
+  $c_\mu$ nicht auf; kleineres $c_\mu$ macht es dort nicht besser und kostet
+  auf Discus und Ellipsoid.
+- **$c_c$:** Faktor 0,25 bis 4 ändert das Mittel um höchstens 9 %;
+  größeres $c_c$ schadet auf dem Rotated Ellipsoid (6,24 bei Faktor 4).
+
+**Ergebnis T7** (120 Läufe, 1859 + 2258 s; `results/T7/T7_table.txt`)
+`[numerical]`, Toleranz 0,1 gegen 0,01, Zeit bis zum Ziel:
+
+| | Ellipsoid | Rotated Ellipsoid | Rosenbrock | geom. Mittel |
+|---|---|---|---|---|
+| DLR Standard, $n = 100$ | 9,5× | 0,83× | 1,2× (1/3 gelöst) | 1,45× |
+| $W$, $n = 100$ | 2,0× | 1,05× | 1,14× | 1,15× |
+| $W$, $n = 300$ | 6,9× | 1,7× | – | 3,4× (zwei Funktionen) |
+
+Sphere, Bent-Cigar, Discus unverändert. Auf dem Rotated Ellipsoid braucht
+$W$ 1,21× ($n = 100$) bzw. 1,60× ($n = 300$) so viele Evaluierungen; die
+Nebenbedingung aus Abschnitt 5 hielte 0,1 bei $n = 300$ also nicht.
+0,3 bringt nichts zusätzlich. Bei $n = 300$ auf dem Rotated Ellipsoid
+schwankt die Zeit je Iteration bei gleichem Rang (1,24 gegen 1,59 ms),
+die Messung war dort nicht ungestört.

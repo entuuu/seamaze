@@ -310,6 +310,75 @@ def stageT3h_configs():
                         budget_factor=None), cma('T3h', SMOOTH)]
 
 
+# %% T5 (PLAN.md, section 10): population size and learning-rate factor
+# together, with rescaling; references DLR Standard and CMA-ES at lambda = 17
+
+T5_LAM = (8, 12, 17, 24, 34)
+T5_F = (8.0, 16.0, 32.0)
+
+
+def stageT5_configs():
+    cfgs = [rescaled(tune('T5', t2_point(**{**T2B_WINNER, 'f_u': f}),
+                          SMOOTH, budget_factor=None, lam=lam))
+            for lam in T5_LAM for f in T5_F]
+    return cfgs + [tune('T5', space.default_point(), SMOOTH,
+                        budget_factor=None), cma('T5', SMOOTH)]
+
+
+# %% T6 (PLAN.md, section 10): three parameters around W, with rescaling:
+# faster variances (g), c_1 and c_mu separately, c_c
+
+T6_G = ((16.0, 2.52), (16.0, 6.35), (6.35, 2.52), (6.35, 6.35))  # (f_u, g)
+T6_C = ((4.0, 16.0), (8.0, 16.0), (16.0, 4.0), (16.0, 8.0),
+        (32.0, 16.0), (64.0, 16.0))                      # (f_1, f_mu)
+T6_CC = (0.25, 0.5, 2.0, 4.0)                            # factor on c_c
+
+
+def with_cc(cfg, factor):
+    g, lab, kw, s0, fs = cfg
+    new = f'{lab} | cc={factor:g}'
+    POINTS[new] = POINTS[lab]
+    return (g, new, {**kw, '_solver': 'dlr_tunecc',
+                     'cc_factor': float(factor)}, s0, fs)
+
+
+def stageT6_configs():
+    win = t2_point(**T2B_WINNER)
+    pts = [win]
+    pts += [t2_point(**{**T2B_WINNER, 'f_u': f, 'g': g}) for f, g in T6_G]
+    pts += [{**win, 'f1u': f1, 'fmuu': fm} for f1, fm in T6_C]
+    cfgs = [rescaled(tune('T6', p, SMOOTH, budget_factor=None)) for p in pts]
+    cfgs += [with_cc(cfgs[0], c) for c in T6_CC]
+    return cfgs + [tune('T6', space.default_point(), SMOOTH,
+                        budget_factor=None), cma('T6', SMOOTH)]
+
+
+# %% T7 (PLAN.md, section 10): run time against the energy tolerance, one
+# process; per-iteration times without the first T7_WARMUP iterations
+
+T7_TOL = (0.01, 0.1, 0.3)
+T7_WARMUP = 50
+
+
+def timed(cfg):
+    g, lab, kw, s0, fs = cfg
+    return (g, lab, {**kw, '_warmup': T7_WARMUP}, s0, fs)
+
+
+def stageT7a_configs():
+    win, std = t2_point(**T2B_WINNER), space.default_point()
+    return [timed(tune('T7a', {**p, 'tol': t}, SMOOTH, budget_factor=None))
+            for p in (win, std) for t in T7_TOL]
+
+
+def stageT7b_configs():
+    win = t2_point(**T2B_WINNER)
+    return [timed(tune('T7b', {**win, 'tol': t},
+                       ['Ellipsoid', 'Rotated Ellipsoid'],
+                       budget_factor=None, lam=default_pop(T3_N)))
+            for t in T7_TOL]
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
@@ -320,6 +389,10 @@ SEEDS_T3 = {f: list(range(5)) for f in SMOOTH + ['Rastrigin'] + HOLDOUT}
 SEEDS_T3['Rosenbrock'] = list(range(10))
 SEEDS_T3H = {f: [140, 141, 142] for f in SMOOTH}
 SEEDS_T3H['Rosenbrock'] = [140, 141, 142, 143, 144, 145]
+SEEDS_T5 = {f: [150, 151, 152] for f in SMOOTH}
+SEEDS_T5['Rosenbrock'] = [150, 151, 152, 153, 154, 155]
+SEEDS_T6 = {f: [160, 161, 162] for f in SMOOTH}
+SEEDS_T6['Rosenbrock'] = [160, 161, 162, 163, 164, 165]
 
 # stage: (configurations, seeds (list, or dict function -> list), n)
 STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
@@ -334,10 +407,14 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T3e': (stageT3e_configs, [130, 131, 132, 133, 134], NDIM),
           'T3f': (stageT3f_configs, [130, 131, 132, 133, 134], NDIM),
           'T3g': (stageT3g_configs, SEEDS_T3, NDIM),
-          'T3h': (stageT3h_configs, SEEDS_T3H, NDIM)}
+          'T3h': (stageT3h_configs, SEEDS_T3H, NDIM),
+          'T5': (stageT5_configs, SEEDS_T5, NDIM),
+          'T6': (stageT6_configs, SEEDS_T6, NDIM),
+          'T7a': (stageT7a_configs, [170, 171, 172], NDIM),
+          'T7b': (stageT7b_configs, [170, 171], T3_N)}
 
 # Seeds with a trace (every 10 iterations)
-TRACE_SEEDS = {100, 0, 130, 140}
+TRACE_SEEDS = {100, 0, 130, 140, 150, 160}
 
 
 def build_tasks(stage):
