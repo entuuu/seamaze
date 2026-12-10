@@ -1,0 +1,12 @@
+T3g: 10 tasks to run (0 already done), 5 workers
+[1/10      82s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=0 ok=1 f=9.98e-09 evals=  365228 r=  2.2 k= 1.0 t=  12.2s FITNESS_BELOW_THRESH
+[2/10      82s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=2 ok=1 f=9.84e-09 evals=  370396 r=  2.2 k= 1.0 t=  12.1s FITNESS_BELOW_THRESH
+[3/10      82s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=3 ok=1 f=9.81e-09 evals=  371280 r=  2.3 k= 1.0 t=  12.1s FITNESS_BELOW_THRESH
+[4/10      82s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=1 ok=1 f=9.63e-09 evals=  372504 r=  2.3 k= 1.0 t=  12.6s FITNESS_BELOW_THRESH
+[5/10      83s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=4 ok=1 f=9.66e-09 evals=  364208 r=  2.2 k= 1.0 t=  12.2s FITNESS_BELOW_THRESH
+[6/10      94s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=5 ok=1 f=9.24e-09 evals=  363392 r=  2.2 k= 1.0 t=  12.1s FITNESS_BELOW_THRESH
+[7/10      94s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=7 ok=1 f=9.48e-09 evals=  363324 r=  2.2 k= 1.0 t=  12.0s FITNESS_BELOW_THRESH
+[8/10      95s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=6 ok=1 f=9.87e-09 evals=  365840 r=  2.3 k= 1.0 t=  12.3s FITNESS_BELOW_THRESH
+[9/10      95s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=9 ok=1 f=9.21e-09 evals=  366452 r=  2.3 k= 1.0 t=  12.1s FITNESS_BELOW_THRESH
+[10/10      95s] DLR-tune | lam=68 | s0=0.3 | B=full | f1u=16 fmuu=16 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rosenbrock         s=8 ok=1 f=9.12e-09 evals=  368968 r=  2.3 k= 1.0 t=  12.6s FITNESS_BELOW_THRESH
+done in 97s

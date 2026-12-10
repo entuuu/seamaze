@@ -1,0 +1,42 @@
+== T3g: Rosenbrock, n = 100, lambda = 68, Seeds 0-9 ==
+            conf   function  k  N      ert       rank stops
+          CMA-ES Rosenbrock 10 10 635317.2 100.000000      
+    DLR Standard Rosenbrock 10 10 951612.4   4.666614      
+f=16, reskaliert Rosenbrock 10 10 367159.2   2.254235      
+
+== T3h: n = 100, lambda = 17, 105 Läufe; q = ERT / ERT CMA-ES ==
+function          Sphere  Bent-Cigar  Discus  Ellipsoid  Rotated Ellipsoid  Rosenbrock  geom. Mittel
+conf                                                                                                
+CMA-ES              1.00        1.00    1.00       1.00               1.00        1.00         1.000
+DLR Standard        1.02        1.00    0.96       1.57               5.34        0.47         1.253
+f=16, reskaliert    0.97        0.76    0.21       0.17               4.93        0.18         0.533
+f=32, reskaliert    0.93        0.79    0.18       0.13               4.61        0.07         0.422
+f=64, reskaliert    0.93        0.85    0.16       0.14               4.94        0.11         0.457
+-- k/N --
+function         Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+conf                                                                            
+CMA-ES              3/3        3/3    3/3       3/3               3/3        3/6
+DLR Standard        3/3        3/3    3/3       3/3               3/3        5/6
+f=16, reskaliert    3/3        3/3    3/3       3/3               3/3        4/6
+f=32, reskaliert    3/3        3/3    3/3       3/3               3/3        6/6
+f=64, reskaliert    3/3        3/3    3/3       3/3               3/3        5/6
+-- mittlerer Rang --
+function          Sphere  Bent-Cigar  Discus  Ellipsoid  Rotated Ellipsoid  Rosenbrock
+conf                                                                                  
+CMA-ES             100.0       100.0   100.0      100.0              100.0       100.0
+DLR Standard         1.0         1.6     1.6       19.2                4.8         5.0
+f=16, reskaliert     1.0         1.7     1.4        5.0                3.5         3.1
+f=32, reskaliert     1.0         1.5     1.3        3.5                2.8         2.4
+f=64, reskaliert     1.0         1.7     1.2        2.8                2.3         2.2
+
+Nebenbedingung CMA-ES: verletzt: Rosenbrock (ERT 2.12x, 3/6)
+Nebenbedingung DLR Standard: erfüllt
+Nebenbedingung f=16, reskaliert: verletzt: Rosenbrock (ERT 0.39x, 4/6)
+Nebenbedingung f=32, reskaliert: erfüllt
+Nebenbedingung f=64, reskaliert: erfüllt
+Gewinn von f=32 gegen f=16: 1.26
+Gewinn von f=64 gegen f=16: 1.17
+Fehlschläge CMA-ES, Rosenbrock: SIGMA_BELOW_THRESH 2, MAX_ITER_REACHED 1
+Fehlschläge DLR Standard, Rosenbrock: SIGMA_BELOW_THRESH 1
+Fehlschläge f=16, reskaliert, Rosenbrock: SIGMA_BELOW_THRESH 2
+Fehlschläge f=64, reskaliert, Rosenbrock: SIGMA_BELOW_THRESH 1

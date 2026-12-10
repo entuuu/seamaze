@@ -293,6 +293,23 @@ def stageT3f_configs():
             for lam, f in T3F_CASES]
 
 
+# %% T3g, T3h (PLAN.md, section 10): W with rescaling on the failed T3b case
+# (evaluation seeds), and larger learning-rate factors with rescaling
+
+T3H_F = (16.0, 32.0, 64.0)
+
+
+def stageT3g_configs():
+    return [rescaled(t3_win('T3g', ['Rosenbrock'], T3_LAM))]
+
+
+def stageT3h_configs():
+    cfgs = [rescaled(tune('T3h', t2_point(**{**T2B_WINNER, 'f_u': f}),
+                          SMOOTH, budget_factor=None)) for f in T3H_F]
+    return cfgs + [tune('T3h', space.default_point(), SMOOTH,
+                        budget_factor=None), cma('T3h', SMOOTH)]
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
@@ -301,6 +318,8 @@ SEEDS_T2B['Rosenbrock'] = [120, 121, 122, 123, 124, 125]
 # Evaluation seeds as in stage A (T3)
 SEEDS_T3 = {f: list(range(5)) for f in SMOOTH + ['Rastrigin'] + HOLDOUT}
 SEEDS_T3['Rosenbrock'] = list(range(10))
+SEEDS_T3H = {f: [140, 141, 142] for f in SMOOTH}
+SEEDS_T3H['Rosenbrock'] = [140, 141, 142, 143, 144, 145]
 
 # stage: (configurations, seeds (list, or dict function -> list), n)
 STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
@@ -313,10 +332,12 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T3c': (stageT3c_configs, [0, 1, 2], T3_N),
           'T3d': (stageT3d_configs, SEEDS_T3, NDIM),
           'T3e': (stageT3e_configs, [130, 131, 132, 133, 134], NDIM),
-          'T3f': (stageT3f_configs, [130, 131, 132, 133, 134], NDIM)}
+          'T3f': (stageT3f_configs, [130, 131, 132, 133, 134], NDIM),
+          'T3g': (stageT3g_configs, SEEDS_T3, NDIM),
+          'T3h': (stageT3h_configs, SEEDS_T3H, NDIM)}
 
 # Seeds with a trace (every 10 iterations)
-TRACE_SEEDS = {100, 0, 130}
+TRACE_SEEDS = {100, 0, 130, 140}
 
 
 def build_tasks(stage):

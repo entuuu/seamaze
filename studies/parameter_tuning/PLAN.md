@@ -17,7 +17,8 @@ ganz, bevor du etwas startest. Die festen Regeln aus
 ## 0. Stand und Weiterarbeit auf dem Laptop (10.12.2026)
 
 Dieser Abschnitt reicht zum Wiedereinstieg. Details zu jeder Stufe stehen
-in Abschnitt 10.
+in Abschnitt 10. Die Läufe sind abgeschlossen; T3e bis T3h kamen nach der
+Bewertung dazu und stehen nicht im ursprünglichen Plan.
 
 ### 0.1 Wo die Studie steht
 
@@ -26,7 +27,7 @@ in Abschnitt 10.
 | T0, T1, T1b | fertig | Wirksam sind die vier Lernratenfaktoren und $\kappa$; grenzwertig Hysterese ab, Quantil, Toleranz |
 | T2 (Racing) | fertig | Wahl $W$, geometrisches Mittel $q = 0{,}65$ (Standard 1,60) |
 | T2b (Nachprüfung) | fertig | keine Stufe besser als Faktor 1,15, $W$ bleibt |
-| **T3 (Bewertung)** | fertig | $W$ hält auf neuen Seeds, bei $n = 300$ und auf neuen Funktionen; bei $\lambda = 68$ scheitert es auf Rosenbrock (0/10), Ursache sind absolute Schranken im Code (T3f). Kaum besser als $f = 16$ aus L1 (Abschnitt 10) |
+| **T3 (Bewertung)** | fertig | $W$ hält auf neuen Seeds, bei $n = 300$ und auf neuen Funktionen; bei $\lambda = 68$ scheitert es auf Rosenbrock (0/10), Ursache sind absolute Schranken im Code (T3f); mit Reskalierung 10/10 (T3g). Kaum besser als $f = 16$ aus L1 (Abschnitt 10) |
 | T4 | nur nach Rückfrage | – |
 
 **Die Wahl $W$:** $f_u = f_{1u} = f_{\mu u} = 16$, $g = g_1 = g_\mu = 1$,
@@ -1032,3 +1033,51 @@ $W$, $\sigma$ genau um eine Zweierpotenz versetzt `[numerical]`.
   (Abschnitt 3) stützt sich auf die drei L0-Läufe mit $f = 32$, die alle
   betroffen sind. Größere $f$ könnten mit Reskalierung gehen; dann lag
   die Suche in T1 und T2 zu eng.
+
+### T3g und T3h (10.12.2026): $W$ mit Reskalierung, größere Faktoren
+
+Mit OK des Nutzers. Volles Budget $3\cdot10^4 n$, $n = 100$, Reskalierung
+wie in T3f:
+- **T3g** (10 Läufe): $W$ bei $\lambda = 68$ auf Rosenbrock, Seeds 0–9.
+  Ersetzt das 0/10 aus T3b; Vergleich mit Standard und CMA-ES aus B.
+- **T3h** (105 Läufe): $f_u = 16, 32, 64$ (sonst $W$) auf den sechs
+  Funktionen, $\lambda = 17$, dazu DLR Standard und CMA-ES (Intervall 1).
+  Neue Seeds 140–142, Rosenbrock 140–145.
+- **Regel, vorab festgelegt:** Ein größeres $f$ ersetzt $f = 16$, wenn das
+  geometrische Mittel von $q$ um mehr als 1,15 besser ist und die
+  Nebenbedingung gegen DLR Standard hält (Abschnitt 5).
+
+**Ergebnis** (115 Läufe, 97 + 725 s, keine Abstürze; Tabelle
+`results/T3h/T3gh_table.txt`) `[numerical]`:
+
+- **T3g:** $W$ mit Reskalierung löst Rosenbrock bei $\lambda = 68$ 10/10
+  (ohne: 0/10). ERT 367k gegen 952k (Standard) und 635k (CMA-ES). Setzt
+  man das in T3b ein (übrige Funktionen wie dort, ohne Reskalierung),
+  wird das geometrische Mittel 0,77 statt 1,24, gegen CMA-ES $f = 4$ 1,06
+  statt 1,67; die Nebenbedingung ist dann erfüllt.
+- **T3h**, $q$ gegen CMA-ES:
+
+| | Sphere | Bent-Cigar | Discus | Ellipsoid | Rot. Ell. | Rosenbrock ($k/N$) | geom. Mittel |
+|---|---|---|---|---|---|---|---|
+| DLR Standard | 1,02 | 1,00 | 0,96 | 1,57 | 5,34 | 0,47 (5/6) | 1,25 |
+| $f = 16$ | 0,97 | 0,76 | 0,21 | 0,17 | 4,93 | 0,18 (4/6) | 0,53 |
+| $f = 32$ | 0,93 | 0,79 | 0,18 | 0,13 | 4,61 | 0,07 (6/6) | **0,42** |
+| $f = 64$ | 0,93 | 0,85 | 0,16 | 0,14 | 4,94 | 0,11 (5/6) | 0,46 |
+
+  (CMA-ES löst Rosenbrock auf diesen Seeds nur 3/6; das drückt alle $q$
+  dort.)
+- **Nach der Regel ersetzt $f = 32$ den Wert 16:** Gewinn 1,26,
+  Nebenbedingung erfüllt. **Der Gewinn ist aber nicht belastbar:** Ohne
+  Rosenbrock beträgt er 1,10, ebenso über die Mediane der gelösten
+  Läufe (1,11). Der Rest kommt aus 6/6 gegen 4/6 Erfolgen; alle
+  Fehlschläge enden im lokalen Minimum.
+- **$f = 32$ und 64 sind mit Reskalierung stabil**, auch auf dem Rotated
+  Ellipsoid (je 3/3), wo $f = 32$ ohne Reskalierung in L0 scheiterte
+  (anderer Seed). Das Optimum liegt flach um 32; ein weiteres Steigern
+  lohnt nicht.
+- Der Rotated Ellipsoid bleibt bei jedem $f$ bei $q \approx 5$.
+- **Entscheidung (10.12.2026, Nutzer): Hier endet die Studie.** $f = 32$
+  wird nicht auf den Seeds und Prüfachsen von T3 bewertet (wären 97
+  Läufe): T3h ist Tuning nach der Bewertung und steht nicht im Plan, die
+  Ergebnisse auf diesen Seeds sind schon bekannt, und der Gewinn ist
+  klein. Die Wahl bleibt $W$; $f = 32$ ist nur ein Hinweis.
