@@ -1,0 +1,13 @@
+U2 (b): tr(P_perp C^+) of one kernel update, rel. error vs 100-digit reference with exactly orthonormal bases
+robust = kernel value; dense = trace((I - U U^T) C^+)
+  n   r   h   neg     robust      dense  difference
+  8   1   1   1.0   1.90e-16   1.90e-16    0.00e+00
+  8   3   0   2.0   1.39e-16   2.79e-16    6.97e-16
+  8   7   1   2.0   5.66e-15   1.13e-14    3.01e-14
+ 20   1   1   1.0   1.51e-16   3.02e-16    0.00e+00
+ 20   6   0   1.5   2.02e-16   8.09e-16    8.09e-16
+ 20  10   1   2.0   7.70e-16   6.16e-16    1.54e-16
+ 20  15   1   1.0   2.08e-16   8.75e-15    2.69e-14
+ 40   4   1   2.0   0.00e+00   0.00e+00    1.65e-16
+ 40  20   0   1.0   8.65e-16   2.60e-15    2.60e-15
+ 40  39   1   2.0   1.00e-13   1.60e-12    9.73e-13

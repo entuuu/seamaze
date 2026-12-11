@@ -1,0 +1,9 @@
+S: DLRCMAESIso fixed rank, start 0.5, sigma 1, seed 3, target 1e-8
+function      n   r   iter    evals  stop                      f_best reorth tr_dev_max
+Sphere       10   1    123     1230  FITNESS_BELOW_THRESH    7.98e-09      0    6.5e-16
+Sphere       10   5    136     1360  FITNESS_BELOW_THRESH    9.24e-09      0    6.4e-15
+Sphere       10  10    124     1240  FITNESS_BELOW_THRESH    5.21e-09      0    0.0e+00
+Ellipsoid    10   2  20000   200000  MAX_ITER_REACHED        1.13e+00      0    3.7e-12
+Ellipsoid    10  10    407     4070  FITNESS_BELOW_THRESH    9.84e-09      0    0.0e+00
+Rosenbrock   10   3    578     5780  FITNESS_BELOW_THRESH    9.90e-09      0    1.4e-13
+Rosenbrock   10  10  20000   200000  MAX_ITER_REACHED        3.99e+00      0    0.0e+00

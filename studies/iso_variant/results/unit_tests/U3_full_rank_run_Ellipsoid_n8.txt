@@ -1,0 +1,7 @@
+U3 (b): every update at r = n against dense C^+ (Ellipsoid, n=8, 150 iterations, seed 7)
+updates checked      : 150
+max rel. Frob. error : 2.335e-15
+median               : 9.400e-16
+final cond(C)        : 1.486e+05
+count_nonpos_eig     : 0
+count_reorth         : 0

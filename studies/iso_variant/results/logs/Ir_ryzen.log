@@ -1,0 +1,8 @@
+Ir_ryzen: 6 tasks to run (0 already done), 3 workers
+[1/6     52s] DLR | lam=17 | s0=0.3 | r=10 | int=1                 Sphere             s=0 ok=1 f=9.42e-09 evals=   12053 t=   0.8s ms= 1.09 FITNESS_BELOW_THRESH
+[2/6     53s] DLR | lam=17 | s0=0.3 | r=1 | int=1                  Sphere             s=0 ok=1 f=9.68e-09 evals=   11815 t=   0.5s ms= 0.68 FITNESS_BELOW_THRESH
+[3/6     54s] DLR | lam=17 | s0=0.3 | r=10 | int=1                 Bent-Cigar         s=0 ok=1 f=9.69e-09 evals=   36992 t=   2.2s ms= 1.01 FITNESS_BELOW_THRESH
+[4/6     54s] DLR | lam=17 | s0=0.3 | r=1 | int=1                  Bent-Cigar         s=0 ok=1 f=9.75e-09 evals=   36720 t=   1.8s ms= 0.83 FITNESS_BELOW_THRESH
+[5/6     54s] CMA-ES korr. | lam=17 | s0=0.3 | int=1               Sphere             s=0 ok=1 f=9.85e-09 evals=   12138 t=   1.4s ms= 1.98 FITNESS_BELOW_THRESH
+[6/6     58s] CMA-ES korr. | lam=17 | s0=0.3 | int=1               Bent-Cigar         s=0 ok=1 f=9.38e-09 evals=   36703 t=   4.4s ms= 2.02 FITNESS_BELOW_THRESH
+done in 59s

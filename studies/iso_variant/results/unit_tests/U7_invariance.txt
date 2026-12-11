@@ -1,0 +1,38 @@
+U7: f vs f(R x), coupled runs, n=20, interval 1, 300 iterations, one seed
+max diff = max over iterations of the rel. difference of the best f per generation;
+first = first iteration with difference > 1e-8; (rec) = recorded only
+case                                        function         f_end   max diff       first
+(rec) iso r=1, Haar, z1 as in plan          Ellipsoid      5.4e+02    3.7e+00           2
+(rec) iso r=1, Haar, z1 as in plan          Rosenbrock     1.5e+01    4.4e-01           2
+(rec) iso r=10, Haar, C_0 = I (tie)         Ellipsoid      1.1e+02    4.8e+00           2
+(rec) iso r=10, Haar, C_0 = I (tie)         Rosenbrock     1.4e+01    1.7e+00           2
+(rec) iso r=5, Haar, z1 as in plan          Ellipsoid      2.3e+02    2.6e+00           1
+(rec) iso r=5, Haar, z1 as in plan          Rosenbrock     1.3e+01    1.2e+00           1
+iso adaptive, Haar                          Ellipsoid      4.3e+02    1.5e-13           -
+iso adaptive, Haar                          Rosenbrock     1.5e+01    3.8e-15           -
+iso r=1, Haar                               Ellipsoid      5.6e+02    5.0e-14           -
+iso r=1, Haar                               Rosenbrock     1.5e+01    3.8e-15           -
+iso r=10, Haar, distinct eigenvalues        Ellipsoid      2.7e+02    1.1e-11           -
+iso r=10, Haar, distinct eigenvalues        Rosenbrock     1.3e+01    8.7e-14           -
+iso r=20, Haar                              Ellipsoid      1.5e+02    4.0e-13           -
+iso r=20, Haar                              Rosenbrock     1.5e+01    1.9e-14           -
+iso r=3, Haar                               Ellipsoid      5.9e+02    1.5e-12           -
+iso r=3, Haar                               Rosenbrock     1.6e+01    6.1e-14           -
+iso r=5, Haar                               Ellipsoid      7.5e+02    4.0e-12           -
+iso r=5, Haar                               Rosenbrock     1.4e+01    1.6e-11           -
+library adaptive, Haar                      Ellipsoid      2.7e+01    1.4e+01           2
+library adaptive, Haar                      Rosenbrock     1.6e+01    2.9e-01           2
+library adaptive, signed permutation        Ellipsoid      2.7e+01    2.5e-14           -
+library adaptive, signed permutation        Rosenbrock     1.6e+01    4.3e-15           -
+library r=1, Haar                           Ellipsoid      3.6e+01    1.1e+01           2
+library r=1, Haar                           Rosenbrock     1.6e+01    2.9e-01           2
+library r=1, signed permutation             Ellipsoid      3.6e+01    2.6e-14           -
+library r=1, signed permutation             Rosenbrock     1.6e+01    4.3e-15           -
+library r=20, Haar                          Ellipsoid      8.0e+01    9.9e+00           2
+library r=20, Haar                          Rosenbrock     1.6e+01    4.2e-01           2
+library r=20, signed permutation            Ellipsoid      8.0e+01    6.8e-14           -
+library r=20, signed permutation            Rosenbrock     1.6e+01    8.2e-15           -
+library r=3, Haar                           Ellipsoid      2.4e+01    9.1e+00           2
+library r=3, Haar                           Rosenbrock     1.6e+01    3.2e-01           2
+library r=3, signed permutation             Ellipsoid      2.4e+01    1.8e-13           -
+library r=3, signed permutation             Rosenbrock     1.6e+01    6.2e-15           -

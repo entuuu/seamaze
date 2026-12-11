@@ -1,0 +1,8 @@
+Ir: 6 tasks to run (0 already done), 3 workers
+[1/6    135s] DLR | lam=17 | s0=0.3 | r=10 | int=1                 Sphere             s=0 ok=1 f=9.54e-09 evals=   12053 t=   1.9s ms= 2.67 FITNESS_BELOW_THRESH
+[2/6    136s] DLR | lam=17 | s0=0.3 | r=1 | int=1                  Sphere             s=0 ok=1 f=9.68e-09 evals=   11815 t=   1.4s ms= 2.08 FITNESS_BELOW_THRESH
+[3/6    139s] DLR | lam=17 | s0=0.3 | r=1 | int=1                  Bent-Cigar         s=0 ok=1 f=9.75e-09 evals=   36720 t=   4.2s ms= 1.94 FITNESS_BELOW_THRESH
+[4/6    139s] CMA-ES korr. | lam=17 | s0=0.3 | int=1               Sphere             s=0 ok=1 f=9.85e-09 evals=   12138 t=   3.3s ms= 4.57 FITNESS_BELOW_THRESH
+[5/6    139s] DLR | lam=17 | s0=0.3 | r=10 | int=1                 Bent-Cigar         s=0 ok=1 f=9.92e-09 evals=   37026 t=   5.9s ms= 2.73 FITNESS_BELOW_THRESH
+[6/6    148s] CMA-ES korr. | lam=17 | s0=0.3 | int=1               Bent-Cigar         s=0 ok=1 f=9.38e-09 evals=   36703 t=   8.7s ms= 4.01 FITNESS_BELOW_THRESH
+done in 149s

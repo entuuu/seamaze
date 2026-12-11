@@ -1,0 +1,7 @@
+U3 (b): every update at r = n against dense C^+ (Rosenbrock, n=8, 150 iterations, seed 7)
+updates checked      : 150
+max rel. Frob. error : 2.126e-15
+median               : 8.901e-16
+final cond(C)        : 1.067e+02
+count_nonpos_eig     : 0
+count_reorth         : 0

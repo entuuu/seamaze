@@ -1,0 +1,18 @@
+U6: tr(P_perp C^+) near full rank, rel. error vs exact reference
+  n   r  spectrum                             robust  difference      dense  eps*scale    psi_new nonpos
+reference: 100 digits, bases orthonormalized exactly
+eps*scale = eps * lambda_max(C^+) / tr(P_perp C^+): error to expect
+  in "difference" and "dense" from roundoff / the orthonormality
+  defect of U
+ 20  19  long  lam in [1,1e12], psi=1       3.56e-13    8.56e-04   4.95e-04   2.23e-04   1.00e+00      0
+ 20  19  short lam in [1e-12,1], psi=1      7.06e-03    1.44e-03   1.87e-03   2.23e-04   1.00e-12      0
+ 20  19  wide  lam in [1e-6,1e6], psi=1     4.70e-09    1.31e-04   1.10e-04   2.23e-04   1.01e-06      0
+ 20  15  long  lam in [1,1e12], psi=1       2.57e-13    5.50e-05   1.77e-04   4.43e-05   1.00e+00      0
+ 20  15  short lam in [1e-12,1], psi=1      2.72e-07    7.02e-08   6.25e-08   9.70e-09   4.72e-09      0
+ 20  15  wide  lam in [1e-6,1e6], psi=1     8.95e-13    1.16e-07   3.18e-07   4.11e-08   1.08e-03      0
+ 50  49  long  lam in [1,1e12], psi=1       8.68e-14    3.31e-04   2.20e-03   2.23e-04   1.00e+00      0
+ 50  49  short lam in [1e-12,1], psi=1      1.42e-02    2.37e-03   2.55e-03   2.23e-04   9.86e-13      0
+ 50  49  wide  lam in [1e-6,1e6], psi=1     3.52e-09    3.18e-04   4.87e-04   2.22e-04   1.00e-06      0
+ 50  45  long  lam in [1,1e12], psi=1       1.05e-14    7.86e-05   4.19e-04   4.44e-05   1.00e+00      0
+ 50  45  short lam in [1e-12,1], psi=1      5.93e-04    9.84e-06   2.27e-05   2.10e-06   2.13e-11      0
+ 50  45  wide  lam in [1e-6,1e6], psi=1     7.34e-11    4.44e-06   6.79e-06   1.69e-06   2.63e-05      0

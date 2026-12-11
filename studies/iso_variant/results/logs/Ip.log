@@ -1,0 +1,44 @@
+Ip: 42 tasks to run (0 already done), 4 workers
+[1/42    182s] DLR-Iso | lam=17 | s0=0.3 | full | int=1 | max_it=20000 Sphere             s=0 ok=1 f=9.99e-09 evals=   12172 t=   4.6s ms= 6.44 FITNESS_BELOW_THRESH
+[2/42    195s] DLR-Iso | lam=17 | s0=0.3 | full | int=1 | max_it=20000 Bent-Cigar         s=0 ok=1 f=9.78e-09 evals=   36890 t=  16.5s ms= 7.60 FITNESS_BELOW_THRESH
+[3/42    211s] DLR-Iso | lam=17 | s0=0.3 | full | int=1 | max_it=20000 Rotated Ellipsoid  s=0 ok=1 f=9.48e-09 evals=   66691 t=  28.8s ms= 7.35 FITNESS_BELOW_THRESH
+[4/42    218s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | max_it=20000 Sphere             s=0 ok=1 f=8.29e-09 evals=   12036 t=   6.6s ms= 9.37 FITNESS_BELOW_THRESH
+[5/42    218s] DLR-Iso | lam=17 | s0=0.3 | full | int=1 | max_it=20000 Discus             s=0 ok=1 f=9.21e-09 evals=   87635 t=  39.0s ms= 7.56 FITNESS_BELOW_THRESH
+[6/42    236s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | max_it=20000 Bent-Cigar         s=0 ok=1 f=9.66e-09 evals=   36499 t=  18.6s ms= 8.65 FITNESS_BELOW_THRESH
+[7/42    309s] DLR-Iso | lam=17 | s0=0.3 | full | int=1 | max_it=20000 Ellipsoid          s=0 ok=1 f=9.97e-09 evals=  301070 t= 129.3s ms= 7.30 FITNESS_BELOW_THRESH
+[8/42    349s] DLR-Iso | lam=17 | s0=0.3 | full | int=1 | max_it=20000 Rosenbrock         s=0 ok=0 f=8.90e+00 evals=  340000 t= 154.0s ms= 7.70 MAX_ITER_REACHED
+[9/42    390s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | max_it=20000 Discus             s=0 ok=0 f=1.60e+03 evals=  340000 t= 172.0s ms= 8.60 MAX_ITER_REACHED
+[10/42    391s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | max_it=20000 Sphere             s=0 ok=1 f=9.61e-09 evals=   12053 t=   1.3s ms= 1.77 FITNESS_BELOW_THRESH
+[11/42    395s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | max_it=20000 Bent-Cigar         s=0 ok=1 f=9.96e-09 evals=   37298 t=   4.0s ms= 1.82 FITNESS_BELOW_THRESH
+[12/42    405s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | max_it=20000 Ellipsoid          s=0 ok=0 f=1.90e+02 evals=  340000 t= 168.1s ms= 8.40 MAX_ITER_REACHED
+[13/42    431s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | max_it=20000 Discus             s=0 ok=0 f=1.28e+03 evals=  340000 t=  35.7s ms= 1.78 MAX_ITER_REACHED
+[14/42    439s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | max_it=20000 Ellipsoid          s=0 ok=0 f=1.01e+03 evals=  340000 t=  34.5s ms= 1.72 MAX_ITER_REACHED
+[15/42    453s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | max_it=20000 Rotated Ellipsoid  s=0 ok=1 f=9.97e-09 evals=  283050 t= 144.0s ms= 8.65 FITNESS_BELOW_THRESH
+[16/42    454s] DLR-Iso | lam=17 | s0=0.3 | r=1 | int=1 | max_it=20000 Sphere             s=0 ok=1 f=9.75e-09 evals=   11985 t=   0.8s ms= 1.11 FITNESS_BELOW_THRESH
+[17/42    457s] DLR-Iso | lam=17 | s0=0.3 | r=1 | int=1 | max_it=20000 Bent-Cigar         s=0 ok=1 f=9.56e-09 evals=   37145 t=   2.7s ms= 1.22 FITNESS_BELOW_THRESH
+[18/42    468s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | max_it=20000 Rotated Ellipsoid  s=0 ok=0 f=1.26e-06 evals=  340000 t=  37.1s ms= 1.86 MAX_ITER_REACHED
+[19/42    480s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | max_it=20000 Rosenbrock         s=0 ok=0 f=2.37e+01 evals=  340000 t=  40.6s ms= 2.03 MAX_ITER_REACHED
+[20/42    480s] DLR-Iso | lam=17 | s0=0.3 | r=1 | int=1 | max_it=20000 Discus             s=0 ok=0 f=2.57e+03 evals=  340000 t=  23.4s ms= 1.17 MAX_ITER_REACHED
+[21/42    491s] DLR-Iso | lam=17 | s0=0.3 | r=1 | int=1 | max_it=20000 Ellipsoid          s=0 ok=0 f=1.80e+04 evals=  340000 t=  22.3s ms= 1.11 MAX_ITER_REACHED
+[22/42    492s] DLR-Iso | lam=17 | s0=0.3 | full | int=auto | max_it=20000 Sphere             s=0 ok=1 f=8.95e-09 evals=   12019 t=   1.4s ms= 1.92 FITNESS_BELOW_THRESH
+[23/42    503s] DLR-Iso | lam=17 | s0=0.3 | full | int=auto | max_it=20000 Bent-Cigar         s=0 ok=1 f=9.69e-09 evals=   91715 t=  10.6s ms= 1.96 FITNESS_BELOW_THRESH
+[24/42    504s] DLR-Iso | lam=17 | s0=0.3 | r=1 | int=1 | max_it=20000 Rotated Ellipsoid  s=0 ok=0 f=5.91e-06 evals=  340000 t=  24.4s ms= 1.22 MAX_ITER_REACHED
+[25/42    509s] DLR-Iso | lam=17 | s0=0.3 | r=1 | int=1 | max_it=20000 Rosenbrock         s=0 ok=0 f=5.50e+01 evals=  340000 t=  28.8s ms= 1.44 MAX_ITER_REACHED
+[26/42    521s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | max_it=20000 Rosenbrock         s=0 ok=0 f=1.44e+01 evals=  340000 t= 172.0s ms= 8.60 MAX_ITER_REACHED
+[27/42    528s] DLR-Iso | lam=17 | s0=0.3 | full | int=auto | max_it=20000 Rotated Ellipsoid  s=0 ok=1 f=9.88e-09 evals=  164186 t=  19.5s ms= 2.02 FITNESS_BELOW_THRESH
+[28/42    530s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=auto | max_it=20000 Sphere             s=0 ok=1 f=9.26e-09 evals=   12393 t=   1.9s ms= 2.64 FITNESS_BELOW_THRESH
+[29/42    542s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=auto | max_it=20000 Bent-Cigar         s=0 ok=1 f=9.50e-09 evals=   70805 t=  11.2s ms= 2.69 FITNESS_BELOW_THRESH
+[30/42    543s] DLR-Iso | lam=17 | s0=0.3 | full | int=auto | max_it=20000 Ellipsoid          s=0 ok=0 f=5.36e+02 evals=  340000 t=  38.5s ms= 1.93 MAX_ITER_REACHED
+[31/42    543s] DLR-Iso | lam=17 | s0=0.3 | full | int=auto | max_it=20000 Discus             s=0 ok=0 f=2.31e-05 evals=  340000 t=  40.5s ms= 2.03 MAX_ITER_REACHED
+[32/42    567s] DLR-Iso | lam=17 | s0=0.3 | full | int=auto | max_it=20000 Rosenbrock         s=0 ok=0 f=3.76e+01 evals=  340000 t=  45.8s ms= 2.29 MAX_ITER_REACHED
+[33/42    599s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=auto | max_it=20000 Discus             s=0 ok=0 f=1.60e+03 evals=  340000 t=  57.1s ms= 2.86 MAX_ITER_REACHED
+[34/42    600s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=auto | max_it=20000 Rotated Ellipsoid  s=0 ok=1 f=9.98e-09 evals=  318767 t=  56.2s ms= 3.00 FITNESS_BELOW_THRESH
+[35/42    600s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=auto | max_it=20000 Sphere             s=0 ok=1 f=9.52e-09 evals=   11815 t=   0.9s ms= 1.29 FITNESS_BELOW_THRESH
+[36/42    600s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=auto | max_it=20000 Ellipsoid          s=0 ok=0 f=8.93e+02 evals=  340000 t=  57.3s ms= 2.87 MAX_ITER_REACHED
+[37/42    604s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=auto | max_it=20000 Bent-Cigar         s=0 ok=1 f=9.21e-09 evals=   48008 t=   3.9s ms= 1.37 FITNESS_BELOW_THRESH
+[38/42    626s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=auto | max_it=20000 Discus             s=0 ok=0 f=1.28e+03 evals=  340000 t=  26.2s ms= 1.31 MAX_ITER_REACHED
+[39/42    626s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=auto | max_it=20000 Ellipsoid          s=0 ok=0 f=1.89e+03 evals=  340000 t=  25.8s ms= 1.29 MAX_ITER_REACHED
+[40/42    629s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=auto | max_it=20000 Rosenbrock         s=0 ok=0 f=3.57e+01 evals=  340000 t=  62.0s ms= 3.10 MAX_ITER_REACHED
+[41/42    633s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=auto | max_it=20000 Rotated Ellipsoid  s=0 ok=0 f=6.30e-07 evals=  340000 t=  29.0s ms= 1.45 MAX_ITER_REACHED
+[42/42    652s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=auto | max_it=20000 Rosenbrock         s=0 ok=0 f=3.41e+01 evals=  340000 t=  26.4s ms= 1.32 MAX_ITER_REACHED
+done in 655s
