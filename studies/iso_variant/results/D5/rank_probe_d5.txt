@@ -1,0 +1,21 @@
+﻿# D5, probe direction, 20000 iterations, options {'selection': 'deviation', 'rank_ref': 'background', 'k_step': 'B'}
+# rank: final / max / mean over the generations; r@1k, r@6k: rank after 1000 / 6000 generations; f@6k: best f after 6000
+function          rule       gens    evals     f_end rank max  mean  r@1k r@6k      f@6k
+Discus            tau=ln2   20000   340000  2.92e+03   15  16   9.2     1    7  2.92e+03  68s MAX_ITER_REACHED
+Discus            tau=ln3   20000   340000  2.92e+03    6   6   2.8     1    2  2.92e+03  56s MAX_ITER_REACHED
+Discus            tau=ln5   20000   340000  2.92e+03    3   3   1.5     1    1  2.92e+03  52s MAX_ITER_REACHED
+Ellipsoid         tau=ln2   20000   340000  5.51e+02   33  33  17.4     2   12  1.58e+04  93s MAX_ITER_REACHED
+Ellipsoid         tau=ln3   20000   340000  1.04e+03   27  27  14.6     2    9  1.98e+04  88s MAX_ITER_REACHED
+Ellipsoid         tau=ln5   20000   340000  7.57e+02   27  27  13.4     2    9  1.84e+04  85s MAX_ITER_REACHED
+Random            tau=ln2   20000   340000  2.63e-06   13  13   6.9     1    4  2.63e-06  58s MAX_ITER_REACHED
+Random            tau=ln3   20000   340000  2.63e-06    5   5   2.9     1    2  2.63e-06  50s MAX_ITER_REACHED
+Random            tau=ln5   20000   340000  2.63e-06    1   1   1.0     1    1  2.63e-06  45s MAX_ITER_REACHED
+Rosenbrock        tau=ln2   20000   340000  2.22e+01   27  27  13.9     1   10  7.52e+01  87s MAX_ITER_REACHED
+Rosenbrock        tau=ln3   20000   340000  2.98e+01   12  13   7.9     1    5  8.24e+01  73s MAX_ITER_REACHED
+Rosenbrock        tau=ln5   20000   340000  4.06e+01    6   6   3.8     1    1  8.69e+01  58s MAX_ITER_REACHED
+Rotated Ellipsoid tau=ln2   17767   302039  9.86e-09   20  20  10.6     2    8  5.88e-01  71s FITNESS_BELOW_THRESH
+Rotated Ellipsoid tau=ln3   18287   310879  9.99e-09   14  14   7.3     1    5  6.94e-01  61s FITNESS_BELOW_THRESH
+Rotated Ellipsoid tau=ln5   18820   319940  9.89e-09   11  11   5.9     1    4  7.80e-01  59s FITNESS_BELOW_THRESH
+Sphere            tau=ln2     704    11968  9.72e-09    1   1   1.0     1    1  9.72e-09  1s FITNESS_BELOW_THRESH
+Sphere            tau=ln3     704    11968  9.72e-09    1   1   1.0     1    1  9.72e-09  2s FITNESS_BELOW_THRESH
+Sphere            tau=ln5     704    11968  9.72e-09    1   1   1.0     1    1  9.72e-09  2s FITNESS_BELOW_THRESH
