@@ -1,28 +1,39 @@
-# Auftrag für Claude Code auf dem Ryzen: Stufen I1 und I2 rechnen
+# Auftrag für Claude Code auf dem Ryzen: Stufe I5 rechnen
 
-Stand: 10.12.2026. Diese Datei ist für eine Claude-Code-Instanz auf dem
+Stand: 14.12.2026. Diese Datei ist für eine Claude-Code-Instanz auf dem
 Ryzen-PC (Ryzen 5 2600) geschrieben, die den bisherigen Verlauf nicht
 kennt. Sagt der Nutzer „mach los“, arbeite die Schritte unten der Reihe
 nach ab. Alles Nötige steht hier; Hintergrund steht in `PLAN.md`
-(Abschnitte 1, 2 und 4).
+(Abschnitt 1 Regeln, Abschnitt 2.6 Optionen, Abschnitt 4 „Ergebnis Stufe D“
+und „Stufe I5“). Der frühere Auftrag (I1 und I2) ist erledigt und steht in
+der Git-Historie dieser Datei.
 
 ## Worum es geht
 
-Benchmarks der rotationsinvarianten DLR-CMA-ES-Variante („Iso“,
-`variants/dlr_variant_iso.py`) mit festem Rang bei $n = 100$:
+Die rotationsinvariante DLR-CMA-ES-Variante („Iso“,
+`variants/dlr_variant_iso.py`) scheiterte mit festem kleinem Rang auf
+Discus und Ellipsoid, weil sie nur die Richtungen mit den größten
+Eigenwerten behielt. In einer Diagnose auf dem Laptop (ein Seed, gekappt)
+half eine neue Auswahl der Richtungen (größte Abweichung vom Rest-ψ bzw.
+KL-optimal) zusammen mit einer anderen Form des K-Schritts (Form B). Stufe
+I5 prüft das mit 5 Seeds und vollem Budget bei $n = 100$:
 
-- **I1:** voller Rang, 70 Läufe.
-- **I2:** Rang 1, 10 und 50, 175 Läufe.
+- **I5:** Iso mit Rang 10 und 50, Auswahl `deviation` und `kl`, Form B, auf
+  6 nicht rotierten Funktionen (Seeds 5, Rosenbrock 10) und 12 rotierten
+  (4 Funktionen × 3 Rotationen, je 5 Seeds). **380 Läufe.**
+- **I5L:** Bibliotheks-DLR mit Rang 50 auf den 12 rotierten Funktionen,
+  der noch fehlende Vergleich. **60 Läufe.**
 
-Je 5 Seeds, Rosenbrock 10. Budget 3 Mio. Evaluierungen pro Lauf, Ziel
-$f < 10^{-8}$. Die Vergleichsläufe (CMA-ES, Bibliotheks-DLR) liegen schon
-in `../parameter_study/csv_data/results/` und werden **nicht** neu
-gerechnet. Erwartete Dauer: etwa 2–3 h mit 5 Prozessen (hochgerechnet vom
-Laptop, unsicher). Hier wird **nur gerechnet**, nicht ausgewertet.
+Budget 3 Mio. Evaluierungen pro Lauf, Ziel $f < 10^{-8}$. Alle anderen
+Vergleichsläufe (CMA-ES, Bibliothek, Iso mit alter Auswahl) liegen schon
+vor. Erwartete Dauer: **etwa 3–5 h** mit 5 Prozessen (geschätzt aus den
+Zeiten von I2 und I3 auf diesem Rechner, unsicher). Hier wird **nur
+gerechnet**, nicht ausgewertet.
 
 ## Feste Regeln
 
-- Mit dem Nutzer auf Deutsch sprechen.
+- Mit dem Nutzer auf Deutsch sprechen. Kürzel wie I5 oder „Form B“ nie
+  allein verwenden, immer kurz sagen, was gemeint ist.
 - Weder die Bibliothek (`seamaze/`) noch Code der Studien ändern. Verhindert
   ein Fehler den Lauf, erst den Nutzer fragen.
 - Python ist `.venv\Scripts\python.exe` im Repo-Wurzelordner. `python` im
@@ -48,6 +59,10 @@ git remote -v
 - Der `git diff` muss leer sein (Bibliothek = `ec782a1`).
 - Bei `upstream` muss als Push-Adresse `no_push` stehen. Fehlt das:
   `git remote set-url --push upstream no_push`.
+- Hinweis: Der Branch `iso-variant` war auf GitHub kurz gelöscht und wurde
+  am 14.12.2026 neu gepusht. Meldet `git pull` Probleme mit dem
+  Tracking-Branch, `git branch -u origin/iso-variant` und erneut pullen;
+  bei Konflikten den Nutzer fragen.
 
 **2. Läuft schon etwas?**
 ```
@@ -55,52 +70,49 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Select-Object Proces
 ```
 Läuft ein anderer Studienlauf, nicht starten, sondern den Nutzer fragen.
 
-**3. Vorprüfungen**, aus `studies/iso_variant`, nacheinander. Der erste
-Start jedes Prozesses dauert 1–3 min, weil numba kompiliert.
+**3. Vorprüfung**, aus `studies/iso_variant` (der erste Start dauert
+1–3 min, weil numba kompiliert):
 ```
-cmd /c "..\..\.venv\Scripts\python.exe run_iso.py Ir_ryzen 3 > results\logs\Ir_ryzen.log 2>&1"
-cmd /c "..\..\.venv\Scripts\python.exe run_iso.py It_ryzen 1 > results\logs\It_ryzen.log 2>&1"
-..\..\.venv\Scripts\python.exe -c "import pandas as pd; a=pd.read_csv('csv_data/results/Ir_ryzen/Ir_ryzen.csv'); b=pd.read_csv('../parameter_study/csv_data/results/A/A.csv'); m=a.merge(b,on=['label','function','seed']); print(m[['label','function','evals_x','evals_y','f_best_x','f_best_y']].to_string())"
+..\..\.venv\Scripts\python.exe -m pytest tests/test_study_iso.py tests/test_u8_defaults_bitwise.py -q
 ```
-- `Ir_ryzen` rechnet sechs fertige Vergleichsläufe nach. Erwartet: 6 Zeilen
-  mit gleichen Evaluierungen in beiden Spalten. Auf dem Laptop waren vier
-  bitgleich, zwei (r=10) wichen um höchstens 0,1 % ab. Weicht etwas um mehr
-  als 1 % ab: abbrechen und dem Nutzer zeigen.
-- `It_ryzen` misst die Zeit pro Iteration mit einem Prozess. Dabei am
-  Rechner nichts anderes laufen lassen.
+Erwartet: alles grün. `test_study_iso` prüft die Laufliste (380 und 60
+Läufe), `test_u8_defaults_bitwise` (Variante mit Standardoptionen läuft
+bitgleich wie der Stand der früheren Läufe) dauert etwa 10 min. Schlägt
+etwas fehl: nicht starten, dem Nutzer zeigen.
 
-**4. I1 und I2 starten**, aus `studies/iso_variant`, im Hintergrund
+**4. I5 und I5L starten**, aus `studies/iso_variant`, im Hintergrund
 (`run_in_background`):
 ```
-cmd /c "..\..\.venv\Scripts\python.exe run_iso.py I1 5 > results\logs\I1.log 2>&1 && ..\..\.venv\Scripts\python.exe run_iso.py I2 5 > results\logs\I2.log 2>&1"
+cmd /c "..\..\.venv\Scripts\python.exe run_iso.py I5 5 > results\logs\I5.log 2>&1 && ..\..\.venv\Scripts\python.exe run_iso.py I5L 5 > results\logs\I5L.log 2>&1"
 ```
-Dem Nutzer vorher sagen: 245 Läufe, etwa 2–3 h, der Rechner muss anbleiben.
+Dem Nutzer vorher sagen: 440 Läufe, etwa 3–5 h, der Rechner muss anbleiben.
 Der Runner hält Windows selbst wach.
 
 **5. Beobachten:** Nach etwa 15 min einmal ins Log schauen
-(`Get-Content results\logs\I1.log -Tail 5`):
-- Erste Zeile: `I1: 70 tasks to run (0 already done), 5 workers`
-  (später in `I2.log`: 175).
+(`Get-Content results\logs\I5.log -Tail 5`):
+- Erste Zeile: `I5: 380 tasks to run (0 already done), 5 workers`
+  (später in `I5L.log`: 60).
 - Dem Nutzer Fortschritt und geschätzte Restdauer nennen.
 - Zeilen mit `FAILED`, `EXCEPTION` oder `MAX_WALL_TIME_REACHED` sollten
   nicht vorkommen; dann dem Nutzer Bescheid geben, aber nicht abbrechen.
-- `MAX_ITER_REACHED` (Budget verbraucht) ist **kein Fehler**. Bei I2 ist das
-  auf Discus und Ellipsoid häufig zu erwarten, vereinzelt auf Rosenbrock.
+- `MAX_ITER_REACHED` (Budget verbraucht) ist **kein Fehler**, vor allem auf
+  Ellipsoid (nicht rotiert, Rang 10) und bei der Bibliothek auf rotiertem
+  Discus und Ellipsoid zu erwarten.
 - Danach auf die Meldung warten, dass der Hintergrundprozess fertig ist.
 
 Bricht der Lauf ab, setzt derselbe Befehl fort; fertige Läufe stehen in der
 CSV und werden übersprungen. Vorher die alten Logs umbenennen (z. B.
-`I1_teil1.log`), sonst werden sie überschrieben.
+`I5_teil1.log`), sonst werden sie überschrieben.
 
 **6. Abschluss**, wenn beide Logs mit `done in ...s` enden:
 ```
-..\..\.venv\Scripts\python.exe -c "import pandas as pd; d=pd.concat(pd.read_csv(f'csv_data/results/{s}/{s}.csv') for s in ('I1','I2')); print(len(d)); print(d.stop.value_counts()); print(d.groupby(['label','function']).agg(n=('seed','size'), ok=('success','mean'), evals=('evals','median')).round(2).to_string()); print(d[['nonpos_eig','psi_clamped']].sum())"
+..\..\.venv\Scripts\python.exe -c "import pandas as pd; d=pd.concat(pd.read_csv(f'csv_data/results/{s}/{s}.csv') for s in ('I5','I5L')); print(len(d)); print(d.stop.value_counts()); print(d.groupby(['label','function']).agg(n=('seed','size'), ok=('success','mean'), evals=('evals','median')).round(2).to_string()); print(d[['nonpos_eig','psi_clamped']].sum())"
 ```
-Erwartet: 245 Zeilen. Dann den Nutzer fragen, ob committet und gepusht
+Erwartet: 440 Zeilen. Dann den Nutzer fragen, ob committet und gepusht
 werden soll. Wenn ja, aus dem Repo-Wurzelordner:
 ```
 git add studies/iso_variant/csv_data/results studies/iso_variant/results/logs
-git commit -m "Add stage I1 and I2 results (iso variant, Ryzen)"
+git commit -m "Add stage I5 results: iso with new eigenpair selection and K-step form B at rank 10/50, library at rank 50 rotated (Ryzen)"
 git pull --rebase origin iso-variant
 git push origin iso-variant
 ```

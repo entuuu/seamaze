@@ -1,6 +1,6 @@
 # Plan: Rotationsinvariante DLR-CMA-ES-Variante mit isotropem Rest (Stufe I)
 
-Stand: 10.12.2026 (Erstfassung 08.12.2026). Auftrag für Claude Code. Lies
+Stand: 14.12.2026 (Erstfassung 08.12.2026). Auftrag für Claude Code. Lies
 dieses Dokument ganz, bevor du etwas änderst oder startest.
 
 Neu am 10.12.2026, nach dem Piloten: Optionen der Variante (2.6),
@@ -437,10 +437,11 @@ Danach Benchmarks ($n=100$, 5 Seeds, Budget und Ziel wie in
 | I2 Fester Rang | wie I1 | Iso $r\in\{1, 10, 50\}$ vs. Bibliothek gleiche Ränge. Basislinie „iso-top“ (2.6) |
 | D Diagnose, vor I3/I4 | siehe unten | D1 Auswahl und K-Schritt, D2 Rangstatistik |
 | I3 Rotationen (H2, H5, H6) | `Rotated` Ellipsoid, Discus, Bent-Cigar, Rosenbrock, je 3 Haar-Rotationen | Iso vs. Bibliothek vs. CMA-ES; ECDF der Evaluierungen rotiert gegen unrotiert |
-| I4 Adaptiver Rang | wie I1 + I3 | Iso adaptiv vs. Bibliothek adaptiv. Insbesondere: tritt das `psifold`-Versagen (Sphere 942k statt 12k) auf? |
+| I4 Adaptiver Rang | wie I1 + I3 | Iso adaptiv vs. Bibliothek adaptiv. Insbesondere: tritt das `psifold`-Versagen (Sphere 942k statt 12k) auf? Zurückgestellt, siehe Ergebnis Stufe D |
+| I5 Fester Rang mit neuer Auswahl | wie I1 + I3 | Iso $r\in\{10, 50\}$ mit `selection` $\in$ {deviation, kl} und `k_step='B'`; dazu Bibliothek $r=50$ rotiert (I5L). Siehe unten |
 
 Mit welcher Konfiguration von Iso I3 und I4 laufen, wird erst nach Stufe D
-entschieden.
+entschieden. (I3 lief schon mit „iso-top“, also den Defaults.)
 
 **Stufe D (Diagnose).** Klein: Seed 0, $n=100$, Intervall 1, gekappt. Keine
 Aussage über Erfolgsquoten.
@@ -474,6 +475,54 @@ Aussage über Erfolgsquoten.
 
 Vor dem Start den Aufwand schätzen, berichten und auf Okay warten.
 
+**Ergebnis Stufe D** (14.12.2026, Laptop; Tabellen `results/D1/D1_table.txt`,
+`results/D2/rank_statistics_D2.txt`; ein Seed, gekappt) `[numerical]`:
+
+- D1 (fester Rang): Wirksam ist nur die Kombination aus neuer Auswahl
+  (`'deviation'` oder `'kl'`, praktisch gleich) **und** K-Schritt Form B.
+  Damit löst Iso Discus mit Rang 10 (87k Evaluierungen; CMA-ES 89k,
+  Bibliothek $r=10$ 88k; Überlapp mit $e_1$ 1,00 statt 0,01) und den Rotated
+  Ellipsoid mit Rang 10 (80k; Bibliothek $r=10$ 359k). Jede Änderung allein
+  hilft kaum. Ellipsoid $r=50$: $f$ am Ende $10^{-2}$ statt 190, schon mit
+  Form A; Ziel nicht erreicht. Rang 1 hilft nirgends (lange Richtung
+  gewinnt, $\lambda_\text{max}/\psi = 8$–11); Bent-Cigar $r=1$ wird mit
+  neuer Auswahl und Form B schlechter ($f=11$ statt gelöst).
+- D2 (adaptiver Rang, `'deviation'`, Form B, `'background'`): plan, log,
+  corr und kl bleiben überall bei Rang 1; logcount wächst auf etwa 21, auch
+  auf Random, trennt also Signal nicht von Rauschen. H9 widerlegt.
+  Vermutung `[conjecture]`: Die Energieregel summiert Quadrate der
+  Abweichungen; kurze Richtungen weichen höchstens um 1 ab, lange um
+  $\lambda/\psi-1\approx10$, daher reicht immer die längste Richtung.
+
+Entscheidung (Nutzer, 14.12.2026): zuerst I5, I4 zurückgestellt bis zu einer
+neuen Rangregel (Abschnitt 6).
+
+**Stufe I5 (fester Rang mit neuer Auswahl, Bestätigung von D1).** Frage:
+Hält das D1-Ergebnis mit 5 Seeds und vollem Budget (3 Mio. Evaluierungen,
+ohne Kappung), auf den nicht rotierten Funktionen von I1/I2 und den
+rotierten von I3?
+
+- Iso mit `selection` $\in$ {`'deviation'`, `'kl'`}, `k_step='B'`, Rang 10
+  und 50, Intervall 1. Funktionen: die 6 aus I1 (Seeds 5, Rosenbrock 10) und
+  die 12 rotierten aus I3 (je 5 Seeds). $4 \times (35 + 60) = 380$ Läufe,
+  Stufe `I5` in `study_iso.py`.
+- Vergleich: CMA-ES und Bibliothek nicht rotiert aus Stufe A, rotiert aus I3
+  ($r=10$). Bibliothek $r=50$ rotiert fehlt bisher: 60 Läufe, Stufe `I5L`.
+- Iso mit Defaults („iso-top“) zum Vergleich aus I2 und I3.
+- Form B und Start $C_0=I$: Für $r=10$ hat $K$ vollen Rang, für $r=50$ spannt
+  $\hat U$ schon beim ersten Update ganz $\mathbb R^n$ auf (U10); die
+  Rotationsinvarianz ist also nicht betroffen.
+- Aufwand (geschätzt aus den Zeiten von I2 und I3 auf dem Ryzen): Iso
+  $r=10$ etwa 1,8 h Rechenzeit je Auswahl, $r=50$ 2–5,5 h je Auswahl (je
+  nachdem, wie viele Läufe das Budget ausschöpfen; ein solcher Lauf dauert
+  bei $r=50$ etwa 600 s); I5L etwa 6,5 h. Zusammen etwa 15–25 h
+  Rechenzeit, mit 5 Prozessen **etwa 3–5 h**. Auftrag:
+  `AUFTRAG_RYZEN.md`.
+- Auswertung danach (`analysis/analyze_I5.py`, noch zu schreiben):
+  Erfolgsquote, Median der Evaluierungen, ERT-Verhältnisse zu CMA-ES, zur
+  Bibliothek gleichen Rangs und zu iso-top; rotiert gegen nicht rotiert;
+  Zähler.
+
 Bibliotheks- und CMA-ES-Läufe, die es mit identischer Konfiguration
 (Label, Funktion, $n$, Seed, Callback-Setup) schon in
 `../parameter_study/csv_data/` gibt, dürfen übernommen statt neu gerechnet
@@ -502,8 +551,12 @@ Kennzeichnungen).
 
    **4b.** Stufe D (Abschnitt 4) auf dem Laptop: Aufwand schätzen, Okay
    abwarten, D1 und D2 rechnen. Bericht. Danach mit dem Nutzer entscheiden,
-   mit welcher Konfiguration I3/I4 laufen.
-5. Adaptive Rangwahl (2.4), I3 und I4. Bericht.
+   mit welcher Konfiguration I3/I4 laufen. (Erledigt 14.12.2026.)
+
+   **4c.** I5 auf dem Ryzen nach `AUFTRAG_RYZEN.md` (wann, entscheidet der
+   Nutzer), dann `analysis/analyze_I5.py` schreiben und auswerten. Bericht.
+5. Adaptive Rangwahl (2.4), I3 und I4. Bericht. (I3 erledigt; I4 erst mit
+   einer neuen Rangregel, Abschnitt 6.)
 6. `BERICHT_ISO.md`.
 
 ## 6. Offen, nicht in diesem Plan entscheiden
@@ -512,11 +565,20 @@ Entschieden am 10.12.2026 (Nutzer): $\psi_0$ bei `selection='deviation'` ist imm
 der Hintergrund (2.6); D1 enthält zusätzlich Ellipsoid mit Rang 50 und die
 Auswahl `'kl'` (Abschnitt 4).
 
+Entschieden am 14.12.2026 (Nutzer): nach Stufe D zuerst I5 (fester Rang mit
+neuer Auswahl, Abschnitt 4); I4 zurückgestellt.
+
 Offen:
 
-- Auswahl der Eigenpaare nach KL: jetzt Option `selection` in 2.6 a. Offen
-  bleibt, ob der K-Schritt kurze Richtungen außerhalb von $\hat U$ überhaupt
-  findet (D1, Überlapp mit $e_1$).
+- **Neue Rangregel für den adaptiven Rang** (vor I4). Keine der in D2
+  getesteten Statistiken wählt einen sinnvollen Rang. Ansätze: kurze und
+  lange Abweichungen gleich gewichten (z. B. $|\ln(\mu_j/\psi_0)|$ mit
+  einer Energieregel, die nicht von der größten Abweichung dominiert wird),
+  oder zählen wie logcount, aber mit einer strengeren Rauschschwelle, die
+  auf Random nicht wächst.
+- Auswahl der Eigenpaare nach KL: jetzt Option `selection` in 2.6 a. Ob der
+  K-Schritt kurze Richtungen findet: mit Form B ja (D1, Discus $r=10$,
+  Überlapp mit $e_1$ 1,00), mit Form A nicht.
 - Die Referenz $\psi_\text{alt}$ enthält gemittelte Masse früherer
   Kürzungen und kann zu hoch liegen. Beobachten; der $\psi$-Verlauf steht im
   Trace. Bei $r=n$ wird $\psi$ nicht nachgeführt (2.3, Schritt 6). Bleibt ein

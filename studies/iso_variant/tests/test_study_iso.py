@@ -10,16 +10,35 @@ from study_iso import ROTATIONS, build_tasks, rotation_of, task_key
 
 
 @pytest.mark.parametrize('stage, count', [('I1', 70), ('I2', 175),
-                                          ('D1', 47)])
+                                          ('D1', 47), ('I5', 380),
+                                          ('I5L', 60)])
 def test_task_counts(stage, count):
     tasks = build_tasks(stage)
     assert len(tasks) == count
 
 
-@pytest.mark.parametrize('stage', ['I1', 'I2', 'I3', 'I4', 'D1'])
+@pytest.mark.parametrize('stage', ['I1', 'I2', 'I3', 'I4', 'D1', 'I5', 'I5L'])
 def test_keys_are_unique(stage):
     keys = [task_key(t) for t in build_tasks(stage)]
     assert len(keys) == len(set(keys))
+
+
+def test_i5_options_and_references():
+    """I5 (fixed rank 10/50, new selection, K-step form B): options reach
+    the solver; no label collides with the default runs of I2/I3; I5L is
+    the library at rank 50 on the rotated functions."""
+    tasks = build_tasks('I5')
+    old = {task_key(t) for s in ('I2', 'I3') for t in build_tasks(s)}
+    for _, label, kw, _, _, _, _ in tasks:
+        assert kw['k_step'] == 'B' and kw['selection'] in ('deviation', 'kl')
+        assert kw['update_interval'] == 1
+        assert kw['low_rank_init_dimension'] in (10, 50)
+        assert 'maximum_iterations' not in kw
+    assert not {task_key(t) for t in tasks} & old
+    lib = build_tasks('I5L')
+    assert {t[4] for t in lib} == set(ROTATIONS)
+    assert all(t[2]['low_rank_init_dimension'] == 50 and
+               t[2].get('_solver') != 'dlr_iso' for t in lib)
 
 
 def test_d1_options_reach_the_solver_and_the_label():

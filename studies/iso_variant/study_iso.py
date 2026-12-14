@@ -150,6 +150,26 @@ def stageI4_configs():
     return cfgs
 
 
+# %% I5 fixed rank with the selection found in stage D (PLAN.md, section 4)
+
+RANKS_I5 = [10, 50]
+SELECTIONS_I5 = ('deviation', 'kl')
+
+
+def stageI5_configs():
+    """Iso with the new eigenpair selection and K-step form B, interval 1,
+    on the functions of I1/I2 and the rotated ones of I3 (380 runs)."""
+    f = SMOOTH + list(ROTATIONS)
+    return [iso('I5', f, r, interval=1, selection=s, k_step='B')
+            for r in RANKS_I5 for s in SELECTIONS_I5]
+
+
+def stageI5L_configs():
+    """Library DLR at rank 50 on the rotated functions, the missing
+    reference for I5 (I3 has the library only at full rank, 1 and 10)."""
+    return [dlr('I5L', list(ROTATIONS), 50, interval=1)]
+
+
 # %% Pilots (short, for the run time estimate)
 
 PILOT_ITERS = 20_000
@@ -226,6 +246,8 @@ STAGES = {'I1': (stageI1_configs, None),
           'I2': (stageI2_configs, None),
           'I3': (stageI3_configs, None),
           'I4': (stageI4_configs, None),
+          'I5': (stageI5_configs, None),
+          'I5L': (stageI5L_configs, None),
           'Ip': (stageIp_configs, 1),
           'I4p': (stageI4p_configs, 1),
           'D1': (stageD1_configs, 1),
