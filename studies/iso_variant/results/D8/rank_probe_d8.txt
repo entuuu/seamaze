@@ -1,0 +1,25 @@
+﻿# D8, start rank 10, selection and confirmation by |ln x|, tau = ln 5, 20000 iterations, options {'selection': 'deviation', 'rank_ref': 'background', 'k_step': 'B'} (selection patched)
+# rank: final / max / mean (mean = cost measure); r@1k, r@6k: rank after 1000 / 6000 generations; e1: largest overlap ||U^T e_1|| (Discus only)
+rule       function           s   gens    evals     f_end rank max  mean  r@1k r@6k      f@6k    e1
+D8-nw1000  Discus             0   5146    87482  9.64e-09    5  10   7.9    10    5  9.64e-09  1.00  17s FITNESS_BELOW_THRESH
+D8-nw1000  Random             0  20000   340000  2.63e-06    3  10   4.0    10    5  2.63e-06     -  52s MAX_ITER_REACHED
+D8-nw1000  Random             1  20000   340000  2.02e-06    2  10   3.8    10    5  2.91e-06     -  52s MAX_ITER_REACHED
+D8-nw1000  Random             2  20000   340000  4.53e-06    2  10   3.8    10    5  1.60e-05     -  51s MAX_ITER_REACHED
+D8-nw1000  Rotated Ellipsoid  0   5160    87720  9.64e-09    5  10   7.9    10    5  9.64e-09     -  17s FITNESS_BELOW_THRESH
+D8-nw1000  Sphere             0    707    12019  9.85e-09   10  10  10.0    10   10  9.85e-09     -  2s FITNESS_BELOW_THRESH
+D8-w1000   Discus             0   5185    88145  8.94e-09    5  10   7.9    10    5  8.94e-09  1.00  18s FITNESS_BELOW_THRESH
+D8-w1000   Ellipsoid          0  20000   340000  2.21e+02   30  30  17.6    10   12  6.52e+03     -  93s MAX_ITER_REACHED
+D8-w1000   Random             0  20000   340000  2.63e-06    3  10   3.9    10    5  2.63e-06     -  57s MAX_ITER_REACHED
+D8-w1000   Random             1  20000   340000  2.02e-06    3  10   4.3    10    5  2.91e-06     -  56s MAX_ITER_REACHED
+D8-w1000   Random             2  20000   340000  4.53e-06    3  10   4.1    10    5  1.60e-05     -  54s MAX_ITER_REACHED
+D8-w1000   Rosenbrock         0  20000   340000  2.87e+01    8  10   6.9    10    5  7.27e+01     -  71s MAX_ITER_REACHED
+D8-w1000   Rotated Ellipsoid  0   4746    80682  9.90e-09    6  10   8.1    10    6  9.90e-09     -  16s FITNESS_BELOW_THRESH
+D8-w1000   Sphere             0    710    12070  9.56e-09   10  10  10.0    10   10  9.56e-09     -  2s FITNESS_BELOW_THRESH
+D8-w1500   Discus             0   5117    86989  9.53e-09    7  10   8.8    10    7  9.53e-09  1.00  17s FITNESS_BELOW_THRESH
+D8-w1500   Ellipsoid          0  20000   340000  2.62e+02   32  32  18.4    10   12  6.58e+03     -  95s MAX_ITER_REACHED
+D8-w1500   Random             0  20000   340000  2.63e-06    4  10   5.5    10    7  2.63e-06     -  59s MAX_ITER_REACHED
+D8-w1500   Random             1  20000   340000  2.02e-06    4  10   5.5    10    7  2.91e-06     -  60s MAX_ITER_REACHED
+D8-w1500   Random             2  20000   340000  4.53e-06    4  10   5.5    10    7  1.60e-05     -  60s MAX_ITER_REACHED
+D8-w1500   Rosenbrock         0  20000   340000  2.98e+01    7  10   7.1    10    7  7.25e+01     -  73s MAX_ITER_REACHED
+D8-w1500   Rotated Ellipsoid  0   4949    84133  9.90e-09    7  10   8.8    10    7  9.90e-09     -  18s FITNESS_BELOW_THRESH
+D8-w1500   Sphere             0    710    12070  9.56e-09   10  10  10.0    10   10  9.56e-09     -  3s FITNESS_BELOW_THRESH
