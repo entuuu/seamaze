@@ -120,12 +120,18 @@ def option_codes(selection='largest', k_step='A', rank_ref='trace'):
 
 
 def iso_step(solver, basis, lam, psi, inputs, adaptive=False, streak=0,
-             psi_known=None, rotation_t=NO_ROTATION, **options):
+             psi_known=None, rotation_t=NO_ROTATION, rank_rule='energy',
+             augment='best', probe_tau=None, probe_wait=1000, probe_below=0,
+             **options):
     """Call the kernel _iso_bug_step like DLRCMAESIso.tell does (fixed rank
     unless adaptive). options: selection, k_step, rank_ref. rotation_t:
-    R^T of the rotation hook (random augmentation vectors)."""
+    R^T of the rotation hook (random augmentation vectors). rank_rule,
+    augment, probe_tau (default ln 5), probe_wait, probe_below: PLAN.md
+    2.7."""
     if psi_known is None:
         psi_known = basis.shape[1] < basis.shape[0]
+    if probe_tau is None:
+        probe_tau = iso.PROBE_TAU
     return iso._iso_bug_step(
         np.ascontiguousarray(basis), np.asarray(lam, float), float(psi),
         inputs['steps'], inputs['sorting'], solver._weights,
@@ -135,7 +141,9 @@ def iso_step(solver, basis, lam, psi, inputs, adaptive=False, streak=0,
         int(solver._low_rank_bootstrap_size),
         float(solver._low_rank_bootstrap_quantile), streak,
         inputs['update_switch'], np.ascontiguousarray(rotation_t),
-        *option_codes(**options), psi_known)
+        *option_codes(**options), psi_known,
+        iso.RANK_RULES.index(rank_rule), iso.AUGMENTS.index(augment),
+        float(probe_tau), int(probe_wait), int(probe_below))
 
 
 def rel_err(a, b):

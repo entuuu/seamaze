@@ -346,6 +346,39 @@ $C^{-1/2}\bar y$ wird in beiden Fällen mit der Formel aus 2.2 berechnet, nicht
 über $\bar z$: Gradientenschritte und Bound-Reparatur brechen $y=C^{1/2}z$.
 $\bar z$ dient nur als Kontrolle im Unit-Test.
 
+### 2.7 Probierregel für den adaptiven Rang (nach Stufe D, 14.12.2026)
+
+**Anlass** (D2–D4, Abschnitt 4): Iso hat außerhalb von $U$ kein Gedächtnis.
+Eine neue Richtung zeigt nach einer Generation keine messbare Struktur;
+jede Rangstatistik auf einer einzelnen Generation bleibt bei Rang 1. Die
+Regel muss Evidenz über viele Generationen sammeln: Richtungen werden
+ausprobiert, indem sie im Modell gehalten werden.
+
+**Regel** (Option `rank_rule='probe'`, Prototyp D8, `diagnostics/`):
+
+- $x_j = \mu_j/\psi_0$ für die Eigenwerte $\mu_j$ von $\hat M$. Behalten
+  werden die $r$ Paare mit größtem $|\ln x_j|$ (`selection='logdev'`; das
+  gleiche Maß wie die Bestätigung, sonst verdrängen lange Richtungen
+  bestätigte kurze, D7).
+- Bestätigt: behaltene Paare mit $|\ln x_j| > \tau$ (`probe_tau`, Default
+  $\ln 5$). Vorschlag = bestätigte + 1 (die Probierrichtung).
+- Ein kleinerer Vorschlag wird erst weitergegeben, wenn er `probe_wait`
+  Generationen am Stück unter dem Rang lag (Default 1000, etwa der
+  Lernhorizont $1/c_\mu \approx 1470$); der Zähler (`_probe_below`) beginnt
+  nach jedem Schrumpfen neu. Danach die Hysterese der Bibliothek (5 hoch,
+  2 runter). Kein Bootstrap; `rank_ref` wirkt nicht.
+- `augment='worst'`: ein Kandidat mehr, die Schritt-Kandidaten abwechselnd
+  aus den schlechtesten und besten Schritten (schlechteste zuerst).
+- Startrang 10 (`low_rank_init_dimension`, in der Studienkonfiguration):
+  Von Rang 1 aus findet die Regel die kurze Discus-Richtung nicht, der
+  Kandidatenraum ist zu klein (D5b).
+- Empfohlene Kombination: `rank_rule='probe'`, `selection='logdev'`,
+  `k_step='B'`, `augment='worst'`, Startrang 10.
+
+Drehunabhängig, weil nur $x_j$ eingeht. Grenzen: feste Schwelle $\tau$
+(Random driftet bis $x\approx4{,}4$, Rotated Ellipsoid braucht Richtungen um
+$x\approx5$); Startrang 10 nur bei $n=100$ geprüft. Tests: U13, U7, U8.
+
 ## 3. Umsetzung
 
 Ordnerstruktur (alles unter `studies/iso_variant/`):
@@ -420,6 +453,7 @@ $n$ klein (8–50), alle gegen dichte Referenzrechnungen.
 | U10 `k_step` | Form B gegen dichtes $(C^+-\psi_0I)U$ und gegen den Bibliotheks-K-Schritt mit $\psi I$, $s=\lambda-\psi$; $\hat M$ und $\hat U^\top L\hat U$ (2.3); Test mit 500 Wiederholungen aus 2.6 b; Start $C_0=I$ mit $n=100$, $r=30$ | $\le10^{-12}$; Überlappe und Rangdefizit protokollieren |
 | U11 `rank_ref` | $C^+-\psi_0I$ dicht: Rang höchstens $r+1+\lambda$; Signal und Bootstrap-Schwelle gegen dichte Rechnung mit $\psi_0$ | $\le10^{-12}$ |
 | U12 `sampling` | $y$ gegen dichtes $C^{1/2}z$ bei gleichem $z$; ohne Gradient und Schranken $C^{-1/2}\bar y=\bar z$; Hook nur auf $z$ | $\le10^{-12}$ |
+| U13 Probierregel (2.7) | Regel in Einzelschritten gegen dichte Rechnung (Wachsen, Halten, Warten, Schrumpfen mit Neustart des Zählers); `'logdev'` gegen dicht; Reihenfolge der Kandidaten bei `augment='worst'`; Generator gegen Prototyp D8, gleicher Seed, ohne JIT | Zustände exakt; $\le10^{-12}$; Prototyp bitgleich |
 
 **Ergebnis U6** `[numerical]`: Bei kurzen Richtungen ($\lambda_j$ bis
 $10^{-12}$, $\psi=1$) nahe vollem Rang ist auch die robuste Spurformel ungenau:
@@ -512,6 +546,16 @@ Vor dem Start den Aufwand schätzen, berichten und auf Okay warten.
   wird in jedem Update in $\psi$ gemittelt); die Bibliothek hat es in ihrer
   Diagonale. Eine Rangregel für Iso muss Evidenz über viele Generationen
   sammeln.
+- D5–D8 (Probierregel, `diagnostics/rank_probe_*.py`, `results/D5/` bis
+  `results/D8/`; ein Seed, Random drei): Ab Rang 1 löst die Regel Rotated
+  Ellipsoid (320k), nicht aber Discus (D5). Zusätze aus D6 helfen kaum. D7
+  (Startrang 10) hatte einen Fehler (Wartezähler nicht zurückgesetzt) und
+  einen Maßwiderspruch (Auswahl nach $|x-1|$, Bestätigung nach $|\ln x|$);
+  behoben in D5b–D7b. D8 (Startrang 10, Wartezeit 1000, schlechteste
+  Schritte, $\tau=\ln 5$): Discus 88k, Rotated Ellipsoid 81k (fester Rang
+  10: 88k/80k; Bibliothek adaptiv auf Rotated Ellipsoid 318k), Random
+  mittlerer Rang etwa 4, Sphere bleibt bei Rang 10 (gelöst nach 700
+  Generationen). Eingebaut als Abschnitt 2.7.
 
 Entscheidung (Nutzer, 14.12.2026): zuerst I5, I4 zurückgestellt bis zu einer
 neuen Rangregel (Abschnitt 6). Ein adaptiver Rang ist **unverzichtbar**

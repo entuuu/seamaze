@@ -115,7 +115,8 @@ def test_kernel_against_dense(n, r, h, neg_scale):
         assert (w[w < 0] / solver._weights.ravel()[w < 0] < 1.0).any()
 
     (u_new, lam_new, psi_new, r_new, _, n_nonpos, n_clamped, _,
-     trace_robust, trace_diff) = iso_step(solver, basis, lam, psi, inputs)
+     trace_robust, trace_diff, *_) = iso_step(solver, basis, lam, psi,
+                                              inputs)
 
     assert r_new == r
     assert n_nonpos == 0 and n_clamped == 0

@@ -41,7 +41,8 @@ CONFIGS = {
                             rotation=haar_rotation(N, 5)),
     }
 EXPLICIT = dict(selection='largest', k_step='A', rank_ref='trace',
-                sampling='two')
+                sampling='two', rank_rule='energy', augment='best',
+                probe_tau=iso.PROBE_TAU, probe_wait=1000)
 
 
 @pytest.fixture(scope='module')

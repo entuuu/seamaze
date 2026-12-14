@@ -59,7 +59,8 @@ def test_near_full_rank_protocol():
                 assert np.array_equal(w, solver._weights.ravel())
 
                 (u_new, lam_new, psi_new, _, _, n_nonpos, n_clamped, _,
-                 robust, diff) = iso_step(solver, basis, lam, psi, inputs)
+                 robust, diff, *_) = iso_step(solver, basis, lam, psi,
+                                              inputs)
 
                 ref_args = (
                     u_new, basis, lam, psi,

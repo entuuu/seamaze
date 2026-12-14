@@ -245,6 +245,86 @@ def probe_u11():
     return res
 
 
+def probe_u13aug():
+    """augment (PLAN.md 2.7): columns of the augmentation matrix (input of
+    the second qr call) against the expected candidates, projected onto
+    the complement of the K-step basis Q: path, then the steps in the order
+    best, 2nd best, ... ('best') or worst, best, 2nd worst, ... ('worst')."""
+    res = {}
+    n, r = 20, 3
+    rng = np.random.default_rng(50_000)
+    solver = make_iso(n, r)
+    basis, lam, psi = random_state(n, r, rng, (0.1, 10.0), 1.0)
+    inputs = update_inputs(solver, basis, lam, psi, rng)
+    ys = inputs['steps'][inputs['sorting']]
+    order = {'best': [ys[0], ys[1]],
+             'worst': [ys[-1], ys[0], ys[-2]]}
+    for augment, cand in order.items():
+        with Recorder(iso, 'qr') as q:
+            iso_step(solver, basis, lam, psi, inputs, augment=augment)
+        qk = q.calls[0]['result'][0]
+        aug = q.calls[1]['args'][0]
+        expected = [inputs['path_cov']] + cand
+        errs = []
+        for j, v in enumerate(expected):
+            v = v - qk @ (qk.T @ v)
+            errs.append(rel_err(aug[:, j], v))
+        res[augment] = dict(columns=int(aug.shape[1]), err=max(errs))
+    return res
+
+
+def probe_u13proto():
+    """The probe rule in the generator (rank_rule='probe',
+    selection='logdev', augment='worst') against the prototype of stage D8
+    (hook in the statistic block, selection and candidate order patched as
+    text), same seed, run on Rotated Ellipsoid n = 30. Both run as numpy
+    code here, so the runs must be bitwise equal. A small tau and wait
+    make the rank move within the run."""
+    sys.path.insert(0, str(HERE.parent / 'diagnostics'))
+    import types
+    import rank_probe_d6 as d6
+    import rank_probe_fixed as fx
+    from run_helpers import run_history
+    from seamaze.benchmarks import RotatedEllipsoid
+
+    tau, wait, n, iters = float(np.log(1.5)), 30, 30, 1500
+    proto = types.ModuleType('proto')
+    exec(compile(fx.SRC_WORST, 'proto', 'exec'), proto.__dict__)
+    proto._CAND = d6.worst_first
+    state = dict(below=0, last_rank=None)
+
+    def hook(ev, V, M, Y, w, cmu, psi, fl, p, c1, rank):
+        logx = np.abs(np.log(np.maximum(ev, fl) / psi))
+        kept = np.argsort(-logx)[:rank]
+        confirmed = int((logx[kept] > tau).sum())
+        wanted = confirmed + 1
+        if state['last_rank'] is not None and rank < state['last_rank']:
+            state['below'] = 0
+        state['below'] = state['below'] + 1 if wanted < rank else 0
+        proposal = (rank if wanted < rank and state['below'] < wait
+                    else wanted)
+        state['last_rank'] = rank
+        return np.ones(proposal), 0.
+
+    proto._HOOK = hook
+    common = dict(low_rank_init_dimension=5, update_interval=1,
+                  rank_ref='background', k_step='B',
+                  maximum_iterations=iters)
+    x0 = np.random.default_rng(10_000).uniform(-5.0, 5.0, n)
+    f = RotatedEllipsoid(n).__call__
+    s_a, h_a = run_history(proto.DLRCMAESIso, f, x0, seed=3,
+                           selection='deviation', **common)
+    s_b, h_b = run_history(iso.DLRCMAESIso, f, x0, seed=3,
+                           selection='logdev', rank_rule='probe',
+                           augment='worst', probe_tau=tau, probe_wait=wait,
+                           **common)
+    return dict(equal=bool(np.array_equal(h_a, h_b)),
+                same_basis=bool(np.array_equal(s_a._basis, s_b._basis)),
+                ranks=sorted({int(x) for x in h_b[:, 2]}),
+                rows=int(h_b.shape[0]))
+
+
 if __name__ == '__main__':
-    probe = {'u10': probe_u10, 'u11': probe_u11}[sys.argv[1]]
+    probe = {'u10': probe_u10, 'u11': probe_u11, 'u13aug': probe_u13aug,
+             'u13proto': probe_u13proto}[sys.argv[1]]
     print(json.dumps(probe()))

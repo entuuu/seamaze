@@ -69,11 +69,14 @@ def _check_rotation(rotation, dim):
     return ascontiguousarray(rotation), ascontiguousarray(rotation.T)
 
 
-# Options of the variant (PLAN.md 2.6), index = code in the kernels
-SELECTIONS = ('largest', 'deviation', 'kl')
+# Options of the variant (PLAN.md 2.6, 2.7), index = code in the kernels
+SELECTIONS = ('largest', 'deviation', 'kl', 'logdev')
 K_STEPS = ('A', 'B')
 RANK_REFS = ('trace', 'background')
 SAMPLINGS = ('two', 'one')
+RANK_RULES = ('energy', 'probe')
+AUGMENTS = ('best', 'worst')
+PROBE_TAU = 1.6094379124341003     # ln 5
 
 
 # %% Class definition
@@ -217,7 +220,11 @@ class DLRCMAESIso:
             selection='largest',
             k_step='A',
             rank_ref='trace',
-            sampling='two'):
+            sampling='two',
+            rank_rule='energy',
+            augment='best',
+            probe_tau=PROBE_TAU,
+            probe_wait=1000):
 
         # Initialize the logger
         self.logger = Logging('DLR-CMA-ES-Iso', min_log_level)
@@ -236,19 +243,38 @@ class DLRCMAESIso:
             # Initialize the RNG with control seed
             self._rng = default_rng(int(random_state))
 
-        # Variant (iso_variant): options (PLAN.md 2.6)
+        # Variant (iso_variant): options (PLAN.md 2.6, 2.7)
         for name, value, allowed in (
                 ('selection', selection, SELECTIONS),
                 ('k_step', k_step, K_STEPS),
                 ('rank_ref', rank_ref, RANK_REFS),
-                ('sampling', sampling, SAMPLINGS)):
+                ('sampling', sampling, SAMPLINGS),
+                ('rank_rule', rank_rule, RANK_RULES),
+                ('augment', augment, AUGMENTS)):
             if value not in allowed:
                 raise ValueError(
                     f'{name} must be one of {allowed}, got {value!r}')
+        try:
+            tau_ok = float(probe_tau) > 0.0
+        except (TypeError, ValueError):
+            tau_ok = False
+        if not tau_ok:
+            raise ValueError(f'probe_tau must be > 0, got {probe_tau!r}')
+        try:
+            wait_ok = int(probe_wait) == probe_wait and probe_wait >= 0
+        except (TypeError, ValueError):
+            wait_ok = False
+        if not wait_ok:
+            raise ValueError(
+                f'probe_wait must be an integer >= 0, got {probe_wait!r}')
         self._selection = SELECTIONS.index(selection)
         self._k_step = K_STEPS.index(k_step)
         self._rank_ref = RANK_REFS.index(rank_ref)
         self._sampling = sampling
+        self._rank_rule = RANK_RULES.index(rank_rule)
+        self._augment = AUGMENTS.index(augment)
+        self._probe_tau = float(probe_tau)
+        self._probe_wait = int(probe_wait)
 
         # Variant (iso_variant): optional rotation hook, all
         # n-dimensional random vectors are multiplied by R^T
@@ -421,6 +447,10 @@ class DLRCMAESIso:
 
         # Variant (iso_variant): psi is a remainder (not at start r = n)
         self._psi_known = self.rank < self._number_of_variables
+
+        # Variant (iso_variant): generations in a row with a probe-rule
+        # proposal below the rank (PLAN.md 2.7)
+        self._probe_below = 0
 
         # Variant (iso_variant): diagnostics (PLAN.md 2.3, steps 4, 6)
         self._count_nonpos_eig = 0
@@ -746,7 +776,7 @@ class DLRCMAESIso:
 
             # Variant (iso_variant): update with isotropic remainder
             (basis_new, lam_new, psi_new, rank_new, streak, n_nonpos,
-             n_clamped, n_reorth, trace_robust, trace_diff
+             n_clamped, n_reorth, trace_robust, trace_diff, probe_below
              ) = _iso_bug_step(
                 self._basis,
                 self._lam,
@@ -769,7 +799,12 @@ class DLRCMAESIso:
                 self._selection,
                 self._k_step,
                 self._rank_ref,
-                self._psi_known
+                self._psi_known,
+                self._rank_rule,
+                self._augment,
+                self._probe_tau,
+                self._probe_wait,
+                self._probe_below
                 )
 
             # Save the covariance state variables
@@ -778,6 +813,7 @@ class DLRCMAESIso:
             self._psi_iso = psi_new
             self.rank = rank_new
             self._streak = streak
+            self._probe_below = probe_below
             if rank_new < self._number_of_variables:
                 self._psi_known = True
 
@@ -1296,7 +1332,8 @@ def _iso_noise_threshold(steps_aug, weights_sorted, lr_rank_mu, psi_ref,
         f8,             # floor
         i8,             # dim
         i8,             # rank_new
-        i8              # selection (0: largest, 1: deviation, 2: kl)
+        i8              # selection (0: largest, 1: deviation, 2: kl,
+                        #   3: logdev)
         ),
     fastmath=False
     )
@@ -1316,6 +1353,14 @@ def _iso_select(evals, psi_zero, trace_total, floor, dim, rank_new,
     if selection == 1:
 
         deviation = nabs(evals / psi_zero - 1.0)
+
+        return sort(argsort(-deviation)[:rank_new])
+
+    # Check if the largest log-deviations are kept (same measure as the
+    # confirmation of the probe rule, PLAN.md 2.7)
+    if selection == 3:
+
+        deviation = nabs(log(maximum(evals, floor) / psi_zero))
 
         return sort(argsort(-deviation)[:rank_new])
 
@@ -1353,10 +1398,10 @@ def _iso_select(evals, psi_zero, trace_total, floor, dim, rank_new,
 
 
 @njit(
-    types.Tuple((f8_2d, f8_1d, f8, i8, i8, i8, i8, i8, f8, f8))(
+    types.Tuple((f8_2d, f8_1d, f8, i8, i8, i8, i8, i8, f8, f8, i8))(
         # Return: Tuple(basis_new, lam_new, psi_new, rank_new, streak,
         #   count_nonpos_eig, count_psi_clamped, count_reorth,
-        #   trace_perp_robust, trace_perp_diff)
+        #   trace_perp_robust, trace_perp_diff, probe_below)
         f8_2d,          # basis
         f8_1d,          # lam
         f8,             # psi
@@ -1375,10 +1420,16 @@ def _iso_select(evals, psi_zero, trace_total, floor, dim, rank_new,
         i8,             # streak
         f8,             # update_switch
         f8_2d,          # rotation_t
-        i8,             # selection (0: largest, 1: deviation, 2: kl)
+        i8,             # selection (0: largest, 1: deviation, 2: kl,
+                        #   3: logdev)
         i8,             # k_step (0: A, 1: B)
         i8,             # rank_ref (0: trace, 1: background)
-        bo              # psi_known
+        bo,             # psi_known
+        i8,             # rank_rule (0: energy, 1: probe)
+        i8,             # augment (0: best, 1: worst)
+        f8,             # probe_tau
+        i8,             # probe_wait
+        i8              # probe_below
         ),
     fastmath=True
     )
@@ -1387,7 +1438,8 @@ def _iso_bug_step(
     lr_rank_mu, low_rank_max_dimension, low_rank_is_adaptive,
     low_rank_energy_tolerance, low_rank_bootstrap_size,
     low_rank_bootstrap_quantile, streak, update_switch, rotation_t,
-    selection, k_step, rank_ref, psi_known):
+    selection, k_step, rank_ref, psi_known, rank_rule, augment, probe_tau,
+    probe_wait, probe_below):
     """Perform a BUG step for C = U diag(lam) U^T + psi P_perp (PLAN.md 2.3).
     The rank selection arguments are used for low_rank_is_adaptive only.
     """
@@ -1404,6 +1456,9 @@ def _iso_bug_step(
 
     # Determine the maximum rank and the augmentation size
     max_rank = min(2 * rank, dim)
+    if augment == 1:
+        # One candidate more for the worst steps (PLAN.md 2.7)
+        max_rank = min(2 * rank + 1, dim)
     aug_size = max_rank - rank
 
     # Copy and flatten the weights
@@ -1497,6 +1552,16 @@ def _iso_bug_step(
 
                 # Get the mutation step
                 candidate = steps_sorted[index - 1]
+
+                # Variant: worst and best steps alternately, worst first
+                # (augment='worst', PLAN.md 2.7)
+                if augment == 1:
+                    step_index = index - 1
+                    if step_index % 2 == 0:
+                        candidate = steps_sorted[
+                            n_steps - 1 - step_index // 2]
+                    else:
+                        candidate = steps_sorted[step_index // 2]
 
             else:
 
@@ -1624,24 +1689,50 @@ def _iso_bug_step(
         # Keep the reference positive
         psi_ref = max(psi_ref, floor)
 
-        # Signal spectrum: relative deviation from the remainder
-        sigma_dev = sort(nabs(evals / psi_ref - 1.0))[::-1]
+        # Check if the probe rule proposes the rank (PLAN.md 2.7)
+        if rank_rule == 1:
 
-        # Noise threshold from the bootstrap
-        noise_threshold = _iso_noise_threshold(
-            steps_aug, weights_sorted, lr_rank_mu, psi_ref,
-            low_rank_bootstrap_size, low_rank_bootstrap_quantile
-            )
+            # Confirmed directions: among the rank pairs with the largest
+            # |ln x|, x = mu / psi_0, those with |ln x| > probe_tau
+            log_dev = nabs(log(maximum(evals, floor) / psi_zero))
+            kept = argsort(-log_dev)[:rank]
+            n_confirmed = 0
+            for index in kept:
+                if log_dev[index] > probe_tau:
+                    n_confirmed += 1
 
-        # Apply a soft filter to the signal spectrum
-        signal_spectrum = maximum(sigma_dev - noise_threshold, 0.0)
+            # Proposal: confirmed directions plus one probe; a smaller
+            # proposal is passed on only after probe_wait generations below
+            rank_wanted = n_confirmed + 1
+            if rank_wanted < rank:
+                probe_below += 1
+            else:
+                probe_below = 0
+            if rank_wanted < rank and probe_below < probe_wait:
+                rank_energy = rank
+            else:
+                rank_energy = rank_wanted
 
-        # Select the rank from the relative spectral energy
-        rank_energy = _energy_rank_selection(
-            eigenvalues=signal_spectrum,
-            energy_fraction=1.0-low_rank_energy_tolerance,
-            min_rank=1
-            )
+        else:
+
+            # Signal spectrum: relative deviation from the remainder
+            sigma_dev = sort(nabs(evals / psi_ref - 1.0))[::-1]
+
+            # Noise threshold from the bootstrap
+            noise_threshold = _iso_noise_threshold(
+                steps_aug, weights_sorted, lr_rank_mu, psi_ref,
+                low_rank_bootstrap_size, low_rank_bootstrap_quantile
+                )
+
+            # Apply a soft filter to the signal spectrum
+            signal_spectrum = maximum(sigma_dev - noise_threshold, 0.0)
+
+            # Select the rank from the relative spectral energy
+            rank_energy = _energy_rank_selection(
+                eigenvalues=signal_spectrum,
+                energy_fraction=1.0-low_rank_energy_tolerance,
+                min_rank=1
+                )
 
         # Restrict the proposed rank to the available dimensions
         rank_energy = min(rank_energy, low_rank_max_dimension, dim)
@@ -1712,6 +1803,10 @@ def _iso_bug_step(
 
         # Update the rank
         rank_new = max(1, min(rank + rank_delta, low_rank_max_dimension, dim))
+
+        # Probe rule: the wait restarts after every shrink
+        if rank_new < rank:
+            probe_below = 0
 
     else:
 
@@ -1788,4 +1883,4 @@ def _iso_bug_step(
 
     return (basis_new, lam_new, psi_new, rank_new, streak, count_nonpos_eig,
             count_psi_clamped, count_reorth, trace_perp_robust,
-            trace_perp_diff)
+            trace_perp_diff, probe_below)

@@ -167,6 +167,23 @@ def test_iso_adaptive_options_are_rotation_invariant(benchmark, option):
     assert_rotated_state(s_a, s_b, HAAR)
 
 
+PROBE = dict(rank_rule='probe', selection='logdev', augment='worst',
+             k_step='B', rank_ref='background', low_rank_init_dimension=5,
+             probe_tau=float(np.log(1.5)), probe_wait=30)
+
+
+@by_name
+def test_iso_probe_rule_is_rotation_invariant(benchmark):
+    """Probe rule (PLAN.md 2.7), start rank 5; small tau and wait so that
+    the rank moves within the 300 iterations."""
+    diff, s_a, s_b = compare('iso probe rule (start 5, tau ln 1.5, wait 30)'
+                             ', Haar', iso.DLRCMAESIso, benchmark, HAAR,
+                             **PROBE)
+    assert s_a.rank == s_b.rank
+    assert diff <= TOL
+    assert_rotated_state(s_a, s_b, HAAR)
+
+
 SAMPLING_ONE = {'r=1': fixed(1), 'r=5': fixed(5), f'r={N}': fixed(N),
                 'adaptive': {}}
 

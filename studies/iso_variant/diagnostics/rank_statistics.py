@@ -39,12 +39,25 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 import study_iso, study
 study.wall_cap = lambda n: 240.0
 
-src = (T / 'variants' / 'dlr_variant_iso.py').read_text(encoding='utf-8')
-a = '        # Signal spectrum: relative deviation from the remainder\n'
-b = '        # Apply a soft filter to the signal spectrum\n'
-assert src.count(a) == 1 and src.count(b) == 1
-src = (src[:src.index(a)] + '        sigma_dev, noise_threshold = _HOOK(evals, evecs, m_hat, steps_aug, weights_sorted, lr_rank_mu, psi_ref, floor)\n'
-       + src[src.index(b):])
+def hook_source(call):
+    """The generated variant with the statistic block (signal spectrum and
+    noise threshold of the default rank rule 'energy') replaced by the line
+    `call`, indented like the block (the block sits inside a branch since
+    the probe rule, PLAN.md 2.7)."""
+    text = (T / 'variants' / 'dlr_variant_iso.py').read_text(encoding='utf-8')
+    a = '# Signal spectrum: relative deviation from the remainder\n'
+    b = '# Apply a soft filter to the signal spectrum\n'
+    assert text.count(a) == 1 and text.count(b) == 1
+    i, j = text.index(a), text.index(b)
+    start = text.rindex('\n', 0, i) + 1
+    end = text.rindex('\n', 0, j) + 1
+    indent = text[start:i]
+    assert not indent.strip() and indent == text[end:j]
+    return text[:start] + indent + call + '\n' + text[end:]
+
+
+src = hook_source('sigma_dev, noise_threshold = _HOOK(evals, evecs, m_hat, '
+                  'steps_aug, weights_sorted, lr_rank_mu, psi_ref, floor)')
 
 KL_CLAMPED = [0]   # bootstrap values x <= 0 of the kl statistic (per run)
 

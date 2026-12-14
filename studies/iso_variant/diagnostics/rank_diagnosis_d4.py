@@ -49,15 +49,12 @@ FUNCTIONS = ['Random', 'Sphere', 'Discus', 'Ellipsoid', 'Rotated Ellipsoid',
              'Rosenbrock']
 SIZE, QUANTILE = 32, 0.95
 
-src = (T / 'variants' / 'dlr_variant_iso.py').read_text(encoding='utf-8')
-a = '        # Signal spectrum: relative deviation from the remainder\n'
-b = '        # Apply a soft filter to the signal spectrum\n'
-assert src.count(a) == 1 and src.count(b) == 1
-src = (src[:src.index(a)]
-       + '        sigma_dev, noise_threshold = _HOOK(evals, evecs, m_hat, '
-         'steps_aug, weights_sorted, lr_rank_mu, psi_ref, floor, path_aug, '
-         'lr_rank_one, rank)\n'
-       + src[src.index(b):])
+sys.path.insert(0, str(T / 'diagnostics'))
+from rank_statistics import hook_source  # noqa: E402
+
+src = hook_source('sigma_dev, noise_threshold = _HOOK(evals, evecs, m_hat, '
+                  'steps_aug, weights_sorted, lr_rank_mu, psi_ref, floor, '
+                  'path_aug, lr_rank_one, rank)')
 
 
 def bootstrap(steps_aug, w, cmu, path_aug, c1, psi, offdiag):
