@@ -17,6 +17,8 @@ from run_study import keep_awake, load_done  # ../parameter_study
 
 import csv
 from concurrent.futures import ProcessPoolExecutor, as_completed
+
+import numpy as np
 from pathlib import Path
 from time import perf_counter
 
@@ -25,9 +27,12 @@ CSV = HERE / 'csv_data' / 'results'
 
 TRACE_EVERY = 10
 TRACE_SEEDS = {0}
-TRACE_STAGES = {'I1', 'I2', 'I3', 'I4', 'Ip', 'I4p'}
+TRACE_STAGES = {'I1', 'I2', 'I3', 'I4', 'Ip', 'I4p', 'D1'}
+# overlap_e1 = ||U^T e_1|| (the short direction of Discus; for other
+# functions without meaning), n_short = number of kept eigenvalues lam < psi
 TRACE_COLS = ('iteration', 'evals', 'f_best', 'sigma', 'rank', 'interval',
-              'lam_max', 'lam_min', 'psi', 'cond', 'wall')
+              'lam_max', 'lam_min', 'psi', 'cond', 'overlap_e1', 'n_short',
+              'wall')
 
 # Columns of a run_single row (a crashed run gets the same ones)
 ROW_KEYS = ('group', 'label', 'function', 'n', 'seed', 'pop', 's0', 'sigma0',
@@ -50,6 +55,16 @@ def spectrum(solver):
     if lam.size < solver._number_of_variables:
         return top, low, psi, max(top, psi) / min(low, psi)
     return top, low, psi, top / low
+
+
+def short_directions(solver):
+    """(||U^T e_1||, number of lam_j < psi) of the iso variant, else NaN."""
+    lam = getattr(solver, '_lam', None)
+    if lam is None:
+        return NAN, NAN
+    n_short = (int((lam < solver._psi_iso).sum())
+               if lam.size < solver._number_of_variables else NAN)
+    return float(np.linalg.norm(solver._basis[0])), n_short
 
 
 class Recorder:
@@ -83,7 +98,8 @@ class Recorder:
                 s._opt_iter, s._opt_iter * s._pop_size,
                 float(s._result['optimal_value']), float(s._sigma),
                 getattr(s, 'rank', s._number_of_variables),
-                s._update_interval, *spec, perf_counter() - self.t0))
+                s._update_interval, *spec, *short_directions(s),
+                perf_counter() - self.t0))
 
     def columns(self):
         s = self.solver

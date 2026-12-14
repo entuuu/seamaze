@@ -9,16 +9,45 @@ from study import FUNCTIONS
 from study_iso import ROTATIONS, build_tasks, rotation_of, task_key
 
 
-@pytest.mark.parametrize('stage, count', [('I1', 70), ('I2', 175)])
+@pytest.mark.parametrize('stage, count', [('I1', 70), ('I2', 175),
+                                          ('D1', 47)])
 def test_task_counts(stage, count):
     tasks = build_tasks(stage)
     assert len(tasks) == count
 
 
-@pytest.mark.parametrize('stage', ['I1', 'I2', 'I3', 'I4'])
+@pytest.mark.parametrize('stage', ['I1', 'I2', 'I3', 'I4', 'D1'])
 def test_keys_are_unique(stage):
     keys = [task_key(t) for t in build_tasks(stage)]
     assert len(keys) == len(set(keys))
+
+
+def test_d1_options_reach_the_solver_and_the_label():
+    """Diagnosis D1 (fixed rank, all selections and K-step forms): the
+    default runs keep the pilot label, the others carry their options."""
+    tasks = build_tasks('D1')
+    pilot = {task_key(t) for t in build_tasks('Ip')}
+    combos = set()
+    for _, label, kw, _, fname, _, _ in tasks:
+        sel, k = kw.get('selection', 'largest'), kw.get('k_step', 'A')
+        combos.add((fname, kw['low_rank_init_dimension'], sel, k))
+        assert ('sel=' in label) == (sel != 'largest')
+        assert ('K=' in label) == (k != 'A')
+        assert kw['maximum_iterations'] == 20_000
+        assert kw['update_interval'] == 1
+    # 9 (function, rank) cases x 6 option pairs, minus 7 taken from the pilot
+    assert len(combos) == 47
+    default = [t for t in tasks if 'sel=' not in t[1] and 'K=' not in t[1]]
+    assert {t[4] for t in default} == {'Discus'}
+    assert all(task_key(t) in pilot for t in default)
+    for fname, ranks in study_iso.D1_RANKS.items():
+        for r in ranks:
+            if fname == 'Discus':
+                continue
+            label = study_iso._capped(
+                study_iso.iso('D1', [fname], r, interval=1),
+                study_iso.PILOT_ITERS)[1]
+            assert f'{label}|{fname}|100|0' in pilot
 
 
 @pytest.mark.parametrize('name', ROTATIONS)

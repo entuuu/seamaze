@@ -47,10 +47,24 @@ def _solver_class(name):
 study._solver_class = _solver_class
 
 
-def iso(group, funcs, rank, interval=None, lam=LAM0, s0=S0_DEFAULT, n=NDIM):
+# Options of the variant (PLAN.md 2.6): default and short label text
+OPTION_DEFAULTS = {'selection': 'largest', 'k_step': 'A',
+                   'rank_ref': 'trace', 'sampling': 'two'}
+OPTION_LABELS = {'selection': 'sel', 'k_step': 'K', 'rank_ref': 'ref',
+                 'sampling': 'z'}
+
+
+def iso(group, funcs, rank, interval=None, lam=LAM0, s0=S0_DEFAULT, n=NDIM,
+        **options):
     """DLR-CMA-ES with isotropic remainder. rank: 'adaptive', 'full' or an
-    int. interval=None: rank-dependent default as in the library."""
-    kw = {'_solver': 'dlr_iso', 'number_of_individuals': lam}
+    int. interval=None: rank-dependent default as in the library.
+    options: selection, k_step, rank_ref, sampling (PLAN.md 2.6); only
+    values other than the default are passed and appended to the label,
+    so the labels of the default runs (I1, I2, Ip) stay unchanged."""
+    unknown = set(options) - set(OPTION_DEFAULTS)
+    assert not unknown, unknown
+    options = {k: v for k, v in options.items() if v != OPTION_DEFAULTS[k]}
+    kw = {'_solver': 'dlr_iso', 'number_of_individuals': lam, **options}
     if rank == 'adaptive':
         kw['low_rank_energy_tolerance'] = TOL_DEFAULT
         rank_txt, tol = 'adaptive', TOL_DEFAULT
@@ -61,8 +75,11 @@ def iso(group, funcs, rank, interval=None, lam=LAM0, s0=S0_DEFAULT, n=NDIM):
         rank_txt, tol = ('full' if rank == 'full' else f'r={r}'), None
     if interval is not None:
         kw['update_interval'] = interval
-    return (group, make_label('DLR-Iso', lam, s0, interval, rank_txt, tol),
-            kw, s0, funcs)
+    label = make_label('DLR-Iso', lam, s0, interval, rank_txt, tol)
+    for key in OPTION_DEFAULTS:            # fixed order
+        if key in options:
+            label += f' | {OPTION_LABELS[key]}={options[key]}'
+    return (group, label, kw, s0, funcs)
 
 
 # %% I1 full rank, I2 fixed rank
@@ -156,6 +173,34 @@ def stageI4p_configs():
     return [_capped(iso('I4p', SMOOTH, 'adaptive', interval=1), PILOT_ITERS)]
 
 
+# %% Stage D, diagnosis before I3/I4 (PLAN.md, section 4)
+
+# D1: fixed rank, every combination of eigenpair selection and K-step form,
+# seed 0, interval 1, at most PILOT_ITERS iterations as in the pilot
+D1_RANKS = {'Discus': (1, 10), 'Ellipsoid': (1, 10, 50),
+            'Bent-Cigar': (1, 10), 'Rotated Ellipsoid': (1, 10)}
+D1_SELECTIONS = ('largest', 'deviation', 'kl')
+D1_K_STEPS = ('A', 'B')
+
+
+def stageD1_configs():
+    """54 combinations. The 7 default ones (largest, A) outside Discus are
+    the pilot runs of stage Ip (same label, same code by test U8) and are
+    read from there by the analysis; Discus runs again because its trace
+    needs the new overlap column (overlap_e1)."""
+    cfgs = []
+    for fname, ranks in D1_RANKS.items():
+        for r in ranks:
+            for sel in D1_SELECTIONS:
+                for k in D1_K_STEPS:
+                    if (sel, k) == ('largest', 'A') and fname != 'Discus':
+                        continue
+                    cfgs.append(_capped(
+                        iso('D1', [fname], r, interval=1, selection=sel,
+                            k_step=k), PILOT_ITERS))
+    return cfgs
+
+
 def stageIt_configs():
     """Time per iteration on this machine (Ellipsoid, seed 0, run with one
     worker): CMA-ES, library and iso, 300 iterations after a warm-up."""
@@ -183,6 +228,7 @@ STAGES = {'I1': (stageI1_configs, None),
           'I4': (stageI4_configs, None),
           'Ip': (stageIp_configs, 1),
           'I4p': (stageI4p_configs, 1),
+          'D1': (stageD1_configs, 1),
           'It': (stageIt_configs, 1),
           'Ir': (stageIr_configs, 1),
           # same as It / Ir, own result files for the second machine
