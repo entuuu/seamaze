@@ -11,13 +11,14 @@ from study_iso import ROTATIONS, build_tasks, rotation_of, task_key
 
 @pytest.mark.parametrize('stage, count', [('I1', 70), ('I2', 175),
                                           ('D1', 47), ('I5', 380),
-                                          ('I5L', 60)])
+                                          ('I5L', 60), ('I4n', 155)])
 def test_task_counts(stage, count):
     tasks = build_tasks(stage)
     assert len(tasks) == count
 
 
-@pytest.mark.parametrize('stage', ['I1', 'I2', 'I3', 'I4', 'D1', 'I5', 'I5L'])
+@pytest.mark.parametrize('stage', ['I1', 'I2', 'I3', 'I4', 'D1', 'I5', 'I5L',
+                                   'I4n'])
 def test_keys_are_unique(stage):
     keys = [task_key(t) for t in build_tasks(stage)]
     assert len(keys) == len(set(keys))
@@ -39,6 +40,36 @@ def test_i5_options_and_references():
     assert {t[4] for t in lib} == set(ROTATIONS)
     assert all(t[2]['low_rank_init_dimension'] == 50 and
                t[2].get('_solver') != 'dlr_iso' for t in lib)
+
+
+def test_i4n_options_and_library():
+    """I4n (adaptive rank with the probe rule, PLAN.md 2.7): the 95 iso runs
+    carry the probe options and start rank 10 and are adaptive; the 60
+    library runs (adaptive, rotated) carry no iso options."""
+    tasks = build_tasks('I4n')
+    iso_tasks = [t for t in tasks if t[2].get('_solver') == 'dlr_iso']
+    lib_tasks = [t for t in tasks if t[2].get('_solver') != 'dlr_iso']
+    assert len(iso_tasks) == 95 and len(lib_tasks) == 60
+    for _, label, kw, _, _, _, _ in iso_tasks:
+        assert kw['rank_rule'] == 'probe'
+        assert kw['selection'] == 'logdev'
+        assert kw['k_step'] == 'B'
+        assert kw['augment'] == 'worst'
+        assert kw['low_rank_init_dimension'] == 10
+        assert 'low_rank_is_adaptive' not in kw
+        assert kw['update_interval'] == 1
+        assert 'maximum_iterations' not in kw
+        assert label.endswith(' | r0=10')
+    options = set(study_iso.OPTION_DEFAULTS)
+    for _, _, kw, _, fname, _, _ in lib_tasks:
+        assert not options & set(kw)
+        assert 'low_rank_is_adaptive' not in kw
+        assert kw['update_interval'] == 1
+        assert fname in ROTATIONS
+    assert {t[4] for t in lib_tasks} == set(ROTATIONS)
+    old = {task_key(t) for s in ('I2', 'I3', 'I4', 'I5')
+           for t in build_tasks(s)}
+    assert not {task_key(t) for t in iso_tasks} & old
 
 
 def test_d1_options_reach_the_solver_and_the_label():

@@ -27,7 +27,8 @@ CSV = HERE / 'csv_data' / 'results'
 
 TRACE_EVERY = 10
 TRACE_SEEDS = {0}
-TRACE_STAGES = {'I1', 'I2', 'I3', 'I4', 'I5', 'I5L', 'Ip', 'I4p', 'D1'}
+TRACE_STAGES = {'I1', 'I2', 'I3', 'I4', 'I5', 'I5L', 'I4n', 'Ip', 'I4p',
+                'D1'}
 # overlap_e1 = ||U^T e_1|| (the short direction of Discus; for other
 # functions without meaning), n_short = number of kept eigenvalues lam < psi
 TRACE_COLS = ('iteration', 'evals', 'f_best', 'sigma', 'rank', 'interval',

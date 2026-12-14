@@ -49,24 +49,30 @@ study._solver_class = _solver_class
 
 # Options of the variant (PLAN.md 2.6): default and short label text
 OPTION_DEFAULTS = {'selection': 'largest', 'k_step': 'A',
-                   'rank_ref': 'trace', 'sampling': 'two'}
+                   'rank_ref': 'trace', 'sampling': 'two',
+                   'rank_rule': 'energy', 'augment': 'best'}
 OPTION_LABELS = {'selection': 'sel', 'k_step': 'K', 'rank_ref': 'ref',
-                 'sampling': 'z'}
+                 'sampling': 'z', 'rank_rule': 'rule', 'augment': 'aug'}
 
 
 def iso(group, funcs, rank, interval=None, lam=LAM0, s0=S0_DEFAULT, n=NDIM,
-        **options):
+        start=None, **options):
     """DLR-CMA-ES with isotropic remainder. rank: 'adaptive', 'full' or an
     int. interval=None: rank-dependent default as in the library.
-    options: selection, k_step, rank_ref, sampling (PLAN.md 2.6); only
-    values other than the default are passed and appended to the label,
-    so the labels of the default runs (I1, I2, Ip) stay unchanged."""
+    start: start rank of an adaptive run (low_rank_init_dimension),
+    appended to the label as ' | r0=...'; None keeps the library default.
+    options: selection, k_step, rank_ref, sampling, rank_rule, augment
+    (PLAN.md 2.6, 2.7); only values other than the default are passed and
+    appended to the label, so the labels of the default runs (I1, I2, Ip)
+    stay unchanged."""
     unknown = set(options) - set(OPTION_DEFAULTS)
     assert not unknown, unknown
     options = {k: v for k, v in options.items() if v != OPTION_DEFAULTS[k]}
     kw = {'_solver': 'dlr_iso', 'number_of_individuals': lam, **options}
     if rank == 'adaptive':
         kw['low_rank_energy_tolerance'] = TOL_DEFAULT
+        if start is not None:
+            kw['low_rank_init_dimension'] = start
         rank_txt, tol = 'adaptive', TOL_DEFAULT
     else:
         r = n if rank == 'full' else int(rank)
@@ -79,6 +85,8 @@ def iso(group, funcs, rank, interval=None, lam=LAM0, s0=S0_DEFAULT, n=NDIM,
     for key in OPTION_DEFAULTS:            # fixed order
         if key in options:
             label += f' | {OPTION_LABELS[key]}={options[key]}'
+    if rank == 'adaptive' and start is not None:
+        label += f' | r0={start}'
     return (group, label, kw, s0, funcs)
 
 
@@ -170,6 +178,18 @@ def stageI5L_configs():
     return [dlr('I5L', list(ROTATIONS), 50, interval=1)]
 
 
+# %% I4n adaptive rank with the probe rule (PLAN.md 2.7 and section 4)
+
+def stageI4n_configs():
+    """Adaptive rank with the probe rule (PLAN.md 2.7) on the functions
+    of I1 and the rotated ones of I3; library adaptive rotated."""
+    f = SMOOTH + list(ROTATIONS)
+    return [iso('I4n', f, 'adaptive', interval=1, start=10,
+                rank_rule='probe', selection='logdev', k_step='B',
+                augment='worst'),
+            dlr('I4n', list(ROTATIONS), 'adaptive', interval=1)]
+
+
 # %% Pilots (short, for the run time estimate)
 
 PILOT_ITERS = 20_000
@@ -248,6 +268,7 @@ STAGES = {'I1': (stageI1_configs, None),
           'I4': (stageI4_configs, None),
           'I5': (stageI5_configs, None),
           'I5L': (stageI5L_configs, None),
+          'I4n': (stageI4n_configs, None),
           'Ip': (stageIp_configs, 1),
           'I4p': (stageI4p_configs, 1),
           'D1': (stageD1_configs, 1),
