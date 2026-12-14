@@ -1,0 +1,11 @@
+U10: K-step form A (C^+ U) and form B ((C^+ - psi_0 I) U)
+max rel. error against dense, forms A/B : K 1.5e-15, Galerkin 7.1e-16
+form B against library (psi I, s = lam - psi): K 9.3e-17, Uhat 9.2e-16, M - (1-d) psi I vs S 6.6e-16
+
+overlap ||Q^T u_short|| (n=50, r=2, lam=(100, 0.01), psi=1, random selection, 500 repetitions)
+  form A: median 0.993904, min 0.971386, 5% quantile 0.986129
+  form B: median 0.999999, min 0.999997, 5% quantile 0.999999
+
+start C_0 = I, n=100, r=30 (one update, Haar rotation): numerical rank of K, sin of the largest principal angle between R^T span(.) of run A and span(.) of run B
+  form A: lambda 17, rank K 30, sv_min/sv_max 9.8e-01, span Q 1.7e-15, span Uhat 2.2e-15
+  form B: lambda 17, rank K 17, sv_min/sv_max 2.6e-17, span Q 1.0e+00, span Uhat 1.0e+00

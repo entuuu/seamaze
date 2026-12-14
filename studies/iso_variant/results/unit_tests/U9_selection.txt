@@ -1,0 +1,7 @@
+U9: selection of the eigenpairs (PLAN.md 2.6 a); spectra log-uniform in [1e-2, 1e2] psi_0
+n=10, candidates=10, r=3: optimal in 300 spectra: kl 300, largest 88, deviation 92; max rel. gap of kl 0.0e+00
+n=10, candidates=6, r=3: optimal in 300 spectra: kl 300, largest 75, deviation 133; max rel. gap of kl 0.0e+00
+kl in the update (n=10, r=5, 10 cases): J minimal over all subsets in 10, largest worse in 9
+deviation in the update (n=12, r=6, 5 cases): differs from largest in 5
+deviation in the update (n=12, r=9, 5 cases): differs from largest in 5
+deviation in the update (n=12, r=11, 5 cases): differs from largest in 5

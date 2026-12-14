@@ -60,6 +60,13 @@ folgenden Präzisierungen für diesen Ordner:
    (ab `ec782a1` korrigiert).
 8. Python aus `studies/iso_variant/` als `../../.venv/Scripts/python.exe`
    starten.
+9. **Kürzel nie allein stehen lassen.** Bezeichnungen wie I1, D1, U7, H5,
+   „Form B“ oder „2.6 a“ in Berichten, Zusammenfassungen und
+   Commit-Nachrichten immer mit einem kurzen Satz dazu, was gemeint ist,
+   z. B. „U7 (Test: Lauf auf f und auf rotiertem f liefert dieselben
+   Werte)“ oder „D1 (Diagnose: fester Rang 1/10/50 mit verschiedenen
+   Auswahlregeln)“. Beim Lesen muss ohne den Plan klar sein, was geändert,
+   getestet oder gerechnet wurde.
 
 ## 2. Mathematik der Variante
 

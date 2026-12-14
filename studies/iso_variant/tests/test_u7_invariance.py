@@ -21,7 +21,9 @@ rotation. Control: for a signed permutation (which maps diagonal matrices
 to diagonal matrices) it must NOT deviate; this shows that the deviation
 comes from the diagonal and not from the test setup.
 
-The iso variant is tested with fixed and with adaptive rank (start r = 1).
+The iso variant is tested with fixed and with adaptive rank (start r = 1),
+and with the options of PLAN.md 2.6: selection, k_step and rank_ref with
+coupled runs, sampling='one' without CoupledNormals.
 """
 
 import numpy as np
@@ -82,7 +84,7 @@ def compare(label, solver_cls, benchmark, rotation, coupled=True,
     diff = np.abs(a[:, 0] - b[:, 0]) / np.abs(a[:, 0])
     bad = np.flatnonzero(diff > TOL)
     first = str(bad[0] + 1) if bad.size else '-'
-    RECORDS.append(f'{label:<44}{benchmark.__name__:<12}{a[-1, 0]:>10.1e}'
+    RECORDS.append(f'{label:<52}{benchmark.__name__:<12}{a[-1, 0]:>10.1e}'
                    f'{diff.max():>11.1e}{first:>12}')
     return diff.max(), s_a, s_b
 
@@ -119,6 +121,65 @@ def test_iso_is_rotation_invariant_distinct_start(benchmark):
 def test_iso_adaptive_is_rotation_invariant(benchmark):
     diff, s_a, s_b = compare('iso adaptive, Haar', iso.DLRCMAESIso,
                              benchmark, HAAR)
+    assert s_a.rank == s_b.rank
+    assert diff <= TOL
+    assert_rotated_state(s_a, s_b, HAAR)
+
+
+OPTIONS = {
+    'deviation': dict(selection='deviation'),
+    'kl': dict(selection='kl'),
+    'B': dict(k_step='B'),
+    'deviation, B': dict(selection='deviation', k_step='B'),
+    'kl, B': dict(selection='kl', k_step='B'),
+    }
+
+
+@by_name
+@pytest.mark.parametrize('option', OPTIONS)
+@pytest.mark.parametrize('r', [1, 5])
+def test_iso_options_are_rotation_invariant(benchmark, option, r):
+    """Options of PLAN.md 2.6 (a, b) at fixed rank."""
+    diff, s_a, s_b = compare(f'iso r={r}, {option}, Haar', iso.DLRCMAESIso,
+                             benchmark, HAAR, **fixed(r), **OPTIONS[option])
+    assert diff <= TOL
+    assert_rotated_state(s_a, s_b, HAAR)
+
+
+ADAPTIVE_OPTIONS = {
+    'background': dict(rank_ref='background'),
+    'background, deviation': dict(rank_ref='background',
+                                  selection='deviation'),
+    'background, deviation, B': dict(rank_ref='background',
+                                     selection='deviation', k_step='B'),
+    }
+
+
+@by_name
+@pytest.mark.parametrize('option', ADAPTIVE_OPTIONS)
+def test_iso_adaptive_options_are_rotation_invariant(benchmark, option):
+    """Options of PLAN.md 2.6 (a-c) with adaptive rank (start r = 1)."""
+    diff, s_a, s_b = compare(f'iso adaptive, {option}, Haar',
+                             iso.DLRCMAESIso, benchmark, HAAR,
+                             **ADAPTIVE_OPTIONS[option])
+    assert s_a.rank == s_b.rank
+    assert diff <= TOL
+    assert_rotated_state(s_a, s_b, HAAR)
+
+
+SAMPLING_ONE = {'r=1': fixed(1), 'r=5': fixed(5), f'r={N}': fixed(N),
+                'adaptive': {}}
+
+
+@by_name
+@pytest.mark.parametrize('config', SAMPLING_ONE)
+def test_iso_sampling_one_without_coupling(benchmark, config):
+    """sampling='one' (PLAN.md 2.6 d): y = C^(1/2) z needs no
+    CoupledNormals, the rotation hook on z is enough."""
+    diff, s_a, s_b = compare(f'iso {config}, sampling one (uncoupled), Haar',
+                             iso.DLRCMAESIso, benchmark, HAAR,
+                             coupled=False, sampling='one',
+                             **SAMPLING_ONE[config])
     assert s_a.rank == s_b.rank
     assert diff <= TOL
     assert_rotated_state(s_a, s_b, HAAR)
@@ -164,5 +225,5 @@ def test_write_protocol():
         'f per generation;',
         'first = first iteration with difference > 1e-8; (rec) = recorded '
         'only',
-        f'{"case":<44}{"function":<12}{"f_end":>10}{"max diff":>11}'
+        f'{"case":<52}{"function":<12}{"f_end":>10}{"max diff":>11}'
         f'{"first":>12}', *sorted(RECORDS)])

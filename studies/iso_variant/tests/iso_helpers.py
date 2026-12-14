@@ -5,6 +5,10 @@ target C^+ uses the exact quadratic forms y^T C^(-1) y for the rescaling
 of the negative weights (as the library, PLAN.md 2.3).
 """
 
+import json
+import os
+import subprocess
+import sys
 from decimal import Decimal, localcontext
 from pathlib import Path
 
@@ -116,9 +120,10 @@ def option_codes(selection='largest', k_step='A', rank_ref='trace'):
 
 
 def iso_step(solver, basis, lam, psi, inputs, adaptive=False, streak=0,
-             psi_known=None, **options):
+             psi_known=None, rotation_t=NO_ROTATION, **options):
     """Call the kernel _iso_bug_step like DLRCMAESIso.tell does (fixed rank
-    unless adaptive). options: selection, k_step, rank_ref."""
+    unless adaptive). options: selection, k_step, rank_ref. rotation_t:
+    R^T of the rotation hook (random augmentation vectors)."""
     if psi_known is None:
         psi_known = basis.shape[1] < basis.shape[0]
     return iso._iso_bug_step(
@@ -129,8 +134,8 @@ def iso_step(solver, basis, lam, psi, inputs, adaptive=False, streak=0,
         float(solver._low_rank_energy_tolerance),
         int(solver._low_rank_bootstrap_size),
         float(solver._low_rank_bootstrap_quantile), streak,
-        inputs['update_switch'], NO_ROTATION, *option_codes(**options),
-        psi_known)
+        inputs['update_switch'], np.ascontiguousarray(rotation_t),
+        *option_codes(**options), psi_known)
 
 
 def rel_err(a, b):
@@ -195,6 +200,18 @@ def exact_trace_perp(basis_new, basis_old, lam_old, psi_old, steps_sorted,
             (Decimal(float(w)) * perp_sq(dec(y))
              for w, y in zip(weights, steps_sorted)), Decimal(0))
         return float(total)
+
+
+def run_probe(name):
+    """Run tests/nojit_probe.py <name> with NUMBA_DISABLE_JIT=1 in a
+    subprocess and return its JSON result."""
+    env = dict(os.environ, NUMBA_DISABLE_JIT='1')
+    proc = subprocess.run(
+        [sys.executable, str(ISO_DIR / 'tests' / 'nojit_probe.py'), name],
+        env=env, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise AssertionError(f'probe {name} failed:\n{proc.stderr}')
+    return json.loads(proc.stdout.strip().splitlines()[-1])
 
 
 def write_protocol(name, lines):
