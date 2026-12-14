@@ -587,6 +587,68 @@ rotierten von I3?
   Bibliothek gleichen Rangs und zu iso-top; rotiert gegen nicht rotiert;
   Zähler.
 
+**Stufe I4n (adaptiver Rang mit Probierregel, ersetzt den Entwurf I4).**
+Frage: Hält das Ergebnis von D8 (Probierregel aus 2.7) mit 5 Seeds und
+vollem Budget, und wie schneidet Iso mit adaptivem Rang gegen den adaptiven
+Rang der Bibliothek ab, nicht rotiert und rotiert?
+
+- Iso: `rank_rule='probe'`, `selection='logdev'`, `k_step='B'`,
+  `augment='worst'`, adaptiver Rang mit Startrang 10
+  (`low_rank_init_dimension=10`), `probe_tau` und `probe_wait` Default
+  ($\ln 5$, 1000), Intervall 1. Funktionen: die 6 aus I1 (Seeds 5,
+  Rosenbrock 10) und die 12 rotierten aus I3 (je 5 Seeds): 95 Läufe.
+- Bibliothek adaptiv (Toleranz 0,01, Intervall 1) auf den 12 rotierten
+  Funktionen: 60 Läufe. Nicht rotiert liegt sie in Stufe A vor
+  (`DLR | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=1`, 40 Läufe inkl.
+  Rastrigin).
+- Vergleich außerdem: CMA-ES (Stufe A, I3), Iso fester Rang (I2, I3, I5).
+- Zusammen **155 Läufe**. Aufwand grob geschätzt `[conjecture]`: Iso etwa
+  3–4 h Rechenzeit (Ellipsoid nicht rotiert und rotiert schöpft vermutlich
+  das Budget bei Rang um 30 aus, etwa 400 s pro Lauf), Bibliothek rotiert
+  etwa 5–6 h (scheitert vermutlich auf rotiertem Discus und Ellipsoid mit
+  wachsendem Rang); mit 5 Prozessen **etwa 2–3 h**.
+
+*Umsetzung (darf auf dem Ryzen gemacht werden, nur in
+`studies/iso_variant/`, vor dem Start testen):*
+
+1. `study_iso.py`:
+   - `OPTION_DEFAULTS` um `'rank_rule': 'energy'` und `'augment': 'best'`
+     ergänzen, `OPTION_LABELS` um `'rank_rule': 'rule'` und
+     `'augment': 'aug'`.
+   - `iso()` bekommt den Parameter `start=None`. Bei `rank == 'adaptive'`
+     und `start` gesetzt: `kw['low_rank_init_dimension'] = start` und ans
+     Label (nach den Optionen) `f' | r0={start}'` anhängen. Ohne `start`
+     ändert sich nichts (Labels von I1, I2, I5 bleiben gleich).
+   - Neue Funktion und Stufe:
+     ```python
+     def stageI4n_configs():
+         """Adaptive rank with the probe rule (PLAN.md 2.7) on the functions
+         of I1 and the rotated ones of I3; library adaptive rotated."""
+         f = SMOOTH + list(ROTATIONS)
+         return [iso('I4n', f, 'adaptive', interval=1, start=10,
+                     rank_rule='probe', selection='logdev', k_step='B',
+                     augment='worst'),
+                 dlr('I4n', list(ROTATIONS), 'adaptive', interval=1)]
+     ```
+     und in `STAGES`: `'I4n': (stageI4n_configs, None)`.
+2. `run_iso.py`: `'I4n'` zu `TRACE_STAGES`.
+3. `tests/test_study_iso.py`: `('I4n', 155)` in `test_task_counts`, `'I4n'`
+   in `test_keys_are_unique`; ein Test, dass bei den 95 Iso-Läufen
+   `rank_rule`, `selection`, `k_step`, `augment` und
+   `low_rank_init_dimension=10` in den kwargs stehen, kein
+   `low_rank_is_adaptive=False`, und dass die 60 Bibliotheksläufe keine
+   Iso-Optionen haben.
+4. Prüfen: `NUMBA_DISABLE_JIT=1` und
+   `pytest tests/test_study_iso.py -q`, danach (mit JIT)
+   `pytest tests/test_u13_probe_rule.py tests/test_u8_defaults_bitwise.py -q`.
+5. Code-Änderung committen (nur auf Wunsch des Nutzers), dann rechnen:
+   nach I5/I5L `run_iso.py I4n 5`, Log `results/logs/I4n.log`.
+6. Auswertung (`analysis/analyze_I4n.py`, noch zu schreiben, auf dem
+   Laptop oder dem Ryzen): Erfolgsquote, Median der Evaluierungen,
+   ERT-Verhältnisse zu CMA-ES, zur Bibliothek adaptiv und zu Iso mit
+   festem Rang 10; Rangverlauf (mittlerer und maximaler Rang, Seed 0) als
+   Kostenmaß; rotiert gegen nicht rotiert.
+
 Bibliotheks- und CMA-ES-Läufe, die es mit identischer Konfiguration
 (Label, Funktion, $n$, Seed, Callback-Setup) schon in
 `../parameter_study/csv_data/` gibt, dürfen übernommen statt neu gerechnet
@@ -619,8 +681,12 @@ Kennzeichnungen).
 
    **4c.** I5 auf dem Ryzen nach `AUFTRAG_RYZEN.md` (wann, entscheidet der
    Nutzer), dann `analysis/analyze_I5.py` schreiben und auswerten. Bericht.
-5. Adaptive Rangwahl (2.4), I3 und I4. Bericht. (I3 erledigt; I4 erst mit
-   einer neuen Rangregel, Abschnitt 6.)
+
+   **4d.** Probierregel (2.7) im Generator, U13 (erledigt 14.12.2026).
+   Danach Stufe I4n (Abschnitt 4) auf dem Ryzen, im Anschluss an I5:
+   Konfiguration nach der Anleitung dort, rechnen, auswerten. Bericht.
+5. Adaptive Rangwahl (2.4), I3 und I4. Bericht. (I3 erledigt; I4 ersetzt
+   durch I4n mit der Probierregel 2.7, Schritt 4d.)
 6. `BERICHT_ISO.md`.
 
 ## 6. Offen, nicht in diesem Plan entscheiden
@@ -634,7 +700,8 @@ neuer Auswahl, Abschnitt 4); I4 zurückgestellt.
 
 Offen:
 
-- **Neue Rangregel für den adaptiven Rang** (vor I4, unverzichtbar). Nach
+- **Neue Rangregel für den adaptiven Rang** (vor I4, unverzichtbar;
+  Stand 14.12.2026: Probierregel 2.7 eingebaut, Benchmark I4n offen). Nach
   D3/D4 kann keine Statistik auf einer einzelnen Generation neue Richtungen
   erkennen. Kandidaten: (A) Probierrichtung: eine Richtung mehr im Modell
   halten, sie über viele Generationen Abweichung sammeln lassen und über

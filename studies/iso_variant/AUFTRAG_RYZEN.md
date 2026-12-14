@@ -125,3 +125,28 @@ bleiben auf diesem Rechner.
 Erfolgsquote je Konfiguration und Funktion, Summe der Zähler `nonpos_eig`
 und `psi_clamped` (erwartet 0), Auffälligkeiten. Die Auswertung ist nicht
 Teil dieses Auftrags.
+
+## Teil 2: Stufe I4n (adaptiver Rang mit Probierregel), nach I5
+
+Erst wenn I5 und I5L fertig und (auf Wunsch) gepusht sind, und nur wenn der
+Nutzer Teil 2 freigibt. Es geht um die Iso-Variante mit **adaptivem Rang**:
+eine neue Rangregel („Probierregel“, `PLAN.md` Abschnitt 2.7) hält immer
+eine Richtung mehr im Modell als bestätigt und entfernt eine Richtung erst,
+wenn sie 1000 Generationen unbestätigt blieb. Verglichen wird mit dem
+adaptiven Rang der Bibliothek. 155 Läufe, etwa 2–3 h.
+
+**Ausnahme von der Regel „keinen Code ändern“:** Für Teil 2 müssen
+`study_iso.py`, `run_iso.py` und `tests/test_study_iso.py` ergänzt werden,
+genau wie in `PLAN.md`, Abschnitt 4, „Stufe I4n“, Punkte 1–4 beschrieben.
+Nichts anderes ändern. Dann:
+1. Tests aus Punkt 4 dort laufen lassen; alles muss grün sein.
+2. Dem Nutzer die Änderung zeigen und fragen, ob committet werden soll.
+3. Schritt 2 oben (läuft schon etwas?) wiederholen, dann starten:
+   ```
+   cmd /c "..\..\.venv\Scripts\python.exe run_iso.py I4n 5 > results\logs\I4n.log 2>&1"
+   ```
+   Erste Zeile im Log: `I4n: 155 tasks to run (0 already done), 5 workers`.
+4. Beobachten und abschließen wie bei I5 (Schritte 5–7), mit `I4n` statt
+   `I5`/`I5L`; erwartet 155 Zeilen. Commit-Nachricht z. B.
+   „Add stage I4n results: iso with adaptive rank by the probe rule, library
+   adaptive rotated (Ryzen)“.
