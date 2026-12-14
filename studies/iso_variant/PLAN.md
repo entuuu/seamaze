@@ -494,8 +494,28 @@ Vor dem Start den Aufwand schätzen, berichten und auf Okay warten.
   Abweichungen; kurze Richtungen weichen höchstens um 1 ab, lange um
   $\lambda/\psi-1\approx10$, daher reicht immer die längste Richtung.
 
+- D3 (Diagnose der Rangregel, `diagnostics/rank_diagnosis.py`,
+  `results/D3/`): Die Hysterese ist nicht der Engpass. Die schon gelernte
+  Richtung liegt 100–1000-fach über der Rauschschwelle, der neue Kandidat
+  nur knapp (Abweichung etwa 0,02), daher schlägt die Energieregel immer
+  Rang 1 vor. Der neue Kandidat weicht auf allen Funktionen gleich ab, auch
+  auf Random; Zählregeln wachsen deshalb überall gleich (Random: Rang 10
+  bzw. 21).
+- D4 (Rangstatistik ohne Eigenanteile, `diagnostics/rank_diagnosis_d4.py`,
+  `results/D4/`): Die 0,02 sind der Eigenanteil des Pfad-Kandidaten,
+  $c_1(u^\top p)^2/\psi_0 \approx c_1 n$ (vorhergesagt 0,019–0,023,
+  gemessen 0,020–0,024). Ohne Eigenanteile (Pfad-Term im Bootstrap, oder
+  Diagonale in den Kandidatenkoordinaten entfernt wie in der Bibliothek)
+  bleibt der Rang überall bei 1, auch auf Discus und Rotated Ellipsoid. Ein
+  neuer Kandidat zeigt nach einer Generation keine messbare Struktur.
+  Deutung `[conjecture]`: Iso hat außerhalb von $U$ kein Gedächtnis (alles
+  wird in jedem Update in $\psi$ gemittelt); die Bibliothek hat es in ihrer
+  Diagonale. Eine Rangregel für Iso muss Evidenz über viele Generationen
+  sammeln.
+
 Entscheidung (Nutzer, 14.12.2026): zuerst I5, I4 zurückgestellt bis zu einer
-neuen Rangregel (Abschnitt 6).
+neuen Rangregel (Abschnitt 6). Ein adaptiver Rang ist **unverzichtbar**
+(er ist der Kern von DLR-CMA-ES); Iso nur mit festem Rang ist keine Option.
 
 **Stufe I5 (fester Rang mit neuer Auswahl, Bestätigung von D1).** Frage:
 Hält das D1-Ergebnis mit 5 Seeds und vollem Budget (3 Mio. Evaluierungen,
@@ -570,12 +590,14 @@ neuer Auswahl, Abschnitt 4); I4 zurückgestellt.
 
 Offen:
 
-- **Neue Rangregel für den adaptiven Rang** (vor I4). Keine der in D2
-  getesteten Statistiken wählt einen sinnvollen Rang. Ansätze: kurze und
-  lange Abweichungen gleich gewichten (z. B. $|\ln(\mu_j/\psi_0)|$ mit
-  einer Energieregel, die nicht von der größten Abweichung dominiert wird),
-  oder zählen wie logcount, aber mit einer strengeren Rauschschwelle, die
-  auf Random nicht wächst.
+- **Neue Rangregel für den adaptiven Rang** (vor I4, unverzichtbar). Nach
+  D3/D4 kann keine Statistik auf einer einzelnen Generation neue Richtungen
+  erkennen. Kandidaten: (A) Probierrichtung: eine Richtung mehr im Modell
+  halten, sie über viele Generationen Abweichung sammeln lassen und über
+  ihren Verbleib nach der gesammelten Abweichung entscheiden; Schwierigkeit:
+  Drift ohne Struktur (D3, Random: Abweichung der gelernten Richtung wächst
+  auf 3,4). (C) Gedächtnis außerhalb von $U$, z. B. ein langsam
+  aktualisierter Kandidatenspeicher.
 - Auswahl der Eigenpaare nach KL: jetzt Option `selection` in 2.6 a. Ob der
   K-Schritt kurze Richtungen findet: mit Form B ja (D1, Discus $r=10$,
   Überlapp mit $e_1$ 1,00), mit Form A nicht.

@@ -1,0 +1,21 @@
+﻿# D4, 20000 iterations, options {'selection': 'deviation', 'rank_ref': 'background', 'k_step': 'B'}
+# up/down: fraction of generations with a proposal above/below the current rank; path_dev, step_dev: median deviation M_jj/psi_0 - 1 of the path / first step candidate; self: median predicted self-term c1 (u^T p)^2/psi_0 resp. c_mu w_1 (u^T y_1)^2/psi_0
+function          stat           gens     f_end rank max  mean   up down r@6k      f@6k   path_dev     self step_dev     self
+Discus            offdiag       20000  2.92e+03    1   1   1.0  0.00 0.00    1  2.92e+03     0.0200   0.0189      nan      nan  163s MAX_ITER_REACHED
+Discus            offdiagcount  20000  2.92e+03    1   1   1.0  0.00 0.00    1  2.92e+03     0.0200   0.0189      nan      nan  164s MAX_ITER_REACHED
+Discus            pathcount     20000  2.92e+03    1   1   1.0  0.02 0.00    1  2.92e+03     0.0200   0.0189      nan      nan  145s MAX_ITER_REACHED
+Ellipsoid         offdiag       20000  1.69e+04    1   1   1.0  0.00 0.00    1  6.68e+04     0.0213   0.0203      nan      nan  163s MAX_ITER_REACHED
+Ellipsoid         offdiagcount  20000  1.69e+04    1   1   1.0  0.00 0.00    1  6.68e+04     0.0213   0.0203      nan      nan  166s MAX_ITER_REACHED
+Ellipsoid         pathcount     20000  1.69e+04    1   1   1.0  0.00 0.00    1  6.68e+04     0.0213   0.0203      nan      nan  144s MAX_ITER_REACHED
+Random            offdiag       20000  2.63e-06    1   1   1.0  0.00 0.00    1  2.63e-06     0.0199   0.0188      nan      nan  157s MAX_ITER_REACHED
+Random            offdiagcount  20000  2.63e-06    1   1   1.0  0.00 0.00    1  2.63e-06     0.0199   0.0188      nan      nan  161s MAX_ITER_REACHED
+Random            pathcount     20000  2.63e-06    1   1   1.0  0.02 0.00    1  2.63e-06     0.0199   0.0188      nan      nan  137s MAX_ITER_REACHED
+Rosenbrock        offdiag       20000  5.16e+01    1   2   1.0  0.00 0.00    1  7.83e+01     0.0227   0.0217   0.0101   0.0119  169s MAX_ITER_REACHED
+Rosenbrock        offdiagcount  20000  5.16e+01    1   2   1.0  0.00 0.00    1  7.83e+01     0.0227   0.0217   0.0101   0.0119  159s MAX_ITER_REACHED
+Rosenbrock        pathcount     20000  6.79e+01    1   1   1.0  0.07 0.00    1  8.69e+01     0.0242   0.0233      nan      nan  148s MAX_ITER_REACHED
+Rotated Ellipsoid offdiag       20000  8.63e-06    1   1   1.0  0.00 0.00    1  2.57e+00     0.0200   0.0190      nan      nan  166s MAX_ITER_REACHED
+Rotated Ellipsoid offdiagcount  20000  8.63e-06    1   1   1.0  0.00 0.00    1  2.57e+00     0.0200   0.0190      nan      nan  167s MAX_ITER_REACHED
+Rotated Ellipsoid pathcount     20000  8.63e-06    1   1   1.0  0.01 0.00    1  2.57e+00     0.0200   0.0190      nan      nan  146s MAX_ITER_REACHED
+Sphere            offdiag         704  9.72e-09    1   1   1.0  0.01 0.00    1  9.72e-09     0.0083   0.0072      nan      nan  6s FITNESS_BELOW_THRESH
+Sphere            offdiagcount    704  9.72e-09    1   1   1.0  0.01 0.00    1  9.72e-09     0.0083   0.0072      nan      nan  6s FITNESS_BELOW_THRESH
+Sphere            pathcount       704  9.72e-09    1   1   1.0  0.06 0.00    1  9.72e-09     0.0083   0.0072      nan      nan  5s FITNESS_BELOW_THRESH
