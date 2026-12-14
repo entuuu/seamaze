@@ -22,9 +22,9 @@ Usage (from studies/iso_variant):
     python diagnostics/rank_statistics.py > results/rank_statistics.txt
         (first version: 6000 iterations, default options)
     python diagnostics/rank_statistics.py --iters 20000 --selection deviation
-        --rank-ref background --k-step A --stats plan,log,logcount,corr,kl
-        > results/D2/rank_statistics_D2.txt
-        (stage D2; the K-step form follows the result of D1)
+        --rank-ref background --k-step B --stats plan,log,logcount,corr,kl
+        --wall-cap 1200 > results/D2/rank_statistics_D2.txt
+        (stage D2; the K-step form follows the result of D1: form B)
 """
 import os, sys
 os.environ['NUMBA_DISABLE_JIT'] = '1'
@@ -82,7 +82,8 @@ def kl(ev, V, M, Y, w, cmu, psi, fl, size=32, q=.95):
     return signal, np.sort(g(x).max(axis=1))[int(q*(size-1))]
 HOOKS = dict(plan=plan, log=log, logcount=logcount, corr=corr, kl=kl)
 
-def run(variant, fname, iters, options):
+def run(variant, fname, iters, options, wall_cap=240.0):
+    study.wall_cap = lambda n: wall_cap   # set here: workers do not parse argv
     if variant == 'library':
         cls, options = study.DLRCMAES, {}
     else:
@@ -110,16 +111,18 @@ if __name__ == '__main__':
     p.add_argument('--k-step', default='A')
     p.add_argument('--stats', default='plan,log,logcount,corr')
     p.add_argument('--workers', type=int, default=4)
+    p.add_argument('--wall-cap', type=float, default=240.0)
     args = p.parse_args()
     options = {k: v for k, v, d in (('selection', args.selection, 'largest'),
                                     ('rank_ref', args.rank_ref, 'trace'),
                                     ('k_step', args.k_step, 'A')) if v != d}
     variants = ['library'] + args.stats.split(',')
     print(f'# iters {args.iters}, options {options or "default"}, '
-          f'statistics {variants}', flush=True)
+          f'statistics {variants}, wall cap {args.wall_cap:g}s', flush=True)
     F = ['Sphere', 'Random', 'Ellipsoid', 'Discus', 'Rotated Ellipsoid', 'Rosenbrock']
     with ProcessPoolExecutor(args.workers) as ex:
-        fs = [ex.submit(run, v, f, args.iters, options) for f in F for v in variants]
+        fs = [ex.submit(run, v, f, args.iters, options, args.wall_cap)
+              for f in F for v in variants]
         out = []
         for x in as_completed(fs):
             out.append(x.result())
