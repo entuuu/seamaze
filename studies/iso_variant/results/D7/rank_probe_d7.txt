@@ -1,0 +1,15 @@
+﻿# D7, probe direction with tau = ln 5 from start rank 5 / 10, shrinking after 1500 generations below, 20000 iterations, options {'selection': 'deviation', 'rank_ref': 'background', 'k_step': 'B'}
+# rank: final / max / mean (mean = cost measure); r@1k, r@6k: rank after 1000 / 6000 generations; e1: largest overlap ||U^T e_1|| during the run (Discus only)
+function          start    gens    evals     f_end rank max  mean  r@1k r@6k      f@6k    e1
+Discus            r0=10   20000   340000  1.28e+03    3  10   2.4    10    1  1.28e+03  1.00  28s MAX_ITER_REACHED
+Discus            r0=5    20000   340000  3.43e+03    3   5   2.5     5    2  3.43e+03  0.22  29s MAX_ITER_REACHED
+Ellipsoid         r0=10   20000   340000  6.81e+02   22  22  13.1    10    8  1.52e+04     -  50s MAX_ITER_REACHED
+Ellipsoid         r0=5    20000   340000  6.00e+02   25  25  13.5     5    8  1.36e+04     -  52s MAX_ITER_REACHED
+Random            r0=10   20000   340000  2.63e-06    2  10   2.2    10    1  2.63e-06     -  26s MAX_ITER_REACHED
+Random            r0=5    20000   340000  2.63e-06    2   5   1.6     5    1  2.63e-06     -  25s MAX_ITER_REACHED
+Rosenbrock        r0=10   20000   340000  2.86e+01    6  10   5.7    10    5  7.06e+01     -  29s MAX_ITER_REACHED
+Rosenbrock        r0=5    20000   340000  3.01e+01    7   7   5.4     5    5  7.26e+01     -  31s MAX_ITER_REACHED
+Rotated Ellipsoid r0=10   19211   326587  1.00e-08   10  10   6.5    10    4  1.07e+00     -  31s FITNESS_BELOW_THRESH
+Rotated Ellipsoid r0=5    20000   340000  1.13e-08   11  11   6.0     5    4  4.37e-01     -  33s MAX_ITER_REACHED
+Sphere            r0=10     707    12019  9.85e-09   10  10  10.0    10   10  9.85e-09     -  1s FITNESS_BELOW_THRESH
+Sphere            r0=5      708    12036  8.58e-09    5   5   5.0     5    5  8.58e-09     -  1s FITNESS_BELOW_THRESH
