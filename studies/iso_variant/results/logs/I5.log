@@ -1,0 +1,382 @@
+I5: 380 tasks to run (0 already done), 5 workers
+[1/380     96s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Sphere             s=1 ok=1 f=9.76e-09 evals=   11730 t=   3.0s ms= 4.38 FITNESS_BELOW_THRESH
+[2/380     96s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Sphere             s=0 ok=1 f=9.89e-09 evals=   11951 t=   3.1s ms= 4.42 FITNESS_BELOW_THRESH
+[3/380     96s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Sphere             s=2 ok=1 f=9.86e-09 evals=   12189 t=   3.1s ms= 4.39 FITNESS_BELOW_THRESH
+[4/380     97s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Sphere             s=3 ok=1 f=9.38e-09 evals=   11611 t=   3.0s ms= 4.42 FITNESS_BELOW_THRESH
+[5/380     97s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Sphere             s=4 ok=1 f=9.51e-09 evals=   12155 t=   3.1s ms= 4.40 FITNESS_BELOW_THRESH
+[6/380    106s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar         s=1 ok=1 f=8.53e-09 evals=   36210 t=   9.4s ms= 4.43 FITNESS_BELOW_THRESH
+[7/380    106s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar         s=0 ok=1 f=9.27e-09 evals=   36805 t=   9.5s ms= 4.41 FITNESS_BELOW_THRESH
+[8/380    106s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar         s=2 ok=1 f=9.74e-09 evals=   36584 t=   9.6s ms= 4.47 FITNESS_BELOW_THRESH
+[9/380    106s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar         s=3 ok=1 f=9.80e-09 evals=   37366 t=   9.8s ms= 4.44 FITNESS_BELOW_THRESH
+[10/380    107s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar         s=4 ok=1 f=9.80e-09 evals=   36890 t=   9.7s ms= 4.46 FITNESS_BELOW_THRESH
+[11/380    127s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus             s=0 ok=1 f=9.92e-09 evals=   89743 t=  21.7s ms= 4.11 FITNESS_BELOW_THRESH
+[12/380    128s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus             s=2 ok=1 f=9.71e-09 evals=   88723 t=  21.6s ms= 4.13 FITNESS_BELOW_THRESH
+[13/380    128s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus             s=1 ok=1 f=9.49e-09 evals=   90032 t=  21.8s ms= 4.12 FITNESS_BELOW_THRESH
+[14/380    128s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus             s=3 ok=1 f=9.91e-09 evals=   88247 t=  21.5s ms= 4.15 FITNESS_BELOW_THRESH
+[15/380    128s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus             s=4 ok=1 f=1.00e-08 evals=   87839 t=  21.6s ms= 4.17 FITNESS_BELOW_THRESH
+[16/380    278s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid          s=2 ok=1 f=9.96e-09 evals=  660484 t= 149.9s ms= 3.86 FITNESS_BELOW_THRESH
+[17/380    282s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid          s=0 ok=1 f=9.97e-09 evals=  688585 t= 154.5s ms= 3.81 FITNESS_BELOW_THRESH
+[18/380    287s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid          s=3 ok=1 f=9.99e-09 evals=  698394 t= 159.2s ms= 3.87 FITNESS_BELOW_THRESH
+[19/380    287s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid          s=4 ok=1 f=1.00e-08 evals=  704208 t= 159.3s ms= 3.85 FITNESS_BELOW_THRESH
+[20/380    292s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid          s=1 ok=1 f=9.98e-09 evals=  734366 t= 164.6s ms= 3.81 FITNESS_BELOW_THRESH
+[21/380    292s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=0 ok=1 f=9.75e-09 evals=   68153 t=  14.8s ms= 3.69 FITNESS_BELOW_THRESH
+[22/380    297s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=1 ok=1 f=9.63e-09 evals=   66215 t=  14.5s ms= 3.73 FITNESS_BELOW_THRESH
+[23/380    302s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=2 ok=1 f=9.91e-09 evals=   66827 t=  14.7s ms= 3.75 FITNESS_BELOW_THRESH
+[24/380    302s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=3 ok=1 f=9.83e-09 evals=   66436 t=  14.9s ms= 3.81 FITNESS_BELOW_THRESH
+[25/380    307s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=4 ok=1 f=9.78e-09 evals=   67150 t=  14.8s ms= 3.74 FITNESS_BELOW_THRESH
+[26/380    392s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=0 ok=1 f=8.83e-09 evals=  420461 t=  99.3s ms= 4.02 FITNESS_BELOW_THRESH
+[27/380    392s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=1 ok=1 f=9.73e-09 evals=  413253 t=  95.4s ms= 3.92 FITNESS_BELOW_THRESH
+[28/380    401s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=2 ok=1 f=9.95e-09 evals=  413848 t=  98.9s ms= 4.06 FITNESS_BELOW_THRESH
+[29/380    402s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=3 ok=1 f=9.21e-09 evals=  422501 t= 100.1s ms= 4.03 FITNESS_BELOW_THRESH
+[30/380    405s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=4 ok=1 f=9.96e-09 evals=  416041 t=  98.2s ms= 4.01 FITNESS_BELOW_THRESH
+[31/380    488s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=6 ok=1 f=8.82e-09 evals=  415412 t=  95.7s ms= 3.92 FITNESS_BELOW_THRESH
+[32/380    488s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=5 ok=1 f=9.11e-09 evals=  417197 t=  96.8s ms= 3.95 FITNESS_BELOW_THRESH
+[33/380    501s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=8 ok=1 f=9.87e-09 evals=  420580 t=  98.2s ms= 3.97 FITNESS_BELOW_THRESH
+[34/380    501s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=9 ok=1 f=9.41e-09 evals=  416908 t=  95.6s ms= 3.90 FITNESS_BELOW_THRESH
+[35/380    504s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock         s=7 ok=1 f=9.91e-09 evals=  437784 t= 102.8s ms= 3.99 FITNESS_BELOW_THRESH
+[36/380    624s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R1       s=3 ok=1 f=1.00e-08 evals=  614839 t= 123.5s ms= 3.41 FITNESS_BELOW_THRESH
+[37/380    628s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R1       s=4 ok=1 f=9.98e-09 evals=  617712 t= 124.9s ms= 3.44 FITNESS_BELOW_THRESH
+[38/380    636s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R1       s=0 ok=1 f=9.99e-09 evals=  726257 t= 147.7s ms= 3.46 FITNESS_BELOW_THRESH
+[39/380    636s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R1       s=1 ok=1 f=1.00e-08 evals=  733074 t= 147.6s ms= 3.42 FITNESS_BELOW_THRESH
+[40/380    656s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R1       s=2 ok=1 f=1.00e-08 evals=  763011 t= 155.5s ms= 3.46 FITNESS_BELOW_THRESH
+[41/380    761s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R2       s=0 ok=1 f=9.93e-09 evals=  711433 t= 136.7s ms= 3.27 FITNESS_BELOW_THRESH
+[42/380    767s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R2       s=2 ok=1 f=1.00e-08 evals=  690591 t= 131.3s ms= 3.23 FITNESS_BELOW_THRESH
+[43/380    770s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R2       s=3 ok=1 f=1.00e-08 evals=  699312 t= 133.5s ms= 3.24 FITNESS_BELOW_THRESH
+[44/380    772s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R2       s=1 ok=1 f=9.94e-09 evals=  743988 t= 143.9s ms= 3.29 FITNESS_BELOW_THRESH
+[45/380    796s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R2       s=4 ok=1 f=9.98e-09 evals=  729011 t= 140.0s ms= 3.27 FITNESS_BELOW_THRESH
+[46/380    899s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R3       s=0 ok=1 f=9.99e-09 evals=  727872 t= 137.6s ms= 3.21 FITNESS_BELOW_THRESH
+[47/380    899s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R3       s=1 ok=1 f=1.00e-08 evals=  702440 t= 132.0s ms= 3.19 FITNESS_BELOW_THRESH
+[48/380    902s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R3       s=2 ok=1 f=9.99e-09 evals=  705143 t= 132.2s ms= 3.19 FITNESS_BELOW_THRESH
+[49/380    904s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R3       s=3 ok=1 f=9.97e-09 evals=  688024 t= 131.9s ms= 3.26 FITNESS_BELOW_THRESH
+[50/380    917s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R1          s=0 ok=1 f=9.90e-09 evals=   89675 t=  17.9s ms= 3.40 FITNESS_BELOW_THRESH
+[51/380    917s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R1          s=1 ok=1 f=9.89e-09 evals=   90168 t=  18.0s ms= 3.39 FITNESS_BELOW_THRESH
+[52/380    920s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R1          s=2 ok=1 f=9.12e-09 evals=   89879 t=  17.9s ms= 3.39 FITNESS_BELOW_THRESH
+[53/380    922s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R1          s=3 ok=1 f=9.23e-09 evals=   88417 t=  17.5s ms= 3.37 FITNESS_BELOW_THRESH
+[54/380    926s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Ellipsoid R3       s=4 ok=1 f=9.99e-09 evals=  680748 t= 130.3s ms= 3.25 FITNESS_BELOW_THRESH
+[55/380    934s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R1          s=4 ok=1 f=9.95e-09 evals=   88842 t=  17.8s ms= 3.40 FITNESS_BELOW_THRESH
+[56/380    934s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R2          s=0 ok=1 f=9.70e-09 evals=   89454 t=  17.5s ms= 3.33 FITNESS_BELOW_THRESH
+[57/380    937s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R2          s=1 ok=1 f=9.16e-09 evals=   89624 t=  17.7s ms= 3.36 FITNESS_BELOW_THRESH
+[58/380    939s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R2          s=2 ok=1 f=9.80e-09 evals=   88893 t=  17.4s ms= 3.33 FITNESS_BELOW_THRESH
+[59/380    944s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R2          s=3 ok=1 f=8.89e-09 evals=   88179 t=  17.7s ms= 3.41 FITNESS_BELOW_THRESH
+[60/380    952s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R3          s=0 ok=1 f=9.90e-09 evals=   88502 t=  17.6s ms= 3.39 FITNESS_BELOW_THRESH
+[61/380    952s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R2          s=4 ok=1 f=9.68e-09 evals=   88281 t=  18.1s ms= 3.49 FITNESS_BELOW_THRESH
+[62/380    955s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R3          s=1 ok=1 f=8.51e-09 evals=   88978 t=  17.5s ms= 3.35 FITNESS_BELOW_THRESH
+[63/380    957s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R3          s=2 ok=1 f=9.50e-09 evals=   89794 t=  17.8s ms= 3.36 FITNESS_BELOW_THRESH
+[64/380    960s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=0 ok=1 f=9.84e-09 evals=   36992 t=   7.9s ms= 3.61 FITNESS_BELOW_THRESH
+[65/380    962s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R3          s=3 ok=1 f=9.44e-09 evals=   88179 t=  17.8s ms= 3.44 FITNESS_BELOW_THRESH
+[66/380    962s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=1 ok=1 f=9.68e-09 evals=   36567 t=   7.3s ms= 3.38 FITNESS_BELOW_THRESH
+[67/380    964s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=2 ok=1 f=9.09e-09 evals=   36975 t=   7.5s ms= 3.44 FITNESS_BELOW_THRESH
+[68/380    968s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=3 ok=1 f=9.58e-09 evals=   35989 t=   7.6s ms= 3.59 FITNESS_BELOW_THRESH
+[69/380    969s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=4 ok=1 f=9.87e-09 evals=   36737 t=   7.4s ms= 3.44 FITNESS_BELOW_THRESH
+[70/380    970s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=0 ok=1 f=8.85e-09 evals=   37026 t=   7.6s ms= 3.51 FITNESS_BELOW_THRESH
+[71/380    970s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Discus R3          s=4 ok=1 f=8.80e-09 evals=   87567 t=  17.9s ms= 3.47 FITNESS_BELOW_THRESH
+[72/380    972s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=1 ok=1 f=9.27e-09 evals=   36567 t=   7.7s ms= 3.60 FITNESS_BELOW_THRESH
+[73/380    975s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=2 ok=1 f=7.71e-09 evals=   37111 t=   7.5s ms= 3.43 FITNESS_BELOW_THRESH
+[74/380    977s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=3 ok=1 f=9.61e-09 evals=   37196 t=   7.4s ms= 3.40 FITNESS_BELOW_THRESH
+[75/380    978s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=4 ok=1 f=9.27e-09 evals=   37553 t=   7.7s ms= 3.47 FITNESS_BELOW_THRESH
+[76/380    978s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=0 ok=1 f=9.87e-09 evals=   36516 t=   7.6s ms= 3.54 FITNESS_BELOW_THRESH
+[77/380    980s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=1 ok=1 f=9.15e-09 evals=   37111 t=   7.7s ms= 3.54 FITNESS_BELOW_THRESH
+[78/380    983s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=2 ok=1 f=9.34e-09 evals=   37502 t=   7.7s ms= 3.47 FITNESS_BELOW_THRESH
+[79/380    984s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=3 ok=1 f=9.58e-09 evals=   36907 t=   7.5s ms= 3.47 FITNESS_BELOW_THRESH
+[80/380    985s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=4 ok=1 f=8.80e-09 evals=   36788 t=   7.4s ms= 3.43 FITNESS_BELOW_THRESH
+[81/380   1059s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R1      s=0 ok=1 f=8.55e-09 evals=  423504 t=  80.9s ms= 3.25 FITNESS_BELOW_THRESH
+[82/380   1062s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R1      s=1 ok=1 f=8.18e-09 evals=  419322 t=  82.2s ms= 3.33 FITNESS_BELOW_THRESH
+[83/380   1064s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R1      s=4 ok=1 f=9.81e-09 evals=  409343 t=  78.6s ms= 3.26 FITNESS_BELOW_THRESH
+[84/380   1064s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R1      s=3 ok=1 f=9.94e-09 evals=  409649 t=  79.3s ms= 3.29 FITNESS_BELOW_THRESH
+[85/380   1067s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R1      s=2 ok=1 f=9.49e-09 evals=  432854 t=  83.8s ms= 3.29 FITNESS_BELOW_THRESH
+[86/380   1137s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R2      s=0 ok=1 f=9.52e-09 evals=  413117 t=  78.4s ms= 3.23 FITNESS_BELOW_THRESH
+[87/380   1142s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R2      s=2 ok=1 f=9.65e-09 evals=  415191 t=  78.6s ms= 3.22 FITNESS_BELOW_THRESH
+[88/380   1143s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R2      s=1 ok=1 f=9.69e-09 evals=  422603 t=  81.2s ms= 3.27 FITNESS_BELOW_THRESH
+[89/380   1145s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R2      s=3 ok=1 f=9.68e-09 evals=  424286 t=  81.5s ms= 3.27 FITNESS_BELOW_THRESH
+[90/380   1146s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R2      s=4 ok=1 f=9.49e-09 evals=  417299 t=  79.3s ms= 3.23 FITNESS_BELOW_THRESH
+[91/380   1217s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R3      s=0 ok=1 f=9.68e-09 evals=  416126 t=  79.7s ms= 3.25 FITNESS_BELOW_THRESH
+[92/380   1219s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Sphere             s=0 ok=1 f=9.37e-09 evals=   12053 t=   2.1s ms= 2.90 FITNESS_BELOW_THRESH
+[93/380   1221s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Sphere             s=1 ok=1 f=9.95e-09 evals=   11951 t=   2.3s ms= 3.22 FITNESS_BELOW_THRESH
+[94/380   1223s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Sphere             s=2 ok=1 f=8.82e-09 evals=   11917 t=   2.1s ms= 2.94 FITNESS_BELOW_THRESH
+[95/380   1225s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R3      s=3 ok=1 f=9.79e-09 evals=  414902 t=  79.7s ms= 3.27 FITNESS_BELOW_THRESH
+[96/380   1225s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Sphere             s=3 ok=1 f=9.46e-09 evals=   11526 t=   2.1s ms= 3.17 FITNESS_BELOW_THRESH
+[97/380   1227s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R3      s=4 ok=1 f=9.76e-09 evals=  420172 t=  80.8s ms= 3.27 FITNESS_BELOW_THRESH
+[98/380   1227s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Sphere             s=4 ok=1 f=9.70e-09 evals=   12291 t=   2.4s ms= 3.30 FITNESS_BELOW_THRESH
+[99/380   1229s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R3      s=2 ok=1 f=9.97e-09 evals=  434894 t=  85.4s ms= 3.34 FITNESS_BELOW_THRESH
+[100/380   1232s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar         s=0 ok=1 f=9.87e-09 evals=   36941 t=   7.1s ms= 3.26 FITNESS_BELOW_THRESH
+[101/380   1234s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar         s=1 ok=1 f=9.71e-09 evals=   36516 t=   6.9s ms= 3.20 FITNESS_BELOW_THRESH
+[102/380   1234s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar         s=2 ok=1 f=9.83e-09 evals=   36975 t=   6.8s ms= 3.14 FITNESS_BELOW_THRESH
+[103/380   1236s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar         s=3 ok=1 f=9.57e-09 evals=   36788 t=   7.2s ms= 3.32 FITNESS_BELOW_THRESH
+[104/380   1239s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar         s=4 ok=1 f=9.99e-09 evals=   36567 t=   6.9s ms= 3.20 FITNESS_BELOW_THRESH
+[105/380   1250s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus             s=0 ok=1 f=9.75e-09 evals=   87805 t=  16.3s ms= 3.16 FITNESS_BELOW_THRESH
+[106/380   1250s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus             s=1 ok=1 f=9.92e-09 evals=   88298 t=  16.2s ms= 3.11 FITNESS_BELOW_THRESH
+[107/380   1252s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus             s=2 ok=1 f=9.64e-09 evals=   88825 t=  16.5s ms= 3.16 FITNESS_BELOW_THRESH
+[108/380   1255s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus             s=3 ok=1 f=8.81e-09 evals=   88757 t=  16.2s ms= 3.10 FITNESS_BELOW_THRESH
+[109/380   1266s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus             s=4 ok=1 f=9.98e-09 evals=   88162 t=  15.9s ms= 3.06 FITNESS_BELOW_THRESH
+[110/380   1383s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid          s=1 ok=1 f=9.97e-09 evals=  718182 t= 130.6s ms= 3.09 FITNESS_BELOW_THRESH
+[111/380   1388s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid          s=2 ok=1 f=9.99e-09 evals=  737987 t= 132.5s ms= 3.05 FITNESS_BELOW_THRESH
+[112/380   1401s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=0 ok=1 f=9.42e-09 evals=   67694 t=  12.6s ms= 3.15 FITNESS_BELOW_THRESH
+[113/380   1401s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid          s=0 ok=1 f=9.99e-09 evals=  829566 t= 150.4s ms= 3.08 FITNESS_BELOW_THRESH
+[114/380   1406s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid          s=3 ok=1 f=1.00e-08 evals=  763827 t= 139.8s ms= 3.11 FITNESS_BELOW_THRESH
+[115/380   1414s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=1 ok=1 f=9.79e-09 evals=   67898 t=  13.2s ms= 3.31 FITNESS_BELOW_THRESH
+[116/380   1414s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=2 ok=1 f=9.74e-09 evals=   68425 t=  13.5s ms= 3.35 FITNESS_BELOW_THRESH
+[117/380   1419s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=3 ok=1 f=9.96e-09 evals=   65450 t=  12.9s ms= 3.36 FITNESS_BELOW_THRESH
+[118/380   1426s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=4 ok=1 f=9.52e-09 evals=   66113 t=  12.5s ms= 3.23 FITNESS_BELOW_THRESH
+[119/380   1494s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=0 ok=1 f=9.11e-09 evals=  412012 t=  79.9s ms= 3.30 FITNESS_BELOW_THRESH
+[120/380   1504s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=1 ok=1 f=9.73e-09 evals=  433177 t=  85.0s ms= 3.33 FITNESS_BELOW_THRESH
+[121/380   1508s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=2 ok=1 f=9.59e-09 evals=  416993 t=  81.3s ms= 3.31 FITNESS_BELOW_THRESH
+[122/380   1519s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid          s=4 ok=1 f=9.98e-09 evals=  721650 t= 136.2s ms= 3.21 FITNESS_BELOW_THRESH
+[123/380   1573s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=3 ok=1 f=9.48e-09 evals=  408731 t=  79.2s ms= 3.29 FITNESS_BELOW_THRESH
+[124/380   1583s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=4 ok=1 f=1.00e-08 evals=  408068 t=  79.2s ms= 3.30 FITNESS_BELOW_THRESH
+[125/380   1588s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=5 ok=1 f=9.95e-09 evals=  415599 t=  80.1s ms= 3.27 FITNESS_BELOW_THRESH
+[126/380   1602s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=6 ok=1 f=9.56e-09 evals=  422416 t=  82.7s ms= 3.33 FITNESS_BELOW_THRESH
+[127/380   1656s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=7 ok=1 f=9.42e-09 evals=  430338 t=  82.9s ms= 3.27 FITNESS_BELOW_THRESH
+[128/380   1670s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=9 ok=1 f=9.65e-09 evals=  431732 t=  82.1s ms= 3.23 FITNESS_BELOW_THRESH
+[129/380   1670s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock         s=8 ok=1 f=9.56e-09 evals=  448868 t=  87.1s ms= 3.30 FITNESS_BELOW_THRESH
+[130/380   1731s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=deviation | K=B Rosenbrock R3      s=1 ok=0 f=3.99e+00 evals= 3000007 t= 588.5s ms= 3.33 MAX_ITER_REACHED
+[131/380   1745s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R1       s=0 ok=1 f=1.00e-08 evals=  760359 t= 143.1s ms= 3.20 FITNESS_BELOW_THRESH
+[132/380   1797s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R1       s=1 ok=1 f=9.96e-09 evals=  732088 t= 140.7s ms= 3.27 FITNESS_BELOW_THRESH
+[133/380   1812s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R1       s=3 ok=1 f=9.99e-09 evals=  738327 t= 142.4s ms= 3.28 FITNESS_BELOW_THRESH
+[134/380   1819s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R1       s=2 ok=1 f=9.99e-09 evals=  778379 t= 148.8s ms= 3.25 FITNESS_BELOW_THRESH
+[135/380   1863s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R1       s=4 ok=1 f=9.98e-09 evals=  693124 t= 131.9s ms= 3.24 FITNESS_BELOW_THRESH
+[136/380   1893s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R2       s=0 ok=1 f=1.00e-08 evals=  768230 t= 147.5s ms= 3.26 FITNESS_BELOW_THRESH
+[137/380   1931s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R2       s=1 ok=1 f=1.00e-08 evals=  710039 t= 134.2s ms= 3.21 FITNESS_BELOW_THRESH
+[138/380   1950s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R2       s=2 ok=1 f=1.00e-08 evals=  715122 t= 137.6s ms= 3.27 FITNESS_BELOW_THRESH
+[139/380   1961s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R2       s=3 ok=1 f=9.99e-09 evals=  753440 t= 142.3s ms= 3.21 FITNESS_BELOW_THRESH
+[140/380   1975s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R2       s=4 ok=1 f=1.00e-08 evals=  590818 t= 112.5s ms= 3.24 FITNESS_BELOW_THRESH
+[141/380   2014s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R3       s=0 ok=1 f=9.98e-09 evals=  643144 t= 121.7s ms= 3.22 FITNESS_BELOW_THRESH
+[142/380   2031s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R1          s=0 ok=1 f=9.86e-09 evals=   89216 t=  16.9s ms= 3.23 FITNESS_BELOW_THRESH
+[143/380   2048s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R1          s=1 ok=1 f=9.16e-09 evals=   88808 t=  17.0s ms= 3.24 FITNESS_BELOW_THRESH
+[144/380   2058s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R3       s=1 ok=1 f=9.99e-09 evals=  666706 t= 127.2s ms= 3.24 FITNESS_BELOW_THRESH
+[145/380   2066s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R1          s=2 ok=1 f=9.62e-09 evals=   88060 t=  17.7s ms= 3.42 FITNESS_BELOW_THRESH
+[146/380   2076s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R1          s=3 ok=1 f=9.42e-09 evals=   88927 t=  18.0s ms= 3.43 FITNESS_BELOW_THRESH
+[147/380   2084s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R1          s=4 ok=1 f=9.62e-09 evals=   88298 t=  17.6s ms= 3.39 FITNESS_BELOW_THRESH
+[148/380   2094s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R2          s=0 ok=1 f=9.79e-09 evals=   89845 t=  17.8s ms= 3.36 FITNESS_BELOW_THRESH
+[149/380   2098s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R3       s=2 ok=1 f=1.00e-08 evals=  761566 t= 147.8s ms= 3.30 FITNESS_BELOW_THRESH
+[150/380   2102s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R2          s=1 ok=1 f=8.64e-09 evals=   89556 t=  18.1s ms= 3.43 FITNESS_BELOW_THRESH
+[151/380   2106s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R3       s=3 ok=1 f=9.99e-09 evals=  753117 t= 145.3s ms= 3.28 FITNESS_BELOW_THRESH
+[152/380   2112s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R2          s=2 ok=1 f=9.86e-09 evals=   89505 t=  18.2s ms= 3.46 FITNESS_BELOW_THRESH
+[153/380   2116s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R2          s=3 ok=1 f=9.60e-09 evals=   87873 t=  17.8s ms= 3.44 FITNESS_BELOW_THRESH
+[154/380   2119s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R2          s=4 ok=1 f=9.65e-09 evals=   87550 t=  17.8s ms= 3.46 FITNESS_BELOW_THRESH
+[155/380   2125s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R3          s=0 ok=1 f=9.68e-09 evals=   89454 t=  18.5s ms= 3.51 FITNESS_BELOW_THRESH
+[156/380   2131s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R3          s=1 ok=1 f=9.82e-09 evals=   90355 t=  18.5s ms= 3.48 FITNESS_BELOW_THRESH
+[157/380   2132s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Ellipsoid R3       s=4 ok=1 f=1.00e-08 evals=  810322 t= 156.6s ms= 3.29 FITNESS_BELOW_THRESH
+[158/380   2134s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R3          s=2 ok=1 f=8.33e-09 evals=   87159 t=  18.2s ms= 3.54 FITNESS_BELOW_THRESH
+[159/380   2137s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R3          s=3 ok=1 f=9.17e-09 evals=   87958 t=  17.6s ms= 3.41 FITNESS_BELOW_THRESH
+[160/380   2138s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R1      s=0 ok=1 f=9.08e-09 evals=   36516 t=   7.2s ms= 3.37 FITNESS_BELOW_THRESH
+[161/380   2139s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R1      s=1 ok=1 f=9.80e-09 evals=   36907 t=   7.6s ms= 3.48 FITNESS_BELOW_THRESH
+[162/380   2142s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R1      s=2 ok=1 f=8.49e-09 evals=   37417 t=   7.7s ms= 3.52 FITNESS_BELOW_THRESH
+[163/380   2142s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Discus R3          s=4 ok=1 f=9.71e-09 evals=   89726 t=  17.7s ms= 3.35 FITNESS_BELOW_THRESH
+[164/380   2145s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R1      s=3 ok=1 f=9.00e-09 evals=   37026 t=   7.6s ms= 3.49 FITNESS_BELOW_THRESH
+[165/380   2146s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R1      s=4 ok=1 f=9.73e-09 evals=   36992 t=   7.7s ms= 3.53 FITNESS_BELOW_THRESH
+[166/380   2147s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R2      s=0 ok=1 f=9.09e-09 evals=   36873 t=   7.5s ms= 3.44 FITNESS_BELOW_THRESH
+[167/380   2149s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R2      s=1 ok=1 f=9.94e-09 evals=   36907 t=   7.5s ms= 3.44 FITNESS_BELOW_THRESH
+[168/380   2150s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R2      s=2 ok=1 f=9.94e-09 evals=   36754 t=   7.5s ms= 3.47 FITNESS_BELOW_THRESH
+[169/380   2152s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R2      s=3 ok=1 f=9.18e-09 evals=   36754 t=   7.5s ms= 3.48 FITNESS_BELOW_THRESH
+[170/380   2153s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R2      s=4 ok=1 f=9.34e-09 evals=   37281 t=   7.3s ms= 3.32 FITNESS_BELOW_THRESH
+[171/380   2154s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R3      s=0 ok=1 f=9.99e-09 evals=   36703 t=   7.5s ms= 3.46 FITNESS_BELOW_THRESH
+[172/380   2157s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R3      s=1 ok=1 f=8.60e-09 evals=   36669 t=   7.5s ms= 3.48 FITNESS_BELOW_THRESH
+[173/380   2157s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R3      s=2 ok=1 f=9.86e-09 evals=   37434 t=   7.4s ms= 3.35 FITNESS_BELOW_THRESH
+[174/380   2160s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R3      s=3 ok=1 f=8.77e-09 evals=   37145 t=   7.5s ms= 3.45 FITNESS_BELOW_THRESH
+[175/380   2161s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Bent-Cigar R3      s=4 ok=1 f=8.98e-09 evals=   37111 t=   7.7s ms= 3.53 FITNESS_BELOW_THRESH
+[176/380   2240s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R1      s=0 ok=1 f=9.98e-09 evals=  423725 t=  85.3s ms= 3.42 FITNESS_BELOW_THRESH
+[177/380   2241s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R1      s=2 ok=1 f=9.68e-09 evals=  416194 t=  83.3s ms= 3.40 FITNESS_BELOW_THRESH
+[178/380   2242s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R1      s=1 ok=1 f=9.81e-09 evals=  418081 t=  85.0s ms= 3.46 FITNESS_BELOW_THRESH
+[179/380   2243s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R1      s=3 ok=1 f=8.77e-09 evals=  413304 t=  83.0s ms= 3.41 FITNESS_BELOW_THRESH
+[180/380   2244s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R1      s=4 ok=1 f=8.95e-09 evals=  413168 t=  83.2s ms= 3.42 FITNESS_BELOW_THRESH
+[181/380   2323s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R2      s=0 ok=1 f=9.62e-09 evals=  414919 t=  83.2s ms= 3.41 FITNESS_BELOW_THRESH
+[182/380   2325s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R2      s=2 ok=1 f=9.87e-09 evals=  416177 t=  83.5s ms= 3.41 FITNESS_BELOW_THRESH
+[183/380   2327s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R2      s=4 ok=1 f=9.82e-09 evals=  415565 t=  82.8s ms= 3.39 FITNESS_BELOW_THRESH
+[184/380   2329s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R2      s=1 ok=1 f=9.86e-09 evals=  439144 t=  88.6s ms= 3.43 FITNESS_BELOW_THRESH
+[185/380   2332s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R2      s=3 ok=1 f=9.53e-09 evals=  436645 t=  88.8s ms= 3.46 FITNESS_BELOW_THRESH
+[186/380   2410s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R3      s=1 ok=1 f=9.99e-09 evals=  423096 t=  85.3s ms= 3.43 FITNESS_BELOW_THRESH
+[187/380   2411s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Sphere             s=0 ok=1 f=9.70e-09 evals=   11815 t=   0.4s ms= 0.60 FITNESS_BELOW_THRESH
+[188/380   2411s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Sphere             s=1 ok=1 f=9.57e-09 evals=   12172 t=   0.4s ms= 0.59 FITNESS_BELOW_THRESH
+[189/380   2412s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Sphere             s=2 ok=1 f=9.89e-09 evals=   11832 t=   0.5s ms= 0.65 FITNESS_BELOW_THRESH
+[190/380   2412s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Sphere             s=3 ok=1 f=9.80e-09 evals=   12189 t=   0.4s ms= 0.59 FITNESS_BELOW_THRESH
+[191/380   2413s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Sphere             s=4 ok=1 f=9.84e-09 evals=   11883 t=   0.4s ms= 0.59 FITNESS_BELOW_THRESH
+[192/380   2413s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R3      s=3 ok=1 f=9.59e-09 evals=  414562 t=  83.8s ms= 3.44 FITNESS_BELOW_THRESH
+[193/380   2414s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar         s=0 ok=1 f=9.50e-09 evals=   36958 t=   1.3s ms= 0.61 FITNESS_BELOW_THRESH
+[194/380   2414s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar         s=1 ok=1 f=9.40e-09 evals=   36856 t=   1.3s ms= 0.58 FITNESS_BELOW_THRESH
+[195/380   2415s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar         s=2 ok=1 f=9.75e-09 evals=   37417 t=   1.4s ms= 0.62 FITNESS_BELOW_THRESH
+[196/380   2416s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar         s=3 ok=1 f=9.89e-09 evals=   37655 t=   1.3s ms= 0.61 FITNESS_BELOW_THRESH
+[197/380   2417s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar         s=4 ok=1 f=9.47e-09 evals=   36720 t=   1.6s ms= 0.72 FITNESS_BELOW_THRESH
+[198/380   2417s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R3      s=4 ok=1 f=9.54e-09 evals=  424184 t=  85.4s ms= 3.42 FITNESS_BELOW_THRESH
+[199/380   2419s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus             s=0 ok=1 f=9.87e-09 evals=   87567 t=   3.4s ms= 0.65 FITNESS_BELOW_THRESH
+[200/380   2420s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus             s=1 ok=1 f=9.82e-09 evals=   88791 t=   3.2s ms= 0.61 FITNESS_BELOW_THRESH
+[201/380   2420s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus             s=2 ok=1 f=7.73e-09 evals=   87652 t=   3.1s ms= 0.60 FITNESS_BELOW_THRESH
+[202/380   2423s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus             s=3 ok=1 f=9.66e-09 evals=   89029 t=   3.2s ms= 0.62 FITNESS_BELOW_THRESH
+[203/380   2423s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus             s=4 ok=1 f=9.50e-09 evals=   88128 t=   3.4s ms= 0.65 FITNESS_BELOW_THRESH
+[204/380   2526s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid          s=0 ok=0 f=2.08e+01 evals= 3000007 t= 105.3s ms= 0.60 MAX_ITER_REACHED
+[205/380   2526s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid          s=1 ok=0 f=8.48e+00 evals= 3000007 t= 103.4s ms= 0.59 MAX_ITER_REACHED
+[206/380   2527s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid          s=2 ok=0 f=1.42e+01 evals= 3000007 t= 104.0s ms= 0.59 MAX_ITER_REACHED
+[207/380   2531s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=0 ok=1 f=9.90e-09 evals=   80291 t=   3.3s ms= 0.69 FITNESS_BELOW_THRESH
+[208/380   2534s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=1 ok=1 f=9.81e-09 evals=   83674 t=   3.4s ms= 0.70 FITNESS_BELOW_THRESH
+[209/380   2537s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=2 ok=1 f=9.95e-09 evals=   77520 t=   3.0s ms= 0.66 FITNESS_BELOW_THRESH
+[210/380   2541s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=3 ok=1 f=9.49e-09 evals=   95455 t=   3.8s ms= 0.68 FITNESS_BELOW_THRESH
+[211/380   2544s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rotated Ellipsoid  s=4 ok=1 f=9.86e-09 evals=   84796 t=   3.5s ms= 0.70 FITNESS_BELOW_THRESH
+[212/380   2568s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R3      s=0 ok=0 f=3.99e+00 evals= 1229729 t= 245.2s ms= 3.39 SIGMA_BELOW_THRESH
+[213/380   2570s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=0 ok=1 f=9.69e-09 evals=  563873 t=  25.2s ms= 0.76 FITNESS_BELOW_THRESH
+[214/380   2593s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=1 ok=1 f=9.91e-09 evals=  555016 t=  24.3s ms= 0.74 FITNESS_BELOW_THRESH
+[215/380   2594s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=2 ok=1 f=8.77e-09 evals=  549423 t=  24.0s ms= 0.74 FITNESS_BELOW_THRESH
+[216/380   2617s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=3 ok=1 f=9.63e-09 evals=  553435 t=  24.9s ms= 0.77 FITNESS_BELOW_THRESH
+[217/380   2618s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=4 ok=1 f=9.61e-09 evals=  552143 t=  24.4s ms= 0.75 FITNESS_BELOW_THRESH
+[218/380   2632s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid          s=3 ok=0 f=9.95e+00 evals= 3000007 t= 106.0s ms= 0.60 MAX_ITER_REACHED
+[219/380   2632s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid          s=4 ok=0 f=1.90e+01 evals= 3000007 t= 105.8s ms= 0.60 MAX_ITER_REACHED
+[220/380   2634s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=5 ok=1 f=9.99e-09 evals=  371314 t=  16.4s ms= 0.75 FITNESS_BELOW_THRESH
+[221/380   2634s] DLR-Iso | lam=17 | s0=0.3 | r=50 | int=1 | sel=kl | K=B Rosenbrock R3      s=2 ok=0 f=3.99e+00 evals= 1540387 t= 307.5s ms= 3.39 SIGMA_BELOW_THRESH
+[222/380   2642s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=6 ok=1 f=9.58e-09 evals=  542147 t=  24.2s ms= 0.76 FITNESS_BELOW_THRESH
+[223/380   2656s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=7 ok=1 f=9.99e-09 evals=  543014 t=  24.5s ms= 0.77 FITNESS_BELOW_THRESH
+[224/380   2657s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=8 ok=1 f=9.67e-09 evals=  554999 t=  24.9s ms= 0.76 FITNESS_BELOW_THRESH
+[225/380   2658s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock         s=9 ok=1 f=9.92e-09 evals=  541977 t=  24.5s ms= 0.77 FITNESS_BELOW_THRESH
+[226/380   2756s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R1       s=0 ok=0 f=1.87e+01 evals= 3000007 t= 121.8s ms= 0.69 MAX_ITER_REACHED
+[227/380   2764s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R1       s=1 ok=0 f=1.46e+01 evals= 3000007 t= 121.7s ms= 0.69 MAX_ITER_REACHED
+[228/380   2778s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R1       s=2 ok=0 f=1.04e+01 evals= 3000007 t= 121.9s ms= 0.69 MAX_ITER_REACHED
+[229/380   2778s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R1       s=3 ok=0 f=5.51e+00 evals= 3000007 t= 121.7s ms= 0.69 MAX_ITER_REACHED
+[230/380   2780s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R1       s=4 ok=0 f=1.51e+01 evals= 3000007 t= 121.9s ms= 0.69 MAX_ITER_REACHED
+[231/380   2878s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R2       s=0 ok=0 f=4.88e+00 evals= 3000007 t= 121.4s ms= 0.69 MAX_ITER_REACHED
+[232/380   2886s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R2       s=1 ok=0 f=1.02e+01 evals= 3000007 t= 122.2s ms= 0.69 MAX_ITER_REACHED
+[233/380   2899s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R2       s=3 ok=0 f=1.12e+01 evals= 3000007 t= 121.1s ms= 0.69 MAX_ITER_REACHED
+[234/380   2901s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R2       s=2 ok=0 f=1.15e+01 evals= 3000007 t= 122.6s ms= 0.69 MAX_ITER_REACHED
+[235/380   2902s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R2       s=4 ok=0 f=2.14e+01 evals= 3000007 t= 121.3s ms= 0.69 MAX_ITER_REACHED
+[236/380   3000s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R3       s=0 ok=0 f=1.58e+01 evals= 3000007 t= 121.5s ms= 0.69 MAX_ITER_REACHED
+[237/380   3003s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R1          s=0 ok=1 f=9.85e-09 evals=   87737 t=   3.9s ms= 0.75 FITNESS_BELOW_THRESH
+[238/380   3007s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R1          s=1 ok=1 f=9.36e-09 evals=   88655 t=   3.7s ms= 0.71 FITNESS_BELOW_THRESH
+[239/380   3008s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R3       s=1 ok=0 f=1.42e+01 evals= 3000007 t= 121.2s ms= 0.69 MAX_ITER_REACHED
+[240/380   3011s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R1          s=2 ok=1 f=9.57e-09 evals=   88145 t=   3.8s ms= 0.74 FITNESS_BELOW_THRESH
+[241/380   3011s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R1          s=3 ok=1 f=9.33e-09 evals=   88468 t=   3.8s ms= 0.74 FITNESS_BELOW_THRESH
+[242/380   3015s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R1          s=4 ok=1 f=9.72e-09 evals=   88009 t=   3.8s ms= 0.72 FITNESS_BELOW_THRESH
+[243/380   3015s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R2          s=0 ok=1 f=9.72e-09 evals=   88366 t=   3.8s ms= 0.73 FITNESS_BELOW_THRESH
+[244/380   3019s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R2          s=1 ok=1 f=9.90e-09 evals=   88366 t=   3.8s ms= 0.74 FITNESS_BELOW_THRESH
+[245/380   3019s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R2          s=2 ok=1 f=9.54e-09 evals=   87074 t=   3.9s ms= 0.76 FITNESS_BELOW_THRESH
+[246/380   3022s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R2          s=3 ok=1 f=9.05e-09 evals=   89471 t=   3.8s ms= 0.72 FITNESS_BELOW_THRESH
+[247/380   3023s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R2          s=4 ok=1 f=9.63e-09 evals=   88281 t=   3.8s ms= 0.73 FITNESS_BELOW_THRESH
+[248/380   3024s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R3       s=2 ok=0 f=8.77e+00 evals= 3000007 t= 124.6s ms= 0.71 MAX_ITER_REACHED
+[249/380   3024s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R3       s=4 ok=0 f=1.52e+01 evals= 3000007 t= 122.8s ms= 0.70 MAX_ITER_REACHED
+[250/380   3024s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Ellipsoid R3       s=3 ok=0 f=8.82e+00 evals= 3000007 t= 123.8s ms= 0.70 MAX_ITER_REACHED
+[251/380   3026s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R3          s=0 ok=1 f=9.88e-09 evals=   88485 t=   3.8s ms= 0.73 FITNESS_BELOW_THRESH
+[252/380   3027s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R3          s=1 ok=1 f=9.61e-09 evals=   88638 t=   3.8s ms= 0.73 FITNESS_BELOW_THRESH
+[253/380   3028s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R3          s=2 ok=1 f=9.80e-09 evals=   88298 t=   3.6s ms= 0.69 FITNESS_BELOW_THRESH
+[254/380   3028s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=0 ok=1 f=9.99e-09 evals=   36499 t=   1.6s ms= 0.73 FITNESS_BELOW_THRESH
+[255/380   3028s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R3          s=3 ok=1 f=9.66e-09 evals=   88638 t=   3.8s ms= 0.73 FITNESS_BELOW_THRESH
+[256/380   3028s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Discus R3          s=4 ok=1 f=9.70e-09 evals=   88366 t=   4.0s ms= 0.77 FITNESS_BELOW_THRESH
+[257/380   3028s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=1 ok=1 f=9.76e-09 evals=   36839 t=   1.8s ms= 0.81 FITNESS_BELOW_THRESH
+[258/380   3029s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=2 ok=1 f=9.64e-09 evals=   36924 t=   1.7s ms= 0.77 FITNESS_BELOW_THRESH
+[259/380   3029s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=3 ok=1 f=8.69e-09 evals=   37298 t=   1.6s ms= 0.75 FITNESS_BELOW_THRESH
+[260/380   3030s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R1      s=4 ok=1 f=9.61e-09 evals=   36567 t=   1.6s ms= 0.74 FITNESS_BELOW_THRESH
+[261/380   3030s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=0 ok=1 f=8.78e-09 evals=   37009 t=   1.6s ms= 0.72 FITNESS_BELOW_THRESH
+[262/380   3030s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=1 ok=1 f=9.58e-09 evals=   37196 t=   1.6s ms= 0.72 FITNESS_BELOW_THRESH
+[263/380   3031s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=2 ok=1 f=9.98e-09 evals=   37043 t=   1.6s ms= 0.74 FITNESS_BELOW_THRESH
+[264/380   3031s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=3 ok=1 f=9.89e-09 evals=   37094 t=   1.5s ms= 0.70 FITNESS_BELOW_THRESH
+[265/380   3031s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R2      s=4 ok=1 f=9.71e-09 evals=   36958 t=   1.6s ms= 0.74 FITNESS_BELOW_THRESH
+[266/380   3032s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=0 ok=1 f=9.95e-09 evals=   36805 t=   1.5s ms= 0.69 FITNESS_BELOW_THRESH
+[267/380   3032s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=1 ok=1 f=9.15e-09 evals=   36839 t=   1.7s ms= 0.77 FITNESS_BELOW_THRESH
+[268/380   3032s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=3 ok=1 f=9.31e-09 evals=   36448 t=   1.6s ms= 0.73 FITNESS_BELOW_THRESH
+[269/380   3033s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=2 ok=1 f=9.95e-09 evals=   36788 t=   1.6s ms= 0.75 FITNESS_BELOW_THRESH
+[270/380   3033s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Bent-Cigar R3      s=4 ok=1 f=9.64e-09 evals=   37060 t=   1.6s ms= 0.71 FITNESS_BELOW_THRESH
+[271/380   3051s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R1      s=0 ok=1 f=8.32e-09 evals=  375802 t=  19.2s ms= 0.87 FITNESS_BELOW_THRESH
+[272/380   3060s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R1      s=2 ok=1 f=9.86e-09 evals=  545598 t=  27.7s ms= 0.86 FITNESS_BELOW_THRESH
+[273/380   3060s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R1      s=1 ok=1 f=9.20e-09 evals=  563890 t=  28.8s ms= 0.87 FITNESS_BELOW_THRESH
+[274/380   3062s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R1      s=4 ok=1 f=9.66e-09 evals=  566576 t=  29.3s ms= 0.88 FITNESS_BELOW_THRESH
+[275/380   3080s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R2      s=2 ok=1 f=8.60e-09 evals=  370294 t=  19.2s ms= 0.88 FITNESS_BELOW_THRESH
+[276/380   3080s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R2      s=0 ok=1 f=9.67e-09 evals=  555696 t=  29.3s ms= 0.90 FITNESS_BELOW_THRESH
+[277/380   3089s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R2      s=1 ok=1 f=9.65e-09 evals=  549678 t=  28.5s ms= 0.88 FITNESS_BELOW_THRESH
+[278/380   3091s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R2      s=3 ok=1 f=9.92e-09 evals=  545921 t=  28.5s ms= 0.89 FITNESS_BELOW_THRESH
+[279/380   3108s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R3      s=0 ok=1 f=9.59e-09 evals=  549117 t=  28.1s ms= 0.87 FITNESS_BELOW_THRESH
+[280/380   3109s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R2      s=4 ok=1 f=9.07e-09 evals=  575552 t=  29.1s ms= 0.86 FITNESS_BELOW_THRESH
+[281/380   3117s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R3      s=1 ok=1 f=9.55e-09 evals=  549355 t=  27.9s ms= 0.86 FITNESS_BELOW_THRESH
+[282/380   3117s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Sphere             s=0 ok=1 f=9.70e-09 evals=   11815 t=   0.4s ms= 0.54 FITNESS_BELOW_THRESH
+[283/380   3117s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Sphere             s=1 ok=1 f=9.57e-09 evals=   12172 t=   0.4s ms= 0.60 FITNESS_BELOW_THRESH
+[284/380   3118s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Sphere             s=2 ok=1 f=9.89e-09 evals=   11832 t=   0.4s ms= 0.57 FITNESS_BELOW_THRESH
+[285/380   3118s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Sphere             s=3 ok=1 f=9.36e-09 evals=   12019 t=   0.4s ms= 0.56 FITNESS_BELOW_THRESH
+[286/380   3119s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Sphere             s=4 ok=1 f=8.05e-09 evals=   12206 t=   0.4s ms= 0.62 FITNESS_BELOW_THRESH
+[287/380   3119s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R3      s=2 ok=1 f=9.68e-09 evals=  547978 t=  28.2s ms= 0.88 FITNESS_BELOW_THRESH
+[288/380   3120s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar         s=0 ok=1 f=9.54e-09 evals=   37383 t=   1.4s ms= 0.65 FITNESS_BELOW_THRESH
+[289/380   3120s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar         s=1 ok=1 f=9.40e-09 evals=   36856 t=   1.3s ms= 0.61 FITNESS_BELOW_THRESH
+[290/380   3121s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar         s=2 ok=1 f=9.34e-09 evals=   37145 t=   1.3s ms= 0.58 FITNESS_BELOW_THRESH
+[291/380   3122s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar         s=3 ok=1 f=9.89e-09 evals=   37655 t=   1.4s ms= 0.62 FITNESS_BELOW_THRESH
+[292/380   3123s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar         s=4 ok=1 f=9.47e-09 evals=   36720 t=   1.3s ms= 0.58 FITNESS_BELOW_THRESH
+[293/380   3125s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus             s=0 ok=1 f=9.29e-09 evals=   87754 t=   3.3s ms= 0.64 FITNESS_BELOW_THRESH
+[294/380   3126s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus             s=1 ok=1 f=9.82e-09 evals=   88791 t=   3.2s ms= 0.62 FITNESS_BELOW_THRESH
+[295/380   3128s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus             s=2 ok=1 f=9.78e-09 evals=   88179 t=   3.2s ms= 0.62 FITNESS_BELOW_THRESH
+[296/380   3129s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus             s=3 ok=1 f=9.98e-09 evals=   88842 t=   3.2s ms= 0.62 FITNESS_BELOW_THRESH
+[297/380   3131s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus             s=4 ok=1 f=8.92e-09 evals=   88519 t=   3.2s ms= 0.62 FITNESS_BELOW_THRESH
+[298/380   3137s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R3      s=3 ok=1 f=9.35e-09 evals=  548862 t=  28.4s ms= 0.88 FITNESS_BELOW_THRESH
+[299/380   3138s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R3      s=4 ok=1 f=9.66e-09 evals=  548284 t=  28.7s ms= 0.89 FITNESS_BELOW_THRESH
+[300/380   3184s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=deviation | K=B Rosenbrock R1      s=3 ok=0 f=3.99e+00 evals= 3000007 t= 151.8s ms= 0.86 MAX_ITER_REACHED
+[301/380   3233s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid          s=0 ok=0 f=4.90e+01 evals= 3000007 t= 103.9s ms= 0.59 MAX_ITER_REACHED
+[302/380   3236s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid          s=1 ok=0 f=2.18e+01 evals= 3000007 t= 104.8s ms= 0.59 MAX_ITER_REACHED
+[303/380   3236s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=0 ok=1 f=9.90e-09 evals=   80291 t=   3.3s ms= 0.70 FITNESS_BELOW_THRESH
+[304/380   3239s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=1 ok=1 f=9.81e-09 evals=   83674 t=   3.2s ms= 0.66 FITNESS_BELOW_THRESH
+[305/380   3240s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=2 ok=1 f=9.94e-09 evals=   90831 t=   3.4s ms= 0.64 FITNESS_BELOW_THRESH
+[306/380   3242s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid          s=3 ok=0 f=3.03e+00 evals= 3000007 t= 104.4s ms= 0.59 MAX_ITER_REACHED
+[307/380   3242s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid          s=2 ok=0 f=1.42e+01 evals= 3000007 t= 105.3s ms= 0.60 MAX_ITER_REACHED
+[308/380   3243s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=3 ok=1 f=9.49e-09 evals=   95455 t=   3.9s ms= 0.69 FITNESS_BELOW_THRESH
+[309/380   3243s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rotated Ellipsoid  s=4 ok=1 f=9.63e-09 evals=   85102 t=   3.5s ms= 0.70 FITNESS_BELOW_THRESH
+[310/380   3267s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=3 ok=1 f=9.74e-09 evals=  529992 t=  23.1s ms= 0.74 FITNESS_BELOW_THRESH
+[311/380   3267s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=0 ok=1 f=9.69e-09 evals=  563873 t=  25.3s ms= 0.76 FITNESS_BELOW_THRESH
+[312/380   3267s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=2 ok=1 f=8.77e-09 evals=  549423 t=  24.1s ms= 0.74 FITNESS_BELOW_THRESH
+[313/380   3284s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=5 ok=1 f=9.99e-09 evals=  371314 t=  16.6s ms= 0.76 FITNESS_BELOW_THRESH
+[314/380   3289s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid          s=4 ok=0 f=1.90e+01 evals= 3000007 t= 104.6s ms= 0.59 MAX_ITER_REACHED
+[315/380   3291s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=4 ok=1 f=9.61e-09 evals=  552143 t=  24.3s ms= 0.75 FITNESS_BELOW_THRESH
+[316/380   3291s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=6 ok=1 f=9.24e-09 evals=  532321 t=  23.7s ms= 0.76 FITNESS_BELOW_THRESH
+[317/380   3307s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=7 ok=1 f=9.22e-09 evals=  527323 t=  23.3s ms= 0.75 FITNESS_BELOW_THRESH
+[318/380   3311s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=1 ok=0 f=3.99e+00 evals= 1553919 t=  69.0s ms= 0.75 SIGMA_BELOW_THRESH
+[319/380   3313s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=8 ok=1 f=9.67e-09 evals=  554999 t=  24.4s ms= 0.75 FITNESS_BELOW_THRESH
+[320/380   3316s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock         s=9 ok=1 f=9.37e-09 evals=  553775 t=  24.7s ms= 0.76 FITNESS_BELOW_THRESH
+[321/380   3412s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R1       s=0 ok=0 f=1.87e+01 evals= 3000007 t= 120.5s ms= 0.68 MAX_ITER_REACHED
+[322/380   3426s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R1       s=1 ok=0 f=1.54e+01 evals= 3000007 t= 118.2s ms= 0.67 MAX_ITER_REACHED
+[323/380   3429s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R1       s=2 ok=0 f=5.24e+00 evals= 3000007 t= 118.1s ms= 0.67 MAX_ITER_REACHED
+[324/380   3431s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R1       s=3 ok=0 f=5.51e+00 evals= 3000007 t= 117.6s ms= 0.67 MAX_ITER_REACHED
+[325/380   3433s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R1       s=4 ok=0 f=1.51e+01 evals= 3000007 t= 117.8s ms= 0.67 MAX_ITER_REACHED
+[326/380   3528s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R2       s=0 ok=0 f=4.95e+00 evals= 3000007 t= 116.0s ms= 0.66 MAX_ITER_REACHED
+[327/380   3541s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R2       s=1 ok=0 f=1.02e+01 evals= 3000007 t= 115.7s ms= 0.66 MAX_ITER_REACHED
+[328/380   3544s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R2       s=2 ok=0 f=1.15e+01 evals= 3000007 t= 115.2s ms= 0.65 MAX_ITER_REACHED
+[329/380   3546s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R2       s=3 ok=0 f=1.12e+01 evals= 3000007 t= 114.8s ms= 0.65 MAX_ITER_REACHED
+[330/380   3549s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R2       s=4 ok=0 f=8.87e+00 evals= 3000007 t= 115.3s ms= 0.65 MAX_ITER_REACHED
+[331/380   3645s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R3       s=0 ok=0 f=1.58e+01 evals= 3000007 t= 116.9s ms= 0.66 MAX_ITER_REACHED
+[332/380   3649s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R1          s=0 ok=1 f=9.73e-09 evals=   88604 t=   3.7s ms= 0.72 FITNESS_BELOW_THRESH
+[333/380   3652s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R1          s=1 ok=1 f=9.36e-09 evals=   88655 t=   3.7s ms= 0.70 FITNESS_BELOW_THRESH
+[334/380   3656s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R1          s=2 ok=1 f=9.57e-09 evals=   88145 t=   3.5s ms= 0.68 FITNESS_BELOW_THRESH
+[335/380   3658s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R3       s=1 ok=0 f=9.99e+00 evals= 3000007 t= 117.1s ms= 0.66 MAX_ITER_REACHED
+[336/380   3660s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R1          s=3 ok=1 f=9.39e-09 evals=   89046 t=   3.7s ms= 0.71 FITNESS_BELOW_THRESH
+[337/380   3662s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R1          s=4 ok=1 f=9.72e-09 evals=   88009 t=   3.8s ms= 0.73 FITNESS_BELOW_THRESH
+[338/380   3663s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R3       s=2 ok=0 f=8.77e+00 evals= 3000007 t= 118.3s ms= 0.67 MAX_ITER_REACHED
+[339/380   3663s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R3       s=3 ok=0 f=8.82e+00 evals= 3000007 t= 117.6s ms= 0.67 MAX_ITER_REACHED
+[340/380   3664s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R2          s=0 ok=1 f=9.72e-09 evals=   88366 t=   3.9s ms= 0.74 FITNESS_BELOW_THRESH
+[341/380   3666s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R2          s=1 ok=1 f=9.40e-09 evals=   87686 t=   3.7s ms= 0.71 FITNESS_BELOW_THRESH
+[342/380   3666s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R2          s=2 ok=1 f=9.85e-09 evals=   87414 t=   3.6s ms= 0.71 FITNESS_BELOW_THRESH
+[343/380   3667s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Ellipsoid R3       s=4 ok=0 f=1.52e+01 evals= 3000007 t= 118.0s ms= 0.67 MAX_ITER_REACHED
+[344/380   3667s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R2          s=3 ok=1 f=9.68e-09 evals=   88638 t=   3.4s ms= 0.65 FITNESS_BELOW_THRESH
+[345/380   3667s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R2          s=4 ok=1 f=9.99e-09 evals=   88468 t=   3.5s ms= 0.67 FITNESS_BELOW_THRESH
+[346/380   3670s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R3          s=0 ok=1 f=9.88e-09 evals=   88485 t=   3.7s ms= 0.72 FITNESS_BELOW_THRESH
+[347/380   3670s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R3          s=1 ok=1 f=9.61e-09 evals=   88638 t=   3.7s ms= 0.71 FITNESS_BELOW_THRESH
+[348/380   3670s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R3          s=2 ok=1 f=9.80e-09 evals=   88298 t=   3.7s ms= 0.72 FITNESS_BELOW_THRESH
+[349/380   3671s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R3          s=3 ok=1 f=9.66e-09 evals=   88638 t=   3.7s ms= 0.71 FITNESS_BELOW_THRESH
+[350/380   3671s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Discus R3          s=4 ok=1 f=8.56e-09 evals=   88774 t=   3.8s ms= 0.72 FITNESS_BELOW_THRESH
+[351/380   3671s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R1      s=0 ok=1 f=9.99e-09 evals=   36499 t=   1.6s ms= 0.73 FITNESS_BELOW_THRESH
+[352/380   3671s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R1      s=1 ok=1 f=9.79e-09 evals=   36482 t=   1.5s ms= 0.69 FITNESS_BELOW_THRESH
+[353/380   3672s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R1      s=2 ok=1 f=9.64e-09 evals=   36924 t=   1.5s ms= 0.69 FITNESS_BELOW_THRESH
+[354/380   3672s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R1      s=3 ok=1 f=8.69e-09 evals=   37298 t=   1.6s ms= 0.71 FITNESS_BELOW_THRESH
+[355/380   3672s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R1      s=4 ok=1 f=9.61e-09 evals=   36567 t=   1.5s ms= 0.68 FITNESS_BELOW_THRESH
+[356/380   3673s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R2      s=0 ok=1 f=8.78e-09 evals=   37009 t=   1.5s ms= 0.71 FITNESS_BELOW_THRESH
+[357/380   3673s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R2      s=1 ok=1 f=9.97e-09 evals=   36703 t=   1.6s ms= 0.73 FITNESS_BELOW_THRESH
+[358/380   3674s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R2      s=2 ok=1 f=9.98e-09 evals=   37043 t=   1.7s ms= 0.76 FITNESS_BELOW_THRESH
+[359/380   3674s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R2      s=3 ok=1 f=9.89e-09 evals=   37009 t=   1.6s ms= 0.74 FITNESS_BELOW_THRESH
+[360/380   3674s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R2      s=4 ok=1 f=9.34e-09 evals=   36958 t=   1.7s ms= 0.80 FITNESS_BELOW_THRESH
+[361/380   3675s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R3      s=0 ok=1 f=9.95e-09 evals=   36805 t=   1.8s ms= 0.82 FITNESS_BELOW_THRESH
+[362/380   3675s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R3      s=1 ok=1 f=9.09e-09 evals=   37009 t=   1.6s ms= 0.74 FITNESS_BELOW_THRESH
+[363/380   3675s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R3      s=2 ok=1 f=9.95e-09 evals=   36788 t=   1.5s ms= 0.70 FITNESS_BELOW_THRESH
+[364/380   3675s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R3      s=3 ok=1 f=8.45e-09 evals=   37077 t=   1.6s ms= 0.73 FITNESS_BELOW_THRESH
+[365/380   3676s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Bent-Cigar R3      s=4 ok=1 f=9.70e-09 evals=   36924 t=   1.5s ms= 0.70 FITNESS_BELOW_THRESH
+[366/380   3693s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R1      s=0 ok=1 f=8.32e-09 evals=  375802 t=  18.9s ms= 0.86 FITNESS_BELOW_THRESH
+[367/380   3701s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R1      s=4 ok=1 f=9.95e-09 evals=  522631 t=  25.6s ms= 0.83 FITNESS_BELOW_THRESH
+[368/380   3702s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R1      s=2 ok=1 f=9.90e-09 evals=  551888 t=  27.0s ms= 0.83 FITNESS_BELOW_THRESH
+[369/380   3702s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R1      s=1 ok=1 f=9.20e-09 evals=  563890 t=  27.8s ms= 0.84 FITNESS_BELOW_THRESH
+[370/380   3727s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R2      s=1 ok=1 f=9.65e-09 evals=  549678 t=  26.0s ms= 0.80 FITNESS_BELOW_THRESH
+[371/380   3728s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R2      s=2 ok=1 f=9.79e-09 evals=  538339 t=  25.8s ms= 0.81 FITNESS_BELOW_THRESH
+[372/380   3729s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R2      s=3 ok=1 f=9.13e-09 evals=  541960 t=  26.0s ms= 0.82 FITNESS_BELOW_THRESH
+[373/380   3754s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R2      s=4 ok=1 f=8.83e-09 evals=  559317 t=  26.5s ms= 0.81 FITNESS_BELOW_THRESH
+[374/380   3754s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R3      s=1 ok=1 f=9.60e-09 evals=  534667 t=  25.8s ms= 0.82 FITNESS_BELOW_THRESH
+[375/380   3755s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R3      s=0 ok=1 f=9.59e-09 evals=  549117 t=  26.6s ms= 0.82 FITNESS_BELOW_THRESH
+[376/380   3759s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R2      s=0 ok=0 f=3.99e+00 evals= 1277737 t=  65.6s ms= 0.87 SIGMA_BELOW_THRESH
+[377/380   3780s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R3      s=4 ok=1 f=9.17e-09 evals=  549712 t=  25.3s ms= 0.78 FITNESS_BELOW_THRESH
+[378/380   3780s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R3      s=3 ok=1 f=9.67e-09 evals=  551633 t=  25.9s ms= 0.80 FITNESS_BELOW_THRESH
+[379/380   3814s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R1      s=3 ok=0 f=3.99e+00 evals= 3000007 t= 138.8s ms= 0.79 MAX_ITER_REACHED
+[380/380   3826s] DLR-Iso | lam=17 | s0=0.3 | r=10 | int=1 | sel=kl | K=B Rosenbrock R3      s=2 ok=0 f=3.99e+00 evals= 1663739 t=  72.5s ms= 0.74 SIGMA_BELOW_THRESH
+done in 3828s
