@@ -193,47 +193,6 @@ def _iso_noise_threshold(steps_aug, weights_sorted, lr_rank_mu, psi_ref,
 
 ISO_OPTION_KERNELS = '''\
 @njit(
-    f8_2d(              # Return: K (dim x rank)
-        f8_2d,          # basis
-        f8_1d,          # lam
-        f8,             # psi
-        f8,             # keep (1 - d)
-        f8_2d,          # steps_sorted
-        f8_2d,          # weights_sorted_2d
-        f8_1d,          # path_cov
-        f8,             # lr_rank_one
-        f8,             # lr_rank_mu
-        i8              # k_step (0: A, 1: B)
-        ),
-    fastmath=True
-    )
-def _iso_k_step(basis, lam, psi, keep, steps_sorted, weights_sorted_2d,
-                path_cov, lr_rank_one, lr_rank_mu, k_step):
-    """K-step (PLAN.md 2.6 b). Form A: K = C^+ U (the isotropic part drops
-    out, P_perp U = 0). Form B: K = (C^+ - keep psi I) U."""
-
-    # Ensure array layouts
-    basis = asfortranarray(basis)
-
-    # Compute the rank-one and rank-mu terms
-    rank_one_term_u = path_cov[:, None] * (path_cov @ basis)
-    steps_basis = steps_sorted @ basis
-    rank_mu_term_u = steps_sorted.T @ (weights_sorted_2d * steps_basis)
-
-    # Get the weights of the old basis directions
-    if k_step == 1:
-        lam_k = lam - psi
-    else:
-        lam_k = lam.copy()
-
-    return ascontiguousarray(
-        lr_rank_one * rank_one_term_u
-        + lr_rank_mu * rank_mu_term_u
-        + keep * (basis * lam_k)
-        )
-
-
-@njit(
     i8_1d(              # Return: indices of the selected pairs, ascending
         f8_1d,          # evals (descending)
         f8,             # psi_zero
@@ -397,11 +356,30 @@ def _iso_bug_step(
         )
     keep = 1.0 - lr_decay
 
-    # K-step: K = C^+ U (form A) or (C^+ - psi_0 I) U (form B)
-    k_slice = _iso_k_step(
-        basis, lam, psi, keep, steps_sorted, weights_sorted_2d, path_cov,
-        lr_rank_one, lr_rank_mu, k_step
-        )
+    # K-step (PLAN.md 2.6 b): rank-one and rank-mu terms on the basis
+    rank_one_term_u = path_cov[:, None] * (path_cov @ basis)
+    steps_basis = steps_sorted @ basis
+    rank_mu_term_u = steps_sorted.T @ (weights_sorted_2d * steps_basis)
+
+    # Check if the default form A is used: K = C^+ U (the isotropic part
+    # drops out, P_perp U = 0); inline expression as in the version without
+    # options (a separate kernel changes the rounding at rank 1, test U8)
+    if k_step == 0:
+
+        k_slice = (
+            lr_rank_one * rank_one_term_u
+            + lr_rank_mu * rank_mu_term_u
+            + keep * (basis * lam)
+            )
+
+    else:
+
+        # Form B: K = (C^+ - (1 - d) psi I) U
+        k_slice = (
+            lr_rank_one * rank_one_term_u
+            + lr_rank_mu * rank_mu_term_u
+            + keep * (basis * (lam - psi))
+            )
 
     # Compute the orthonormal basis of the K-step
     q_slice, _ = qr(k_slice)
