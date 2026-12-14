@@ -46,6 +46,23 @@ Diagnostics on the solver (cumulative over all updates)
 
 Rotation hook: as in make_dlr_ident_rot.py (z_2, initial basis, random
 augmentation vectors). No Lanczos start vector any more.
+
+Options (PLAN.md 2.6), constructor arguments of DLRCMAESIso. The defaults
+run bitwise as commit a53711d (test U8). psi_0 = (1 - d) psi_old.
+    selection   'largest' (default)  largest eigenvalues mu_j of M
+                'deviation'          largest |mu_j / psi_0 - 1|
+                'kl'                 k largest and r - k smallest, k by the
+                                     KL objective
+    k_step      'A' (default)        K = C^+ U
+                'B'                  K = (C^+ - psi_0 I) U
+    rank_ref    'trace' (default)    reference of the rank statistic as
+                                     described above
+                'background'         psi_0
+    sampling    'two' (default)      z_1 (dim. r) and z_2 (dim. n)
+                'one'                y = C^(1/2) z, one z (dim. n)
+A run started at r = n has no psi yet; psi_0 is then the mean of the
+smallest max(1, n//10) eigenvalues of M (flag _psi_known, set at the first
+update with r_new < n).
 """
 
 from pathlib import Path
@@ -174,6 +191,114 @@ def _iso_noise_threshold(steps_aug, weights_sorted, lr_rank_mu, psi_ref,
 
 '''
 
+ISO_OPTION_KERNELS = '''\
+@njit(
+    f8_2d(              # Return: K (dim x rank)
+        f8_2d,          # basis
+        f8_1d,          # lam
+        f8,             # psi
+        f8,             # keep (1 - d)
+        f8_2d,          # steps_sorted
+        f8_2d,          # weights_sorted_2d
+        f8_1d,          # path_cov
+        f8,             # lr_rank_one
+        f8,             # lr_rank_mu
+        i8              # k_step (0: A, 1: B)
+        ),
+    fastmath=True
+    )
+def _iso_k_step(basis, lam, psi, keep, steps_sorted, weights_sorted_2d,
+                path_cov, lr_rank_one, lr_rank_mu, k_step):
+    """K-step (PLAN.md 2.6 b). Form A: K = C^+ U (the isotropic part drops
+    out, P_perp U = 0). Form B: K = (C^+ - keep psi I) U."""
+
+    # Ensure array layouts
+    basis = asfortranarray(basis)
+
+    # Compute the rank-one and rank-mu terms
+    rank_one_term_u = path_cov[:, None] * (path_cov @ basis)
+    steps_basis = steps_sorted @ basis
+    rank_mu_term_u = steps_sorted.T @ (weights_sorted_2d * steps_basis)
+
+    # Get the weights of the old basis directions
+    if k_step == 1:
+        lam_k = lam - psi
+    else:
+        lam_k = lam.copy()
+
+    return ascontiguousarray(
+        lr_rank_one * rank_one_term_u
+        + lr_rank_mu * rank_mu_term_u
+        + keep * (basis * lam_k)
+        )
+
+
+@njit(
+    i8_1d(              # Return: indices of the selected pairs, ascending
+        f8_1d,          # evals (descending)
+        f8,             # psi_zero
+        f8,             # trace_total (tr C^+)
+        f8,             # floor
+        i8,             # dim
+        i8,             # rank_new
+        i8              # selection (0: largest, 1: deviation, 2: kl)
+        ),
+    fastmath=False
+    )
+def _iso_select(evals, psi_zero, trace_total, floor, dim, rank_new,
+                selection):
+    """Select rank_new eigenpairs (PLAN.md 2.6 a)."""
+
+    # Get the number of candidates
+    n_evals = evals.size
+
+    # Check if there is nothing to choose
+    if selection == 0 or rank_new >= n_evals:
+
+        return arange(min(rank_new, n_evals))
+
+    # Check if the largest deviations from the background are kept
+    if selection == 1:
+
+        deviation = nabs(evals / psi_zero - 1.0)
+
+        return sort(argsort(-deviation)[:rank_new])
+
+    # KL: the discarded block is contiguous, keep the k largest and the
+    # rank_new - k smallest; minimize sum_sel ln mu + (n - r) ln psi_k
+    best_k = rank_new
+    best_value = inf
+    log_evals = log(maximum(evals, floor))
+
+    for k in range(rank_new, -1, -1):
+
+        # Get the kept variance and log-variance
+        n_low = rank_new - k
+        kept = nsum(evals[:k]) + nsum(evals[n_evals - n_low:])
+        kept_log = nsum(log_evals[:k]) + nsum(log_evals[n_evals - n_low:])
+
+        # Get the remainder by the trace difference
+        psi_k = (trace_total - kept) / (dim - rank_new)
+
+        # Skip candidates without positive remainder (only numerically)
+        if psi_k <= 0.0:
+            continue
+
+        # Evaluate the KL objective (without constants)
+        value = kept_log + (dim - rank_new) * log(psi_k)
+
+        if value < best_value:
+            best_value = value
+            best_k = k
+
+    selected = arange(n_evals)
+    n_low = rank_new - best_k
+
+    return hstack((selected[:best_k], selected[n_evals - n_low:]))
+
+
+'''
+
 ISO_BUG_KERNEL = '''\
 @njit(
     types.Tuple((f8_2d, f8_1d, f8, i8, i8, i8, i8, i8, f8, f8))(
@@ -197,7 +322,11 @@ ISO_BUG_KERNEL = '''\
         f8,             # low_rank_bootstrap_quantile
         i8,             # streak
         f8,             # update_switch
-        f8_2d           # rotation_t
+        f8_2d,          # rotation_t
+        i8,             # selection (0: largest, 1: deviation, 2: kl)
+        i8,             # k_step (0: A, 1: B)
+        i8,             # rank_ref (0: trace, 1: background)
+        bo              # psi_known
         ),
     fastmath=True
     )
@@ -205,7 +334,8 @@ def _iso_bug_step(
     basis, lam, psi, steps, sorting, weights, path_cov, lr_cov, lr_rank_one,
     lr_rank_mu, low_rank_max_dimension, low_rank_is_adaptive,
     low_rank_energy_tolerance, low_rank_bootstrap_size,
-    low_rank_bootstrap_quantile, streak, update_switch, rotation_t):
+    low_rank_bootstrap_quantile, streak, update_switch, rotation_t,
+    selection, k_step, rank_ref, psi_known):
     """Perform a BUG step for C = U diag(lam) U^T + psi P_perp (PLAN.md 2.3).
     The rank selection arguments are used for low_rank_is_adaptive only.
     """
@@ -267,14 +397,10 @@ def _iso_bug_step(
         )
     keep = 1.0 - lr_decay
 
-    # K-step: K = C^+ U (the isotropic part drops out, P_perp U = 0)
-    rank_one_term_u = path_cov[:, None] * (path_cov @ basis)
-    steps_basis = steps_sorted @ basis
-    rank_mu_term_u = steps_sorted.T @ (weights_sorted_2d * steps_basis)
-    k_slice = (
-        lr_rank_one * rank_one_term_u
-        + lr_rank_mu * rank_mu_term_u
-        + keep * (basis * lam)
+    # K-step: K = C^+ U (form A) or (C^+ - psi_0 I) U (form B)
+    k_slice = _iso_k_step(
+        basis, lam, psi, keep, steps_sorted, weights_sorted_2d, path_cov,
+        lr_rank_one, lr_rank_mu, k_step
         )
 
     # Compute the orthonormal basis of the K-step
@@ -381,11 +507,33 @@ def _iso_bug_step(
     if floor <= 0.0:
         floor = 1e-300
 
+    # Trace of C^+
+    trace_cplus = (
+        lr_rank_one * (path_cov @ path_cov)
+        + lr_rank_mu * nsum(weights_sorted * nsum(steps_sorted**2, axis=1))
+        )
+    if full_rank:
+        trace_cplus += keep * nsum(lam)
+    else:
+        trace_cplus += keep * (nsum(lam) + (dim - rank) * psi)
+
+    # Background psi_0 = (1 - d) psi (PLAN.md 2.6)
+    if psi_known:
+        psi_zero = max(keep * psi, floor)
+    else:
+        n_lowest = max(1, dim // 10)
+        psi_zero = max(nsum(evals[dim - n_lowest:]) / n_lowest, floor)
+
     # Check if the rank should be adapted (PLAN.md 2.4)
     if low_rank_is_adaptive:
 
+        # Check if the background is the reference (PLAN.md 2.6 c)
+        if rank_ref == 1:
+
+            psi_ref = psi_zero
+
         # Check if there is no isotropic remainder
-        if full_rank:
+        elif full_rank:
 
             # Reference variance: mean of the smallest eigenvalues
             n_small = max(1, dim // 10)
@@ -430,9 +578,21 @@ def _iso_bug_step(
         # Keep the rank fixed
         rank_new = max(1, min(rank, low_rank_max_dimension, dim))
 
-    # Select the largest eigenpairs
-    sel_evals = evals[:rank_new].copy()
-    basis_new = uhat_aug @ evecs[:, :rank_new]
+    # Check if the largest eigenpairs are kept (default; own branch with the
+    # slices of the version without options, test U8)
+    if selection == 0:
+
+        sel_evals = evals[:rank_new].copy()
+        basis_new = uhat_aug @ evecs[:, :rank_new]
+
+    else:
+
+        # Select the eigenpairs (PLAN.md 2.6 a)
+        selected = _iso_select(
+            evals, psi_zero, trace_cplus, floor, dim, rank_new, selection
+            )
+        sel_evals = evals[selected]
+        basis_new = uhat_aug @ evecs[:, selected]
     lam_new = maximum(sel_evals, floor)
 
     # Initialize the remainder and its diagnostics
@@ -533,6 +693,39 @@ PATCHES_CLASS = [
     ("        self.logger = Logging('DLR-CMA-ES', min_log_level)\n",
      "        self.logger = Logging('DLR-CMA-ES-Iso', min_log_level)\n"),
     *PATCH_ROTATION_STORE,
+    # options (PLAN.md 2.6): constructor arguments
+    ("            rotation=None):\n",
+     "            rotation=None,\n"
+     "            selection='largest',\n"
+     "            k_step='A',\n"
+     "            rank_ref='trace',\n"
+     "            sampling='two'):\n"),
+    # options: validation, stored as integer codes for the kernels
+    ("        # Variant (iso_variant): optional rotation hook, all\n",
+     "        # Variant (iso_variant): options (PLAN.md 2.6)\n"
+     "        for name, value, allowed in (\n"
+     "                ('selection', selection, SELECTIONS),\n"
+     "                ('k_step', k_step, K_STEPS),\n"
+     "                ('rank_ref', rank_ref, RANK_REFS),\n"
+     "                ('sampling', sampling, SAMPLINGS)):\n"
+     "            if value not in allowed:\n"
+     "                raise ValueError(\n"
+     "                    f'{name} must be one of {allowed}, got {value!r}')\n"
+     "        self._selection = SELECTIONS.index(selection)\n"
+     "        self._k_step = K_STEPS.index(k_step)\n"
+     "        self._rank_ref = RANK_REFS.index(rank_ref)\n"
+     "        self._sampling = sampling\n"
+     "\n"
+     "        # Variant (iso_variant): optional rotation hook, all\n"),
+    ("# %% Class definition\n",
+     "# Options of the variant (PLAN.md 2.6), index = code in the kernels\n"
+     "SELECTIONS = ('largest', 'deviation', 'kl')\n"
+     "K_STEPS = ('A', 'B')\n"
+     "RANK_REFS = ('trace', 'background')\n"
+     "SAMPLINGS = ('two', 'one')\n"
+     "\n"
+     "\n"
+     "# %% Class definition\n"),
     # initial state
     ("        self._basis, _ = qr(\n"
      "            standard_normal((self._number_of_variables, self.rank))\n"
@@ -550,12 +743,20 @@ PATCHES_CLASS = [
      "        self._lam = ones(self.rank, dtype=float64)\n"
      "        self._psi_iso = 1.0\n"
      "\n"
+     "        # Variant (iso_variant): psi is a remainder (not at start r = n)\n"
+     "        self._psi_known = self.rank < self._number_of_variables\n"
+     "\n"
      "        # Variant (iso_variant): diagnostics (PLAN.md 2.3, steps 4, 6)\n"
      "        self._count_nonpos_eig = 0\n"
      "        self._count_psi_clamped = 0\n"
      "        self._count_reorth = 0\n"
      "        self._trace_perp = (0.0, 0.0)\n"
      "        self._trace_dev_max = 0.0\n"),
+    # random numbers of the sampling (PLAN.md 2.6 d)
+    ("        z_low_rank = self._rng.standard_normal((num_random, self.rank))\n",
+     "        if self._sampling == 'two':\n"
+     "            z_low_rank = self._rng.standard_normal(\n"
+     "                (num_random, self.rank))\n"),
     # sampling
     ("        # Calculate the root of the covariance matrix\n"
      "        sqrt_core = sqrt(maximum(self._core, 0.0))\n"
@@ -566,6 +767,10 @@ PATCHES_CLASS = [
      "        # Variant (iso_variant): rotation hook\n"
      "        if self._rotation is not None:\n"
      "            z_noise = z_noise @ self._rotation\n"
+     "\n"
+     "        # Variant (iso_variant): y = C^(1/2) z with one random vector\n"
+     "        if self._sampling == 'one':\n"
+     "            z_low_rank = z_noise @ self._basis\n"
      "\n"
      "        # Transform the samples: full eigenvalues on the basis, scalar\n"
      "        # remainder on its complement\n"
@@ -630,7 +835,11 @@ TELL_UPDATE_NEW = '''\
                 self._low_rank_bootstrap_quantile,
                 self._streak,
                 update_switch,
-                self._rotation_t
+                self._rotation_t,
+                self._selection,
+                self._k_step,
+                self._rank_ref,
+                self._psi_known
                 )
 
             # Save the covariance state variables
@@ -639,6 +848,8 @@ TELL_UPDATE_NEW = '''\
             self._psi_iso = psi_new
             self.rank = rank_new
             self._streak = streak
+            if rank_new < self._number_of_variables:
+                self._psi_known = True
 
             # Variant (iso_variant): counters and trace check
             self._count_nonpos_eig += n_nonpos
@@ -727,7 +938,8 @@ if __name__ == '__main__':
     text = replace_block(text, LANCZOS_START, LANCZOS_END,
                          ISO_SPECTRAL_KERNELS)
     text = apply(text, PATCHES_KERNELS)
-    text = replace_block(text, BUG_START, None, ISO_NOISE_KERNEL + bug_kernel)
+    text = replace_block(text, BUG_START, None,
+                         ISO_NOISE_KERNEL + ISO_OPTION_KERNELS + bug_kernel)
     # No library kernel that works on core/psi may remain
     for name in ('_lanczos_spectrum_extremes', '_lanczos_inverse_sqrt_product',
                  '_adaptive_bug_step', 'self._core', 'self._psi\n',

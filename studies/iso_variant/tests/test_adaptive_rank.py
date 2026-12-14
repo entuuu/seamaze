@@ -11,7 +11,7 @@ import pytest
 
 import dlr_variant_iso as iso
 from iso_helpers import (
-    NO_ROTATION, dense_c, make_iso, random_state, rel_err, solver_cplus,
+    dense_c, iso_step, make_iso, random_state, rel_err, solver_cplus,
     update_inputs)
 from run_helpers import run_history, seed_all
 from seamaze.benchmarks import Ellipsoid, Sphere
@@ -20,12 +20,11 @@ TOL_ENERGY, SIZE, QUANTILE = 1e-2, 32, 0.95
 
 
 def step(solver, basis, lam, psi, inputs, adaptive, streak=0):
-    return iso._iso_bug_step(
-        np.ascontiguousarray(basis), lam, float(psi), inputs['steps'],
-        inputs['sorting'], solver._weights, inputs['path_cov'],
-        solver._lr_cov, solver._lr_rank_one, solver._lr_rank_mu,
-        solver._number_of_variables, adaptive, TOL_ENERGY, SIZE, QUANTILE,
-        streak, inputs['update_switch'], NO_ROTATION)
+    """iso_step; make_iso has the rank parameters of the constants above."""
+    assert (solver._low_rank_energy_tolerance, solver._low_rank_bootstrap_size,
+            solver._low_rank_bootstrap_quantile) == (TOL_ENERGY, SIZE,
+                                                     QUANTILE)
+    return iso_step(solver, basis, lam, psi, inputs, adaptive, streak)
 
 
 def naive_threshold(steps, weights, lr_rank_mu, psi_ref):

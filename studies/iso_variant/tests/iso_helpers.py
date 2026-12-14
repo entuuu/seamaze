@@ -1,4 +1,4 @@
-"""Shared helpers for the unit tests U1-U6 (PLAN.md, section 4).
+"""Shared helpers for the unit tests U1-U12 (PLAN.md, section 4).
 
 Dense references are built from the factors with numpy; the dense CMA-ES
 target C^+ uses the exact quadratic forms y^T C^(-1) y for the rescaling
@@ -109,17 +109,28 @@ def solver_cplus(solver, c, inputs):
         solver._lr_rank_mu, inputs['update_switch'])
 
 
-def iso_step(solver, basis, lam, psi, inputs):
-    """Call the kernel _iso_bug_step like DLRCMAESIso.tell does."""
+def option_codes(selection='largest', k_step='A', rank_ref='trace'):
+    """Options (PLAN.md 2.6) as the integer codes of the kernel."""
+    return (iso.SELECTIONS.index(selection), iso.K_STEPS.index(k_step),
+            iso.RANK_REFS.index(rank_ref))
+
+
+def iso_step(solver, basis, lam, psi, inputs, adaptive=False, streak=0,
+             psi_known=None, **options):
+    """Call the kernel _iso_bug_step like DLRCMAESIso.tell does (fixed rank
+    unless adaptive). options: selection, k_step, rank_ref."""
+    if psi_known is None:
+        psi_known = basis.shape[1] < basis.shape[0]
     return iso._iso_bug_step(
         np.ascontiguousarray(basis), np.asarray(lam, float), float(psi),
         inputs['steps'], inputs['sorting'], solver._weights,
         inputs['path_cov'], solver._lr_cov, solver._lr_rank_one,
-        solver._lr_rank_mu, int(solver._low_rank_max_dimension), False,
+        solver._lr_rank_mu, int(solver._low_rank_max_dimension), adaptive,
         float(solver._low_rank_energy_tolerance),
         int(solver._low_rank_bootstrap_size),
-        float(solver._low_rank_bootstrap_quantile), 0,
-        inputs['update_switch'], NO_ROTATION)
+        float(solver._low_rank_bootstrap_quantile), streak,
+        inputs['update_switch'], NO_ROTATION, *option_codes(**options),
+        psi_known)
 
 
 def rel_err(a, b):

@@ -1,7 +1,12 @@
 # Plan: Rotationsinvariante DLR-CMA-ES-Variante mit isotropem Rest (Stufe I)
 
-Stand: 08.12.2026. Auftrag für Claude Code. Lies dieses Dokument ganz, bevor
-du etwas änderst oder startest.
+Stand: 10.12.2026 (Erstfassung 08.12.2026). Auftrag für Claude Code. Lies
+dieses Dokument ganz, bevor du etwas änderst oder startest.
+
+Neu am 10.12.2026, nach dem Piloten: Optionen der Variante (2.6),
+Hypothesen H7–H9, Tests U8–U12, Diagnosestufe D vor I3/I4 (Abschnitt 4 und
+Schritte 4a/4b in Abschnitt 5). Der Ryzen-Auftrag (`AUFTRAG_RYZEN.md`, I1/I2)
+läuft unverändert weiter.
 
 Ort und Branch: Dieser Plan liegt in `studies/iso_variant/` auf dem Branch
 **`iso-variant`**. Der Branch wurde am 08.12.2026 von `parameter-study`
@@ -87,7 +92,8 @@ Mit $a = U^\top v$ und $v_\perp = v - Ua$:
 | Kondition | $\max(\lambda_\text{max},\psi)/\min(\lambda_\text{min},\psi)$ | `_lanczos_spectrum_extremes` |
 
 Bei $r=n$ ist $v_\perp = 0$; alle Formeln bleiben gültig, $\psi$ wirkt nicht.
-In der Konditionsformel $\psi$ dann ignorieren.
+In der Konditionsformel $\psi$ dann ignorieren. Sampling mit nur einem
+Zufallsvektor: Option `sampling='one'` in 2.6 d.
 
 ### 2.3 Kovarianz-Update (ersetzt `_adaptive_bug_step`)
 
@@ -100,7 +106,8 @@ $$
 mit $d$, $w_i$ (inkl. Reskalierung der negativen Gewichte, jetzt mit exaktem
 $y^\top C^{-1}y$) wie in der Bibliothek. $C^+$ nie als $n\times n$ bilden.
 
-1. **K-Schritt.** $K = C^+U = (1-d)\,U\Lambda + c_1\,p_c(p_c^\top U) +
+1. **K-Schritt** (Form A; Form B in 2.6 b).
+   $K = C^+U = (1-d)\,U\Lambda + c_1\,p_c(p_c^\top U) +
    c_\mu\sum_i w_iy_i(y_i^\top U)$, dann $Q = \mathrm{orth}(K)$.
    (Der isotrope Teil fällt heraus, weil $P_\perp U = 0$.)
 2. **Augmentieren** wie in der Bibliothek ($p_c$, beste Schritte, zweimal
@@ -113,14 +120,25 @@ $y^\top C^{-1}y$) wie in der Bibliothek. $C^+$ nie als $n\times n$ bilden.
    c_1(\hat U^\top p_c)(\hat U^\top p_c)^\top + c_\mu\sum_i w_i(\hat U^\top y_i)(\hat U^\top y_i)^\top.
    $$
 
-   Das ist der entscheidende Unterschied zur Bibliothek: Dort geht nur der
-   Niedrigrang-Teil in $\hat S$ ein, negative Eigenwerte werden auf 0
-   gesetzt, und $\psi$ wird getrennt nachgeführt.
+   Die Bibliothek behandelt Niedrigrang-Teil und Diagonale dagegen getrennt:
+   Nur der Niedrigrang-Teil $L$ geht in $\hat S$ ein. Er wird erst gekürzt,
+   dann wird die Diagonale angepasst. Das ist so gewollt und kein Fehler,
+   aber nicht die beste Näherung von $C^+$ in der LRPD-Familie (Niedrigrang
+   plus positive Diagonale). Konkret:
+   - (i) Die Rangzahl kommt aus dem gewhiteten Off-Diagonal-Spektrum, die
+     behaltenen Vektoren kommen aus dem ungewhiteten $\hat S$. `[code]`
+     (`_dlrcmaes.py`, Zeilen 1557 und 1518)
+   - (ii) Der Kommentar zu `maximum(sigma, 0.0)` (Zeilen 1524/1525) nennt nur
+     Rundungsfehler. Laut U4 ist $L$ bei $r=n$ aber in 99–100 % der Updates
+     indefinit; der Anteil negativer Eigenwerte liegt je nach Lauf im Mittel
+     bei 0,16–0,26. Das Abschneiden entfernt also echte Anteile.
+     `[numerical]` (U4, $n=8$ und 20)
 4. **Eigenzerlegung** $\hat M = V\hat\Lambda V^\top$. Ist $C^+\succ0$, dann
    ist $\hat M\succ0$. Trotzdem prüfen: Zähler für Eigenwerte $\le0$
    mitschreiben und bei Bedarf auf eine kleine positive Untergrenze setzen.
 5. **Rangwahl** (Abschnitt 2.4), dann Auswahl von $r_\text{neu}$
-   Eigenpaaren. Phase 1: die **größten**. $U \leftarrow \hat U V_\text{sel}$,
+   Eigenpaaren: die **größten** („iso-top“, Default; andere Auswahl in
+   2.6 a). $U \leftarrow \hat U V_\text{sel}$,
    $\Lambda \leftarrow \hat\Lambda_\text{sel}$.
 6. **Rest.** Nur falls $r_\text{neu} < n$:
 
@@ -154,6 +172,20 @@ abgelegt; sie gilt erst nach U2 als `[numerical]`.
 Die Zieldiagonale $\delta_\text{Ziel}$, die $\alpha$-Skalierung und das
 Abschneiden bei 0 entfallen ersatzlos.
 
+**Verhältnis zur Bibliothek bei isotropem Rest** (eigene Rechnung, Kontrolle
+in U10). Ist die Diagonale der Bibliothek $\psi I$, dann ist ihr Kern
+$s=\lambda-\psi$. Mit $R = c_1\,p_c(p_c^\top U) + c_\mu\sum_i w_iy_i(y_i^\top U)$
+folgt:
+
+- Ihr K-Schritt $K=(1-d)\,U\,\mathrm{diag}(s)+R$ ist genau Form B (2.6 b).
+- Bei gleichem $\hat U$ ist $\hat M = \hat U^\top L\hat U + (1-d)\psi I$. Die
+  Eigenvektoren stimmen überein, die Eigenwerte sind nur verschoben.
+
+Der Unterschied der Variante liegt also in den vollen Varianzen
+(einschließlich $\psi(I-AA^\top)$ für neue Richtungen; zusammen ist das der
+Summand $(1-d)\psi I$), im fehlenden Abschneiden und in $\psi$ über die Spur.
+Beim Default kommt der K-Schritt in Form A hinzu.
+
 ### 2.4 Rangwahl
 
 - **Phase 1:** nur fester Rang (`low_rank_is_adaptive=False`).
@@ -165,6 +197,7 @@ Abschneiden bei 0 entfallen ersatzlos.
   teilen; keine Diagonale abziehen. Als $\psi$ dabei den Wert aus Schritt 6
   für den aktuellen Rang verwenden. Bei $r = n$ den Mittelwert der kleinsten
   Eigenwerte von $\hat M$ als Referenz nehmen und das so dokumentieren.
+  Andere Referenz: Option `rank_ref='background'` in 2.6 c.
 
 ### 2.5 Was gelten soll (Hypothesen, zu prüfen)
 
@@ -174,14 +207,137 @@ Abschneiden bei 0 entfallen ersatzlos.
 - H3: Bei fester Basis $U$ sind $M = U^\top C^+U$ und
   $\psi = \mathrm{tr}(P_\perp C^+)/(n-r)$ KL-optimal:
   sie minimieren $\mathrm{tr}(C^{-1}C^+) + \ln|C|$.
+  **Herkunft:** eigene Rechnung, geprüft in U5. Für ein Ziel $T\succ0$ zerfällt
+  $\mathrm{tr}(C^{-1}T)+\ln|C|$ in einen $M$-Teil
+  $\mathrm{tr}(M^{-1}U^\top TU)+\ln|M|$ und einen $\psi$-Teil
+  $\mathrm{tr}(P_\perp T)/\psi+(n-r)\ln\psi$. Die Minima liegen bei
+  $M=U^\top TU$ und $\psi=\mathrm{tr}(P_\perp T)/(n-r)$. Tipping & Bishop zeigen
+  nur den Spezialfall der Eigenbasis einer Stichprobenkovarianz, und zwar
+  über die Likelihood ($\sigma^2_\text{ML}$ = Mittelwert der verworfenen
+  Eigenwerte; Abschnitt „Properties of the ML Estimators“, S. 5, und
+  Anhang A.2, S. 9). Die KL-Formulierung, die beliebige feste Basis und ein
+  Ziel, das keine Stichprobenkovarianz ist, stehen dort nicht.
 - H4: Die Bibliotheks-DLR erfüllt H1 nicht, sobald der Niedrigrang-Teil
-  $L$ wegen negativer Gewichte indefinit ist (vereinfachte Nachbildung:
-  Abweichung 0,068 bei $n=8$; Nachbildung nicht im Repository, also
-  bis U4 `[conjecture]`).
+  $L$ wegen negativer Gewichte indefinit ist. **Belegt** `[numerical]` (U4,
+  Einzel-Updates, $n=20$): relative Abweichung 0,02 bei indefinitem $L$, etwa $10^{-15}$ bei
+  positiv semidefinitem $L$.
 - H5: Rotated Ellipsoid wird gegenüber der Bibliothek besser,
   achsenparalleler Ellipsoid schlechter (Diagonal-Vorteil fällt weg).
 - H6: Ein rotierter Discus ist mit $r=1$ lösbar, mit der Bibliotheks-DLR
-  nicht effizient.
+  nicht effizient. (Mit iso-top nach dem Piloten nicht zu erwarten; hängt an
+  H7.)
+- H7: Mit `selection='deviation'` erreicht Iso mit festem kleinem Rang das
+  Ziel: auf Discus schon mit Rang 1 (eine kurze Richtung), auf Ellipsoid
+  mindestens mit Rang 50. Geprüft in D1.
+- H8: Form B des K-Schritts hält kurze Richtungen auch über viele Updates,
+  Form A verliert sie schleichend. Geprüft in D1 (Überlapp mit $e_1$ auf
+  Discus).
+- H9: Mit `rank_ref='background'` und `selection='deviation'` wächst der
+  adaptive Rang auf Discus und Ellipsoid über 1–2 hinaus. Geprüft in D2.
+  Gegenvermutung `[conjecture]`: Alles jenseits des Rangs wird bei jedem
+  Update in $\psi$ gemittelt, eine neue Richtung sammelt also nie genug
+  Signal. Dann hilft auch eine bessere Auswahl nicht.
+
+### 2.6 Optionen (nach dem Piloten)
+
+**Anlass.** Im Piloten (`results/I12/Ip_table.txt`, 1 Seed, höchstens 20 000
+Iterationen) verhält sich Iso mit vollem Rang wie CMA-ES. Mit festem Rang 1,
+10 und 50 erreicht Iso auf Bent-Cigar das Ziel, auf Discus und Ellipsoid
+nicht. `[numerical]` Auf Discus ($r=1$) stammt der Bestwert 2565 schon aus
+den ersten 10 Iterationen und wird nie verbessert. Der adaptive Rang bleibt
+mit der Statistik aus 2.4 bei 1–2 (`results/rank_statistics.txt`). Nicht
+aussagekräftig sind wegen der Kappung (340 000 Evaluierungen) die Fehlschläge
+auf Rosenbrock und auf Rotated Ellipsoid mit $r\le10$: Dort braucht auch die
+Bibliothek mehr (Vergleichsläufe aus Stufe A in derselben Tabelle).
+
+**Vermutung** `[conjecture]`: Ursache ist vor allem die Auswahl der größten
+Eigenpaare (2.3, Schritt 5). Schlecht konditionierte Probleme brauchen die
+kurzen Richtungen (hohe Krümmung), und die werden so nie behalten.
+
+Alle Änderungen kommen als Optionen von `DLRCMAESIso`. Die **Defaults
+reproduzieren den Stand `a53711d` bitweise** (U8). I2 bleibt damit als
+Basislinie **„iso-top“** (alle Optionen auf Default) gültig; I1 hängt bei
+vollem Rang von keiner Änderung ab.
+
+| Option | Default | Alternativen |
+|---|---|---|
+| `selection` | `'largest'` | `'deviation'`, optional `'kl'` |
+| `k_step` | `'A'` | `'B'` |
+| `rank_ref` | `'trace'` | `'background'` |
+| `sampling` | `'two'` | `'one'` |
+
+**Hintergrund $\psi_0$.** $\psi_0 = (1-d)\,\psi_\text{alt}$ ist der exakte
+Hintergrund von $C^+$: $C^+-\psi_0I$ hat höchstens Rang $r+1+\lambda$. Der
+Wert ist vor K-Schritt, Auswahl und Rangwahl bekannt. Form B braucht ihn
+zwingend, denn die Spurreferenz gibt es erst nach dem K-Schritt.
+Auch `selection='deviation'` benutzt immer diesen Wert; `rank_ref` steuert nur
+die Rangstatistik. Ausnahme: Ein Lauf, der mit $r=n$ startet, hat noch kein
+$\psi$. Bis zum ersten Update mit $r_\text{neu}<n$ ist $\psi_0$ dann der
+Mittelwert der kleinsten 10 % der $\mu_j$.
+
+**a) `selection`: welche $r_\text{neu}$ Eigenpaare bleiben.**
+
+- `'largest'`: die größten $\mu_j$ (Eigenwerte von $\hat M$).
+- `'deviation'`: die mit der größten Abweichung $|\mu_j/\psi_0-1|$.
+  Begründung: Bei der KL-Projektion auf die Familie ist der verworfene Block
+  im Spektrum zusammenhängend. Weil $\lambda_j<\psi$ erlaubt ist, behält man
+  die $k$ größten und die $r-k$ kleinsten. Brute-Force mit $n=10$, $r=3$:
+  „nur die größten“ war nur bei 60 von 300 Spektren optimal (außerhalb des
+  Repositorys gerechnet, gilt erst nach U9 als `[numerical]`).
+  Grenze: Für kurze Richtungen ist die Abweichung höchstens 1, für lange
+  unbeschränkt. Jede Richtung mit $\mu_j>2\psi_0$ verdrängt also jede kurze.
+  Das KL-Maß $g(x)=x-1-\ln x$ urteilt anders: $g(0{,}01)=3{,}6$, aber
+  $g(3)=0{,}9$. Bei kleinem Rang könnte `'deviation'` deshalb wie
+  `'largest'` wirken, vor allem auf Ellipsoid. `[conjecture]` Auch auf Discus
+  ist das möglich: Im Piloten lag $\lambda_\text{max}/\psi$ dort mit $r=1$ ab
+  etwa 1000 Iterationen über 2. `[numerical]`
+- `'kl'` (optional, dritte Stufe): exakte Suche über die $r_\text{neu}+1$
+  Kandidaten $k=0,\dots,r_\text{neu}$ ($k$ größte, $r_\text{neu}-k$ kleinste).
+  Minimiert wird
+  $\sum_\text{sel}\ln\mu_j+(n-r_\text{neu})\ln\psi_k$ mit
+  $\psi_k=(\mathrm{tr}\,C^+-\sum_\text{sel}\mu_j)/(n-r_\text{neu})$.
+
+**b) `k_step`: Form des K-Schritts.**
+
+- `'A'`: $K = C^+U = (1-d)\,U\Lambda + R$ ($R$ wie in 2.3).
+- `'B'`: $K = (C^+-\psi_0I)\,U = (1-d)\,U(\Lambda-\psi I) + R$, also wörtlich die
+  Bibliotheksformel mit $s=\lambda-\psi$. Der Eigenanteil von Spalte $j$ ist
+  $(1-d)(\lambda_j-\psi)\,u_j$.
+
+Für kurze Richtungen ist $\lambda_j\approx0$; in Form A gehen sie unter $R$
+unter, in Form B nicht. Test ($n=50$, $r=2$, $\lambda=(100;\,0{,}01)$, $\psi=1$,
+zufällige Selektion, 500 Wiederholungen): $\lVert Q^\top u_\text{kurz}\rVert$
+im Median 0,997 in Form A (Minimum 0,969) und 1,000 in Form B (außerhalb des
+Repositorys gerechnet, gilt erst nach U10 als `[numerical]`).
+
+Nachteil von Form B: Richtungen mit $\lambda\approx\psi$ ergeben Spalten
+$\approx0$, $K$ kann rangdefizient sein. QR liefert trotzdem eine
+Orthonormalbasis. Offen ist dabei der Start: Mit $C_0=I$ ist $K=R$ und hat
+höchstens Rang $1+\lambda=18$. Für $r>18$ bestimmt die Rundung die übrigen
+Spalten von $Q$; solange $\hat U$ nicht den ganzen Raum aufspannt ($r<n/2$),
+kann das H2 verletzen. D1 ($r\le10$) ist nicht betroffen. Vor Läufen mit
+Form B und $18<r<n/2$ klären, z. B. fehlende Spalten durch Zufallsvektoren mit
+Rotations-Hook ersetzen und zählen (U10).
+
+**c) `rank_ref`: Referenz der Rangstatistik.**
+
+- `'trace'`: $(\mathrm{tr}\,C^+-\text{Summe der } r \text{ größten } \mu_j)/(n-r)$. Das
+  ist zirkulär, weil die Referenz von der Auswahl abhängt.
+- `'background'`: $\psi_0$, auch im Bootstrap. Der Sonderfall $r=n$
+  (Mittelwert der kleinsten 10 %) entfällt, außer beim Start mit $r=n$.
+
+**d) `sampling`: Zufallszahlen pro Schritt.**
+
+- `'two'`: $z_1\in\mathbb R^r$ und $z_2\in\mathbb R^n$ wie in 2.2.
+- `'one'`: $y = U(\sqrt\lambda\odot U^\top z)+\sqrt\psi\,(z-UU^\top z) = C^{1/2}z$ mit
+  einem $z\in\mathbb R^n$. Gleiche Verteilung, $n$ statt $n+r$ Zufallszahlen.
+  Das ist genau die Kopplung, die U7 schon nutzt
+  (`run_helpers.CoupledNormals`, $z_1=U^\top z$). Der Rotations-Hook wirkt
+  dann nur auf $z$.
+
+$C^{-1/2}\bar y$ wird in beiden Fällen mit der Formel aus 2.2 berechnet, nicht
+über $\bar z$: Gradientenschritte und Bound-Reparatur brechen $y=C^{1/2}z$.
+$\bar z$ dient nur als Kontrolle im Unit-Test.
 
 ## 3. Umsetzung
 
@@ -193,8 +349,9 @@ Ordnerstruktur (alles unter `studies/iso_variant/`):
 | `variants/make_dlr_iso.py` → `variants/dlr_variant_iso.py` | Iso-Variante |
 | `variants/make_dlr_ident_rot.py` → `variants/dlr_variant_ident_rot.py` | Bibliotheks-DLR mit Rotations-Hook |
 | `rotated.py` | Benchmark-Wrapper `Rotated` |
-| `study_iso.py`, `run_iso.py` | Konfigurationen und Runner für I1–I4, auf `../parameter_study/study.py` aufbauend |
-| `tests/` | Unit-Tests U1–U7 |
+| `study_iso.py`, `run_iso.py` | Konfigurationen und Runner für I1–I4 und D1, auf `../parameter_study/study.py` aufbauend |
+| `tests/` | Unit-Tests U1–U12 |
+| `diagnostics/` | Prototypen außerhalb der Läufe, u. a. `rank_statistics.py` (D2) |
 | `analysis/` | Auswertung je Stufe |
 | `results/<stufe>/`, `results/logs/` | Tabellen, Plots, Logs (versioniert) |
 | `csv_data/results/<stufe>/` | Roh-CSVs je Lauf (versioniert); `csv_data/**/traces/` nicht |
@@ -226,6 +383,15 @@ Ordnerstruktur (alles unter `studies/iso_variant/`):
 4. `.gitignore` im Repository-Wurzelverzeichnis um einen Block für
    `studies/iso_variant/` ergänzen (Logs versionieren, `csv_data/**/traces/`
    ignorieren), analog zu den Blöcken der anderen Studien. Vorher fragen.
+5. **Optionen aus 2.6** als Konstruktorargumente von `DLRCMAESIso`, über
+   `variants/make_dlr_iso.py` (nicht die erzeugte Datei bearbeiten).
+   - Bei Default-Werten keine zusätzlichen Zufallszahlen ziehen und keine
+     Rechenreihenfolge ändern. Die Kernel laufen mit `fastmath`; schon eine
+     neue Verzweigung kann die Rundung ändern. Schlägt U8 deshalb fehl, die
+     Optionen in eigene Kernel auslagern, nicht den Test lockern.
+   - In `study_iso.py` die Labels der Default-Läufe nicht ändern (sonst
+     passen Wiederaufnahme und Auswertung von I1/I2 nicht mehr);
+     abweichende Optionen ans Label anhängen.
 
 ## 4. Tests
 
@@ -240,8 +406,20 @@ $n$ klein (8–50), alle gegen dichte Referenzrechnungen.
 | U3 Voller Rang (H1) | ein Update bei $r=n$ gegen dichtes $C^+$, mit negativen Gewichten | $\le10^{-12}$ |
 | U4 Bibliothek (H4) | dasselbe mit Bibliotheks-DLR bei $r=n$; Anteil negativer Eigenwerte von $L$ protokollieren | Abweichung $>0$ dokumentieren, kein Fehlschlag |
 | U5 KL-Optimalität (H3) | feste Basis, 1000 Störungen von $M$, $\psi$ | keine Störung besser |
-| U6 Fast voller Rang | $r = n-1$, $n-5$ bei Kondition bis $10^{12}$: robuste Formel vs. Spurdifferenz vs. dicht | Abweichungen protokollieren |
-| U7 Gekoppelte Invarianz (H2) | $f$ und $f(R\,\cdot)$, $m_0$ bzw. $R^\top m_0$, Rotations-Hook an; 300 Iterationen Ellipsoid und Rosenbrock, fester Rang und adaptiv | Verläufe von $f$ gleich bis $\approx10^{-8}$ relativ; Bibliotheks-Kopie mit Hook muss **abweichen** |
+| U6 Fast voller Rang | $r = n-1$, $n-5$ bei Kondition bis $10^{12}$: robuste Formel vs. Spurdifferenz vs. dicht | Abweichungen protokollieren (Ergebnis unten) |
+| U7 Gekoppelte Invarianz (H2) | $f$ und $f(R\,\cdot)$, $m_0$ bzw. $R^\top m_0$, Rotations-Hook an; 300 Iterationen Ellipsoid und Rosenbrock, fester Rang und adaptiv | Verläufe von $f$ gleich bis $\approx10^{-8}$ relativ; Bibliotheks-Kopie mit Hook muss **abweichen**. Auch mit den neuen Optionen; mit `sampling='one'` ohne `CoupledNormals` |
+| U8 Defaults | Variante mit Default-Optionen gegen den Stand `a53711d` (Datei über `git show a53711d:…/dlr_variant_iso.py`), Muster wie `test_ident_rot_bitwise.py`; Rang 1, 10, $n$ und adaptiv, Intervall 1 und Default | Verlauf, Zustand und Zähler bitweise gleich |
+| U9 `selection` | `'deviation'`: Auswahl und $C$ gegen dichte Rechnung; `'kl'`: gegen Brute-Force über alle Teilmengen ($n=10$, $r=3$, 300 Spektren) und die KL-Zielfunktion aus U5 | $\le10^{-12}$; `'kl'` immer optimal; Trefferquoten von `'largest'` und `'deviation'` protokollieren |
+| U10 `k_step` | Form B gegen dichtes $(C^+-\psi_0I)U$ und gegen den Bibliotheks-K-Schritt mit $\psi I$, $s=\lambda-\psi$; $\hat M$ und $\hat U^\top L\hat U$ (2.3); Test mit 500 Wiederholungen aus 2.6 b; Start $C_0=I$ mit $n=100$, $r=30$ | $\le10^{-12}$; Überlappe und Rangdefizit protokollieren |
+| U11 `rank_ref` | $C^+-\psi_0I$ dicht: Rang höchstens $r+1+\lambda$; Signal und Bootstrap-Schwelle gegen dichte Rechnung mit $\psi_0$ | $\le10^{-12}$ |
+| U12 `sampling` | $y$ gegen dichtes $C^{1/2}z$ bei gleichem $z$; ohne Gradient und Schranken $C^{-1/2}\bar y=\bar z$; Hook nur auf $z$ | $\le10^{-12}$ |
+
+**Ergebnis U6** `[numerical]`: Bei kurzen Richtungen ($\lambda_j$ bis
+$10^{-12}$, $\psi=1$) nahe vollem Rang ist auch die robuste Spurformel ungenau:
+relativer Fehler $7\cdot10^{-3}$ bei $n=20$, $r=19$ und $1{,}4\cdot10^{-2}$ bei
+$n=50$, $r=49$. Die Spurdifferenz ist dort etwas besser ($1{,}4\cdot10^{-3}$ und
+$2{,}4\cdot10^{-3}$). Ob das eine Rolle spielt, ist offen; mit
+`selection='deviation'` kommen solche Zustände eher vor. `[conjecture]`
 
 Danach Benchmarks ($n=100$, 5 Seeds, Budget und Ziel wie in
 `../parameter_study/PLAN.md`, `update_interval=1` und Default):
@@ -249,9 +427,45 @@ Danach Benchmarks ($n=100$, 5 Seeds, Budget und Ziel wie in
 | Stufe | Funktionen | Konfigurationen |
 |---|---|---|
 | I1 Voller Rang | Sphere, Ellipsoid, Rotated Ellipsoid, Discus, Bent-Cigar, Rosenbrock | Iso $r=n$ fest vs. CMA-ES vs. Bibliotheks-DLR $r=n$. Erwartung: Iso ≈ CMA-ES überall |
-| I2 Fester Rang | wie I1 | Iso $r\in\{1, 10, 50\}$ vs. Bibliothek gleiche Ränge |
+| I2 Fester Rang | wie I1 | Iso $r\in\{1, 10, 50\}$ vs. Bibliothek gleiche Ränge. Basislinie „iso-top“ (2.6) |
+| D Diagnose, vor I3/I4 | siehe unten | D1 Auswahl und K-Schritt, D2 Rangstatistik |
 | I3 Rotationen (H2, H5, H6) | `Rotated` Ellipsoid, Discus, Bent-Cigar, Rosenbrock, je 3 Haar-Rotationen | Iso vs. Bibliothek vs. CMA-ES; ECDF der Evaluierungen rotiert gegen unrotiert |
 | I4 Adaptiver Rang | wie I1 + I3 | Iso adaptiv vs. Bibliothek adaptiv. Insbesondere: tritt das `psifold`-Versagen (Sphere 942k statt 12k) auf? |
+
+Mit welcher Konfiguration von Iso I3 und I4 laufen, wird erst nach Stufe D
+entschieden.
+
+**Stufe D (Diagnose).** Klein: Seed 0, $n=100$, Intervall 1, gekappt. Keine
+Aussage über Erfolgsquoten.
+
+- **D1: fester Rang.** Rang 1 und 10 auf Discus, Ellipsoid, Bent-Cigar und
+  Rotated Ellipsoid, dazu Rang 50 auf Ellipsoid. Je (`selection`, `k_step`)
+  $\in\{\text{largest},\text{deviation},\text{kl}\}\times\{A,B\}$, höchstens
+  20 000 Iterationen wie im Piloten. Das sind 54 Konfigurationen, davon 47
+  neue Läufe: Die 9 mit (largest, A) stehen im Piloten
+  (`csv_data/results/Ip/`), nach bestandenem U8 werden 7 übernommen; die
+  beiden auf Discus laufen neu, weil dort die Überlappspalte (unten) fehlt.
+  *Frage:* Behebt `'deviation'` das Versagen auf Discus und Ellipsoid, und
+  welchen Anteil hat Form B?
+  *Messgrößen:* Evaluierungen bis zum Ziel, sonst $f$ am Ende; Rotated
+  Ellipsoid wegen der Kappung nur über den $f$-Verlauf. Dazu
+  $\psi$, $\lambda_\text{min}$, $\lambda_\text{max}$ (stehen schon im Trace) und
+  auf Discus neu der Überlapp $\lVert U^\top e_1\rVert$ mit der kurzen
+  Richtung. Bleibt er auch mit `'deviation'` klein, kommt die Richtung
+  entweder gar nicht erst nach $\hat U$, oder lange Richtungen verdrängen sie
+  (2.6 a; dann ist $\lambda_\text{max}>2\psi$).
+- **D2: Rangstatistik.** `diagnostics/rank_statistics.py` mit
+  `selection='deviation'` und `rank_ref='background'` wiederholen
+  (Statistiken plan, log, logcount, corr; Funktionen wie bisher). Höchstens
+  20 000 Iterationen wie im Piloten; die alte Tabelle lief nur bis 6000, also
+  Rang und $f$ zusätzlich bei 6000 ausgeben. Neu ist die KL-Statistik $g(x)=x-1-\ln x$ mit $x=\mu_j/\psi_0$; der
+  Bootstrap nutzt dasselbe $g$ mit $x=1+\nu/\psi_0$ ($\nu$ = Eigenwerte der
+  Bootstrap-Matrix). Dort kann $x\le0$ werden; dann auf eine kleine positive
+  Untergrenze setzen und die Fälle zählen. `k_step` nach dem Ergebnis von D1.
+  *Frage:* Welche Statistik wählt einen sinnvollen Rang, wenn die Auswahl
+  stimmt?
+
+Vor dem Start den Aufwand schätzen, berichten und auf Okay warten.
 
 Bibliotheks- und CMA-ES-Läufe, die es mit identischer Konfiguration
 (Label, Funktion, $n$, Seed, Callback-Setup) schon in
@@ -273,24 +487,43 @@ Kennzeichnungen).
    prüfen, Plan bestätigen lassen.
 2. `make_dlr_iso.py` mit fester Rangwahl, U1–U6. Bericht.
 3. Rotations-Hook, `make_dlr_ident_rot.py`, Wrapper `Rotated`, U7. Bericht.
-4. I1 und I2 (Aufwand vorher schätzen). Bericht.
+4. I1 und I2 (Aufwand vorher schätzen). Bericht. (Seit 10.12.2026 Auftrag auf
+   dem Ryzen; nicht anhalten oder ändern.)
+
+   **4a.** Optionen aus 2.6 umsetzen, U8–U12 und U7 mit den neuen Optionen.
+   Bericht. Wartet nicht auf I1/I2.
+
+   **4b.** Stufe D (Abschnitt 4) auf dem Laptop: Aufwand schätzen, Okay
+   abwarten, D1 und D2 rechnen. Bericht. Danach mit dem Nutzer entscheiden,
+   mit welcher Konfiguration I3/I4 laufen.
 5. Adaptive Rangwahl (2.4), I3 und I4. Bericht.
 6. `BERICHT_ISO.md`.
 
 ## 6. Offen, nicht in diesem Plan entscheiden
 
-- Auswahl der Eigenpaare nach KL statt „die größten“: optimal ist es, die
-  $k$ größten und $r-k$ kleinsten zu behalten (nur $r+1$ Kandidaten).
-  Kleine Richtungen außerhalb von $\hat U$ findet der K-Schritt aber nicht.
-  Erst nach I1–I4 als eigene Variante testen.
+Entschieden am 10.12.2026 (Nutzer): $\psi_0$ bei `selection='deviation'` ist immer
+der Hintergrund (2.6); D1 enthält zusätzlich Ellipsoid mit Rang 50 und die
+Auswahl `'kl'` (Abschnitt 4).
+
+Offen:
+
+- Auswahl der Eigenpaare nach KL: jetzt Option `selection` in 2.6 a. Offen
+  bleibt, ob der K-Schritt kurze Richtungen außerhalb von $\hat U$ überhaupt
+  findet (D1, Überlapp mit $e_1$).
+- Die Referenz $\psi_\text{alt}$ enthält gemittelte Masse früherer
+  Kürzungen und kann zu hoch liegen. Beobachten; der $\psi$-Verlauf steht im
+  Trace. Bei $r=n$ wird $\psi$ nicht nachgeführt (2.3, Schritt 6). Bleibt ein
+  adaptiver Lauf länger bei $r=n$, ist $\psi_0$ danach veraltet.
+- Theorie: Die Sätze von Ceruti et al. gelten für Rang-$r$-Matrizen. Verfolgt
+  wird hier $C-\psi I$ mit zeitabhängigem $\psi$; die Ableitung enthält
+  zusätzlich $-\dot\psi I$. Nicht in diesem Plan zu lösen.
 - Preis der Invarianz messbar machen: Diagonale mit $\kappa\in[0,1]$ zum
   Mittelwert schrumpfen, oder $C = D(U\Lambda U^\top + \psi P_\perp)D$ mit
   gelerntem diagonalem $D$.
 - Lernraten als Funktion des Rangs, Update-Intervall (bei Intervall $>1$
   gilt H1 auch für Iso nicht).
-- Eine Notiz `claude/dlr-cmaes-algorithmus.md`, Abschnitt 9, behauptet, der
-  BUG-Schritt sei bei $r=n$ exakt das CMA-ES-Update. Nach H4 stimmt das
-  nur, wenn $L$ positiv semidefinit ist. Die Datei liegt weder im
-  Repository noch in `Masterarbeit/` auf diesem Rechner (Stand
-  08.12.2026). Ergebnis von U4 dort nachtragen, sobald sie verfügbar ist.
+- `claude/dlr-cmaes-algorithmus.md`, Abschnitt 9, behauptet, der BUG-Schritt
+  sei bei $r=n$ exakt das CMA-ES-Update. Nach U4 stimmt das nur, wenn $L$
+  positiv semidefinit ist (H4). Die Datei liegt im claude.ai-Projekt, nicht
+  im Repository; die Korrektur erledigt der Nutzer dort.
 - Ob und wann `iso-variant` nach `parameter-study` gemergt wird.
