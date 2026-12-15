@@ -174,12 +174,15 @@ Richtungen. Dann sind alle Gewichte null, und $K$ besteht nur aus den neuen
 Schritten. Bei bestimmten Starträngen reichen diese nicht aus, um alle Spalten
 zu füllen (Einschränkung in Abschnitt 8).
 
-### Bezug zur probabilistischen PCA
+### Bezug zu PPCA und XCA
 
-Iso verwendet dasselbe Kovarianzmodell wie die probabilistische PCA (PPCA) von
-Tipping und Bishop (1999). Dieser Abschnitt zeigt, was übereinstimmt und wo
-Iso davon abweicht. Gleichungsnummern in Klammern beziehen sich auf das Paper
-und dienen nur zum Nachschlagen.
+Das Kovarianzmodell von Iso ist aus der Statistik bekannt. Grundlage ist die
+probabilistische PCA (PPCA) von Tipping und Bishop (1999). Die in Iso
+verwendete Form, in der gelernte Richtungen auch kürzer sein dürfen als der
+Rest, ist die „Extreme Components Analysis“ (XCA) von Welling, Agakov und
+Williams (2003). Dieser Abschnitt erklärt zuerst die PPCA und danach, was XCA
+daran ändert. Gleichungsnummern in Klammern beziehen sich auf die Paper und
+dienen nur zum Nachschlagen; ohne weitere Angabe ist die PPCA gemeint.
 
 **Worum es in der PPCA geht.** Gegeben sind $N$ Datenpunkte in $n$
 Dimensionen mit der Stichprobenkovarianz $S$. Gesucht ist eine
@@ -194,8 +197,9 @@ $$
 
 wobei die $n\times r$-Matrix $W$ die wichtigen Richtungen enthält.
 
-**1. Das Modell ist dasselbe.** Die beste Wahl von $W$ lässt sich direkt
-angeben (Gl. 7): $W = U(\Lambda-\sigma^2I)^{1/2}$. Dabei enthält $U$ die $r$
+**1. Die Formel ist dieselbe, solange nur lange Richtungen gelernt werden.**
+Die beste Wahl von $W$ lässt sich direkt angeben (Gl. 7):
+$W = U(\Lambda-\sigma^2I)^{1/2}$. Dabei enthält $U$ die $r$
 behaltenen Eigenvektoren von $S$ und $\Lambda$ die zugehörigen Eigenwerte,
 also die Varianzen in diesen Richtungen. Einsetzen ergibt
 
@@ -205,7 +209,9 @@ C = U(\Lambda-\sigma^2I)U^\top + \sigma^2 I
 $$
 
 Das ist die Iso-Formel mit $\psi=\sigma^2$: In den gelernten Richtungen gilt
-die Varianz $\lambda_j$, in allen übrigen $\psi$.
+die Varianz $\lambda_j$, in allen übrigen $\psi$. Die Wurzel verlangt aber
+$\lambda_j>\sigma^2$. Kurze Richtungen kann die PPCA so nicht darstellen; das
+erlaubt erst XCA (unten).
 
 **2. Der Rest wird gleich bestimmt.** In der PPCA ist $\sigma^2$ der
 Mittelwert der $n-r$ verworfenen Eigenwerte (Gl. 8):
@@ -269,40 +275,73 @@ in anderen Einheiten gemessen werden. Das ist der theoretische Hintergrund von
 H2 (Iso ist unabhängig von Drehungen) und H5 (Iso gewinnt gedreht und verliert
 achsenparallel).
 
-**An einer Stelle verlässt Iso die PPCA: bei den kurzen Richtungen.** Welche
-$r$ Richtungen soll man behalten? Setzt man die optimalen Varianzen ein,
-bleibt zu minimieren (Gl. 19)
+**Von der PPCA zu XCA: auch kurze Richtungen behalten.** Welche $r$
+Richtungen soll man behalten? Setzt man die optimalen Varianzen ein, bleibt zu
+minimieren (Gl. 19)
 
 $$
 \sum_{j\ \text{behalten}}\ln\lambda_j \;+\; (n-r)\,\ln\psi .
 $$
 
-Das Paper zeigt (dort Anhang A.2): Am besten verwirft man Eigenwerte, die der
-Größe nach nebeneinander liegen, denn diese ersetzt ein gemeinsamer Mittelwert
-am genauesten. Das können die kleinsten sein, aber auch mittlere. Dann blieben
-große *und* kleine Eigenwerte erhalten.
+Tipping und Bishop zeigen (dort Anhang A.2): Am besten verwirft man
+Eigenwerte, die der Größe nach nebeneinander liegen, denn diese ersetzt ein
+gemeinsamer Mittelwert am genauesten. Das können die kleinsten sein, aber auch
+mittlere. Dann blieben große *und* kleine Eigenwerte erhalten.
 
-In der PPCA ist das nicht möglich. $WW^\top$ kann zum Rauschen nur Varianz
-hinzufügen, nie etwas abziehen. Jede behaltene Richtung muss also
-$\lambda_j>\sigma^2$ erfüllen, und damit bleiben immer die größten Eigenwerte
-übrig. Iso speichert $\lambda_j$ direkt und hat diese Einschränkung nicht.
+In der PPCA ist das nicht möglich. Dort kommt das Rauschen in alle Richtungen,
+auch in die gelernten. $WW^\top$ kann dazu nur Varianz hinzufügen, nie etwas
+abziehen. Jede behaltene Richtung muss also $\lambda_j>\sigma^2$ erfüllen, und
+damit bleiben immer die größten Eigenwerte übrig.
 
-Die ursprüngliche Auswahl („größte Eigenwerte“) war demnach die PPCA-Lösung.
-Sie scheiterte auf Discus, weil dort gerade eine kurze Richtung zählt
-(Abschnitt 4.1). Die neue Auswahl lässt auch $\lambda<\psi$ zu. Ein Modell, das
-große und kleine Richtungen gemeinsam behält, beschreibt laut Abstract die
-„Extreme Components Analysis“ (Welling et al., 2003).
+XCA ändert genau das. Das Rauschen kommt nur in die *übrigen* Richtungen
+(XCA, Gl. 6):
 
-**Nicht aus der PPCA** stammen drei Dinge:
+$$
+C = AA^\top + \sigma^2 P_\perp .
+$$
+
+Dabei enthält $A$ die gelernten Richtungen und $P_\perp$ projiziert auf den
+Rest. Mit $A=U\Lambda^{1/2}$ ist das wörtlich die Iso-Formel. Die Nebenbedingung
+entfällt, und lange und kurze Richtungen sind gleichermaßen erlaubt. Übrig
+bleibt die Summe oben, und XCA minimiert sie, indem es alle Aufteilungen in
+lange und kurze Richtungen durchprobiert. Die Auswahl `'kl'` in Iso macht
+dasselbe.
+
+Die ursprüngliche Auswahl von Iso („größte Eigenwerte“) war demnach die
+PPCA-Lösung, die neue gehört zu XCA.
+
+**Was die Theorie für die Testfunktionen vorhersagt.** Welling et al. zeigen,
+dass es auf die Form des Spektrums ankommt, also auf die der Größe nach
+sortierten Varianzen in logarithmischer Darstellung (Theorem 1). Die folgende
+Tabelle wendet das auf die jeweils ideale Kovarianz an (eigene Rechnung):
+
+| Funktion | Form des Spektrums | optimal ist | Ergebnis der Läufe |
+|---|---|---|---|
+| Bent-Cigar | eine lange Richtung, sonst gleich | die lange Richtung | ursprüngliche Auswahl genügt |
+| Discus | eine kurze Richtung, sonst gleich | die kurze Richtung | ursprüngliche Auswahl scheitert, neue löst |
+| Ellipsoid | gleichmäßig von $1$ bis $10^{-6}$ verteilt | jede Aufteilung gleich gut | Schwachstelle mit jeder Auswahl |
+
+Beim Ellipsoid gibt es keinen einheitlichen Rest, den ein einzelnes $\psi$ gut
+beschreiben könnte. Selbst bei Rang 37, dem mittleren Rang im Benchmark,
+unterscheiden sich die Varianzen der übrigen 63 Richtungen noch um den Faktor
+5700; bei Rang 50 ist es der Faktor 930.
+
+**Was nicht aus diesen Arbeiten stammt:**
 
 - **Das Ziel $C^+$.** Es ist keine Stichprobenkovarianz, sondern enthält die
   alte Kovarianz, den Evolutionspfad und negative Gewichte. Angenähert wird es
   in jeder Generation und nur in einem kleinen Suchraum.
-- **Die Probierregel für den adaptiven Rang.** Das Paper vergleicht nur
-  Modelle mit verschiedenem Rang über ihren Vorhersagefehler.
+- **Die Suche nach kurzen Richtungen** mit K-Schritt B und den schlechtesten
+  Schritten als Kandidaten.
+- **Die Probierregel für den adaptiven Rang.** Wie viele Richtungen die Daten
+  rechtfertigen, nennen Welling et al. ausdrücklich als offene Frage.
 - **Die empfohlene Auswahl nach $\lvert\ln(\lambda/\psi_0)\rvert$.** Sie ist
-  eine Heuristik, die zur Rangregel passt. Im KL-Maß optimal ist die Auswahl
-  `'kl'`, die genau die Summe oben minimiert.
+  eine Heuristik, die zur Rangregel passt. Das logarithmische Maß ist
+  naheliegend, weil nur Verhältnisse von Varianzen zählen; darauf weisen auch
+  Welling et al. hin. Im KL-Maß optimal ist aber `'kl'`.
+
+Das Modell und die Idee, auch kurze Richtungen zu behalten, sind also nicht
+neu. Ob XCA bereits mit CMA-ES verbunden wurde, ist nicht recherchiert.
 
 ## 2. Hypothesen
 
@@ -598,11 +637,14 @@ vergleichbar `[numerical]`.
   ohne jede Struktur bis $\lambda/\psi \approx 4{,}4$. Die Schwelle 5 liegt
   knapp darüber. Im letzten Prototyp lag der Rang dort nach 20 000
   Generationen bei 3 (drei Seeds).
-- **Ellipsoid.** Vermutlich passt ein niedriger Rang schlecht, weil die
-  Skalen gleichmäßig über alle Richtungen verteilt sind `[conjecture]`. Ein
-  Ansatz wäre eine gelernte Diagonale
-  $D(U\Lambda U^\top + \psi P_\perp)D$; sie würde die Rotationsinvarianz
-  aber wieder aufgeben.
+- **Ellipsoid.** Die Schwäche passt zur Theorie: Die Skalen sind gleichmäßig
+  über alle Richtungen verteilt, und ein einzelnes $\psi$ kann die übrigen
+  nicht gut beschreiben (Abschnitt 1, Bezug zu XCA). Dass dies den Mehraufwand
+  allein erklärt, ist nicht geprüft `[conjecture]`. Ein Ansatz wäre eine
+  gelernte Diagonale $D(U\Lambda U^\top + \psi P_\perp)D$; sie würde die
+  Rotationsinvarianz aber wieder aufgeben. Ein anderer wären mehrere Werte für
+  den Rest statt eines einzigen; das schlagen Welling et al. als Erweiterung
+  vor, und die Rotationsinvarianz bliebe erhalten.
 - **Startrang auf einfachen Funktionen.** Kurze Läufe wie auf Sphere enden,
   bevor der Rang schrumpfen kann, und laufen durchgehend mit Rang 10.
 - **Automatisches Intervall** ist für die neue Auswahl und die Probierregel
@@ -649,7 +691,6 @@ $\le 0$ und kein geklemmtes $\psi$.
     Journal of the Royal Statistical Society B 61(3), 1999, S. 611–622.
   - M. Welling, F. Agakov, C. K. I. Williams: Extreme Components Analysis.
     Advances in Neural Information Processing Systems 16, 2003, S. 137–144.
-    Hier nur nach dem Abstract zitiert.
 - **Code:** seamaze `ec782a1`; Variante `variants/dlr_variant_iso.py`, I1 bis
   I3 mit Stand `a53711d`, I5 und I4n mit Stand `f9b7a7a`.
 - **Rechner:** alle Benchmarks auf einem Ryzen 5 2600 mit 5 Prozessen,

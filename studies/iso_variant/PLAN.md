@@ -224,8 +224,10 @@ Beim Default kommt der K-Schritt in Form A hinzu.
   Eigenwerte; Abschnitt „Properties of the ML Estimators“, S. 5, und
   Anhang A.2, S. 9). Die KL-Formulierung, die beliebige feste Basis und ein
   Ziel, das keine Stichprobenkovarianz ist, stehen dort nicht. (Das
-  Kovarianzmodell selbst ist das der PPCA; Gegenüberstellung in
-  `BERICHT_ISO.md`, „Bezug zur probabilistischen PCA“.)
+  Kovarianzmodell selbst ist das der „Extreme Components Analysis“, Welling,
+  Agakov, Williams 2003, einer Erweiterung der PPCA; dort steht auch die
+  Auswahl `'kl'`. Gegenüberstellung in `BERICHT_ISO.md`, „Bezug zu PPCA und
+  XCA“.)
 - H4: Die Bibliotheks-DLR erfüllt H1 nicht, sobald der Niedrigrang-Teil
   $L$ wegen negativer Gewichte indefinit ist. **Belegt** `[numerical]` (U4,
   Einzel-Updates, $n=20$): relative Abweichung 0,02 bei indefinitem $L$, etwa $10^{-15}$ bei
