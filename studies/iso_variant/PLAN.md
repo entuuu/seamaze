@@ -653,6 +653,42 @@ Rang der Bibliothek ab, nicht rotiert und rotiert?
    festem Rang 10; Rangverlauf (mittlerer und maximaler Rang, Seed 0) als
    Kostenmaß; rotiert gegen nicht rotiert.
 
+**Stufe I6 (Empfindlichkeit der Probierregel).** Schwelle (Faktor 5) und
+Wartezeit (1000 Generationen) der Rangregel sind bisher an wenigen Läufen mit
+meist einem Seed gewählt, nicht hergeleitet. Frage: Hängt das Ergebnis von
+genau diesen Werten ab, oder ist es über einen breiten Bereich ähnlich?
+
+- **Gitter:** Faktor 3, 5, 8, 12 × Wartezeit 500, 1000, 2000. Alles andere
+  wie in I4n (adaptiver Rang mit Probierregel), $n=100$.
+- **Funktionen:** Bent-Cigar, Discus, Ellipsoid, Rotated Ellipsoid und
+  Rosenbrock mit vollem Budget, dazu die Zufallsfunktion Random mit 20 000
+  Iterationen. Je 5 Seeds. Rotierte Funktionen entfallen, weil Iso
+  rotationsinvariant ist (U7, I4n).
+- **Umfang:** 335 Läufe. Das Paar (5, 1000) kommt aus I4n (Seeds 0–4) und
+  läuft nur auf Random neu.
+- **Kriterien, vor dem Lauf festgelegt (15.12.2026).** Ein Paar gilt als
+  gleichwertig, wenn alle drei erfüllt sind:
+  1. alle Läufe auf Bent-Cigar, Discus, Ellipsoid und Rotated Ellipsoid
+     gelöst;
+  2. Median der Evaluierungen auf jeder der fünf Funktionen höchstens 20 %
+     über (5, 1000). Bei Rosenbrock zählt nur der Median, weil Fehlläufe im
+     lokalen Minimum enden;
+  3. Endrang auf Random im Median höchstens 6, so viel wie bei der
+     Bibliothek (D2).
+- **Deutung:** Sind auch die Nachbarn von (5, 1000) gleichwertig (Faktor 3
+  und 8, Wartezeit 500 und 2000), gilt die Wahl als robust. Sonst im Bericht
+  als Grenze nennen. Die Standardwerte werden nicht nachträglich auf das
+  beste Paar umgestellt, denn das wäre wieder eine Anpassung an dieselben
+  Funktionen.
+- **Aufwand:** rund 3,5–6 h Rechenzeit (85 % davon Ellipsoid, geschätzt aus
+  I4n), auf dem Ryzen mit 5 Prozessen etwa 45–90 min, auf dem Laptop mit 4
+  Prozessen etwa 2–4 h. Start: `run_iso.py I6 5`, Log
+  `results/logs/I6.log`, Auswertung `analysis/analyze_I6.py`.
+
+Nicht Teil von I6: Die Wartezeit müsste mit der Dimension wachsen
+($1/c_\mu$ beträgt 450 bei $n=50$, 1469 bei $n=100$, 5008 bei $n=200$).
+Eine Kopplung wie $0{,}7/c_\mu$ wäre danach bei $n=50$ und 200 zu prüfen.
+
 Bibliotheks- und CMA-ES-Läufe, die es mit identischer Konfiguration
 (Label, Funktion, $n$, Seed, Callback-Setup) schon in
 `../parameter_study/csv_data/` gibt, dürfen übernommen statt neu gerechnet
@@ -690,6 +726,9 @@ Kennzeichnungen).
    Danach Stufe I4n (Abschnitt 4) auf dem Ryzen, im Anschluss an I5:
    Konfiguration nach der Anleitung dort, rechnen, auswerten. Bericht.
    (Erledigt 15.12.2026.)
+
+   **4e.** Stufe I6 (Abschnitt 4): Empfindlichkeit der Probierregel gegenüber
+   Schwelle und Wartezeit. Vorbereitet 15.12.2026, Start nach Okay.
 5. Adaptive Rangwahl (2.4), I3 und I4. Bericht. (I3 erledigt; I4 ersetzt
    durch I4n mit der Probierregel 2.7, Schritt 4d.)
 6. `BERICHT_ISO.md`. (Neu gefasst 15.12.2026 mit I5 und I4n.)

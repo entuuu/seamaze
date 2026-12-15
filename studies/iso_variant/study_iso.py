@@ -14,6 +14,7 @@ default) and stage E (CMA-ES default interval).
 """
 
 import sys
+from math import log
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,11 +57,14 @@ OPTION_LABELS = {'selection': 'sel', 'k_step': 'K', 'rank_ref': 'ref',
 
 
 def iso(group, funcs, rank, interval=None, lam=LAM0, s0=S0_DEFAULT, n=NDIM,
-        start=None, **options):
+        start=None, factor=None, wait=None, **options):
     """DLR-CMA-ES with isotropic remainder. rank: 'adaptive', 'full' or an
     int. interval=None: rank-dependent default as in the library.
     start: start rank of an adaptive run (low_rank_init_dimension),
     appended to the label as ' | r0=...'; None keeps the library default.
+    factor, wait: threshold (as a factor, probe_tau = ln factor) and
+    waiting time of the probe rule, appended to the label; None keeps
+    the defaults 5 and 1000.
     options: selection, k_step, rank_ref, sampling, rank_rule, augment
     (PLAN.md 2.6, 2.7); only values other than the default are passed and
     appended to the label, so the labels of the default runs (I1, I2, Ip)
@@ -87,6 +91,12 @@ def iso(group, funcs, rank, interval=None, lam=LAM0, s0=S0_DEFAULT, n=NDIM,
             label += f' | {OPTION_LABELS[key]}={options[key]}'
     if rank == 'adaptive' and start is not None:
         label += f' | r0={start}'
+    if factor is not None:
+        kw['probe_tau'] = log(factor)
+        label += f' | fac={factor:g}'
+    if wait is not None:
+        kw['probe_wait'] = wait
+        label += f' | wait={wait}'
     return (group, label, kw, s0, funcs)
 
 
@@ -190,6 +200,33 @@ def stageI4n_configs():
             dlr('I4n', list(ROTATIONS), 'adaptive', interval=1)]
 
 
+# %% I6 sensitivity of the probe rule to its two constants (PLAN.md 4)
+
+FACTORS_I6 = (3, 5, 8, 12)
+WAITS_I6 = (500, 1000, 2000)
+FUNCS_I6 = ['Bent-Cigar', 'Discus', 'Ellipsoid', 'Rotated Ellipsoid',
+            'Rosenbrock']
+RANDOM_ITERS_I6 = 20_000
+
+
+def stageI6_configs():
+    """Threshold factor x waiting time, everything else as in I4n, 5 seeds.
+    The pair (5, 1000) is I4n (seeds 0-4) and runs here only on the random
+    function, which has no target and stops after RANDOM_ITERS_I6
+    iterations (it must stay at a small rank)."""
+    cfgs = []
+    for factor in FACTORS_I6:
+        for wait in WAITS_I6:
+            def make(funcs):
+                return iso('I6', funcs, 'adaptive', interval=1, start=10,
+                           factor=factor, wait=wait, rank_rule='probe',
+                           selection='logdev', k_step='B', augment='worst')
+            if (factor, wait) != (5, 1000):
+                cfgs.append(make(FUNCS_I6))
+            cfgs.append(_fixed(make(['Random']), RANDOM_ITERS_I6))
+    return cfgs
+
+
 # %% Pilots (short, for the run time estimate)
 
 PILOT_ITERS = 20_000
@@ -269,6 +306,7 @@ STAGES = {'I1': (stageI1_configs, None),
           'I5': (stageI5_configs, None),
           'I5L': (stageI5L_configs, None),
           'I4n': (stageI4n_configs, None),
+          'I6': (stageI6_configs, 5),
           'Ip': (stageIp_configs, 1),
           'I4p': (stageI4p_configs, 1),
           'D1': (stageD1_configs, 1),
