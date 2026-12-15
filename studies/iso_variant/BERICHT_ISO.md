@@ -35,6 +35,38 @@ belegt.
 - Wo nichts anderes steht, wird die Kovarianz in jeder Generation
   aktualisiert (Intervall 1), auch bei CMA-ES.
 
+## Worin sich Iso von der Bibliothek unterscheidet
+
+Beide Verfahren lernen einige Richtungen $U$ einzeln und beschreiben den Rest
+der Kovarianz mit wenigen Zahlen. **Der Kernunterschied ist dieser Rest:** Die
+Bibliothek speichert eine Varianz je Koordinatenachse, Iso eine einzige für
+alle nicht gelernten Richtungen. Daraus folgt alles Weitere. Die Bibliothek
+nutzt Wissen über die Achsen und hängt deshalb vom Koordinatensystem ab. Iso
+ist unabhängig von Drehungen, muss dafür aber jede besondere Richtung selbst
+lernen, auch die kurzen.
+
+Die Spalte „Iso“ beschreibt die empfohlene Einstellung (Abschnitt 1)
+`[code]`.
+
+| | Bibliothek | Iso |
+|---|---|---|
+| **Kovarianz** | $U\,\mathrm{diag}(s)\,U^\top + \mathrm{diag}(\psi)$ mit $n$ Werten $\psi_i$ | $U\Lambda U^\top + \psi\,(I-UU^\top)$ mit einem Wert $\psi$ |
+| **Bedeutung der gelernten Werte** | $s \ge 0$: zusätzliche Varianz über der Diagonale, der gelernte Teil kann also nur verlängern | $\lambda > 0$: volle Varianz der Richtung, auch kleiner als $\psi$ |
+| **Kurze Richtungen** | nur über die Diagonale, also entlang der Achsen | werden wie lange Richtungen gelernt |
+| **Update** | gelernter Teil und Diagonale getrennt; negative Eigenwerte werden auf 0 gesetzt, danach wird die Diagonale angepasst | ein gemeinsames Update mit Rest; $\psi$ folgt aus der Spur. Bei vollem Rang exakt das CMA-ES-Update |
+| **Welche Richtungen bleiben** | die größten Eigenwerte | die größte Abweichung vom Rest, nach oben oder unten |
+| **Kandidaten für neue Richtungen** | Evolutionspfad und beste Schritte | Evolutionspfad, schlechteste und beste Schritte abwechselnd |
+| **Adaptiver Rang** | in jeder Generation neu aus den Korrelationen relativ zur Diagonale, mit Rauschschwelle und 99-%-Energieregel; Start bei Rang 1 | Probierregel: eine Richtung wird zur Probe gehalten und muss sich über viele Generationen bestätigen; Start bei Rang 10 |
+| **$C^{-1/2}$ und Kondition** | näherungsweise (Lanczos-Verfahren) | exakt mit geschlossener Formel |
+| **Stärke** | achsenparallele Probleme, vor allem der Ellipsoid | gedrehte Probleme, Rotationsinvarianz |
+| **Schwäche** | löst rotierten Discus und Ellipsoid bei Rang 1, 10, 50 und adaptiv nicht | Ellipsoid: hoher Rang und rund viermal so viele Evaluierungen wie CMA-ES |
+
+**Unverändert übernommen** sind die Schrittweitensteuerung, die
+Evolutionspfade, die Gewichte, die Lernraten, das Update-Intervall, der
+Grundaufbau des Updates (Basis erweitern, kleine Matrix zerlegen, kürzen) und
+die Hysterese der Rangregel (5 Vorschläge in Folge zum Wachsen, 2 zum
+Schrumpfen).
+
 ## Kurzfassung
 
 1. **Iso mit adaptivem Rang löst rotierten Discus und rotierten Ellipsoid in
