@@ -582,7 +582,7 @@ rotierten von I3?
   bei $r=50$ etwa 600 s); I5L etwa 6,5 h. Zusammen etwa 15–25 h
   Rechenzeit, mit 5 Prozessen **etwa 3–5 h**. Auftrag:
   `AUFTRAG_RYZEN.md`.
-- Auswertung danach (`analysis/analyze_I5.py`, noch zu schreiben):
+- Auswertung (erledigt 15.12.2026, `analysis/analyze_I5_I4n.py`, zusammen mit I4n):
   Erfolgsquote, Median der Evaluierungen, ERT-Verhältnisse zu CMA-ES, zur
   Bibliothek gleichen Rangs und zu iso-top; rotiert gegen nicht rotiert;
   Zähler.
@@ -643,8 +643,8 @@ Rang der Bibliothek ab, nicht rotiert und rotiert?
    `pytest tests/test_u13_probe_rule.py tests/test_u8_defaults_bitwise.py -q`.
 5. Code-Änderung committen (nur auf Wunsch des Nutzers), dann rechnen:
    nach I5/I5L `run_iso.py I4n 5`, Log `results/logs/I4n.log`.
-6. Auswertung (`analysis/analyze_I4n.py`, noch zu schreiben, auf dem
-   Laptop oder dem Ryzen): Erfolgsquote, Median der Evaluierungen,
+6. Auswertung (erledigt 15.12.2026, `analysis/analyze_I5_I4n.py`,
+   Ergebnis in `results/I5_I4n/` und `BERICHT_ISO.md`): Erfolgsquote, Median der Evaluierungen,
    ERT-Verhältnisse zu CMA-ES, zur Bibliothek adaptiv und zu Iso mit
    festem Rang 10; Rangverlauf (mittlerer und maximaler Rang, Seed 0) als
    Kostenmaß; rotiert gegen nicht rotiert.
@@ -680,14 +680,15 @@ Kennzeichnungen).
    mit welcher Konfiguration I3/I4 laufen. (Erledigt 14.12.2026.)
 
    **4c.** I5 auf dem Ryzen nach `AUFTRAG_RYZEN.md` (wann, entscheidet der
-   Nutzer), dann `analysis/analyze_I5.py` schreiben und auswerten. Bericht.
+   Nutzer), dann auswerten. Bericht. (Erledigt 15.12.2026.)
 
    **4d.** Probierregel (2.7) im Generator, U13 (erledigt 14.12.2026).
    Danach Stufe I4n (Abschnitt 4) auf dem Ryzen, im Anschluss an I5:
    Konfiguration nach der Anleitung dort, rechnen, auswerten. Bericht.
+   (Erledigt 15.12.2026.)
 5. Adaptive Rangwahl (2.4), I3 und I4. Bericht. (I3 erledigt; I4 ersetzt
    durch I4n mit der Probierregel 2.7, Schritt 4d.)
-6. `BERICHT_ISO.md`.
+6. `BERICHT_ISO.md`. (Neu gefasst 15.12.2026 mit I5 und I4n.)
 
 ## 6. Offen, nicht in diesem Plan entscheiden
 
