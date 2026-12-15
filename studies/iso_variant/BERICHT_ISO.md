@@ -26,9 +26,19 @@ belegt.
   eigenen Restvarianz je Koordinatenachse.
 - **Iso:** die neue Variante mit $C = U\Lambda U^\top + \psi\,(I - UU^\top)$
   und einer einzigen Restvarianz $\psi$.
-- **Lange und kurze Richtungen:** gelernte Richtungen mit
-  $\lambda > \psi$ bzw. $\lambda < \psi$. Kurze Richtungen gehören zu
-  hoher Krümmung der Zielfunktion.
+- **Lange und kurze Richtungen:** Die Kovarianz $C$ legt fest, wie weit der
+  Algorithmus in jede Richtung streut, wenn er neue Punkte zieht. $\lambda$
+  ist diese Streuung (als Varianz) in einer gelernten Richtung, $\psi$ die
+  durchschnittliche Streuung in allen übrigen.
+  - **Lang** ($\lambda > \psi$): Hier wird weiter gesucht als im
+    Durchschnitt. Das passt, wenn die Zielfunktion in dieser Richtung flach
+    ist und große Schritte nötig sind. Beispiel Bent-Cigar: eine flache
+    Richtung, alle anderen sind steil.
+  - **Kurz** ($\lambda < \psi$): Hier wird weniger weit gesucht. Das passt,
+    wenn die Funktion in dieser Richtung steil ist, also schon ein kleiner
+    Schritt den Wert stark ändert. Beispiel Discus: eine steile Richtung, alle
+    anderen sind flach. Kennt der Algorithmus diese eine Richtung nicht, muss
+    er überall kleine Schritte machen und kommt kaum voran.
 - **Rotated Ellipsoid** ist eine eigene, leichtere Benchmark-Funktion. Der
   **rotierte Ellipsoid** ist dagegen der achsenparallele Ellipsoid nach einer
   zufälligen Drehung.
@@ -103,38 +113,184 @@ $\psi_0$ ist die Restvarianz vor dem Update, $C^+$ das CMA-ES-Update der
 laufenden Generation. Die Standardwerte der Klasse sind weiterhin die
 ursprünglichen und laufen bitgleich zum Stand der Stufen I1 bis I3 (Test U8).
 
+### Der K-Schritt: Form A und Form B
+
+**Wozu der K-Schritt dient.** In jeder Generation ändert sich die Kovarianz.
+Auch die gelernten Richtungen $U$ müssen sich mitdrehen. Der K-Schritt
+berechnet, wohin das Update die bisherigen Richtungen verschiebt. Das Ergebnis
+$K$ hat eine Spalte je gelernter Richtung. Zusammen mit einigen neuen
+Kandidaten bildet es den Suchraum, aus dem danach die Richtungen für die
+nächste Generation gewählt werden. Was hier verloren geht, kann die Auswahl
+später nicht zurückholen.
+
+**Der Unterschied ist das Gewicht, mit dem die alte Richtung eingeht.** Jede
+Spalte ist eine Summe aus der alten Richtung $u_j$ und einem Beitrag $R_j$ der
+neuen Schritte:
+
+$$
+\text{Form A: }\ K_j = (1-d)\,\lambda_j\,u_j + R_j ,
+\qquad
+\text{Form B: }\ K_j = (1-d)\,(\lambda_j-\psi)\,u_j + R_j .
+$$
+
+Dabei ist $1-d$ der Anteil der alten Kovarianz, der im Update erhalten bleibt
+(nahe 1). $R_j$ ist in beiden Formen gleich. Es stammt aus zufällig gezogenen
+Schritten und lenkt die Spalte etwas ab. Je kleiner das Gewicht der alten
+Richtung ist, desto stärker wirkt diese Ablenkung.
+
+Form A fragt also: Wie groß ist die Varianz in dieser Richtung? Form B fragt:
+Wie stark **unterscheidet** sie sich vom Rest? Ein Beispiel mit $\psi=1$:
+
+| Richtung | Varianz $\lambda$ | Gewicht in Form A | Gewicht in Form B |
+|---|---|---|---|
+| lang | 100 | 100 | 99 |
+| kurz | 0,01 | **0,01** | **−0,99** |
+| wie der Rest | 1 | 1 | 0 |
+
+- **Lange Richtungen** behandeln beide Formen fast gleich.
+- **Kurze Richtungen** haben in Form A fast kein Gewicht, obwohl sie besonders
+  wichtig sind. Schon die kleine Ablenkung durch $R_j$ verdreht sie merklich.
+  In Form B ist ihr Gewicht groß. Das Minuszeichen stört nicht, denn für eine
+  Richtung ist das Vorzeichen egal.
+- **Richtungen wie der Rest** haben in Form B kein Gewicht. Das ist
+  gewollt, weil sie keine Information tragen.
+
+**Wie groß der Effekt ist.** Im Test mit diesen Werten (lange und kurze
+Richtung, 50 Dimensionen, 500 Wiederholungen) verdreht ein einziger K-Schritt
+die kurze Richtung in Form A im Median um rund 6 Grad, in Form B um weniger
+als 0,1 Grad `[numerical]` (U10). Ein Lauf hat Tausende Generationen, deshalb
+zählt auch eine kleine Verdrehung je Schritt.
+
+**Form B allein reicht nicht.** Sie hält kurze Richtungen im Suchraum.
+Behalten werden sie erst, wenn auch die Auswahl sie nicht verwirft. Deshalb
+wirken beide Änderungen nur gemeinsam (Abschnitt 4.1 und Hypothese H8).
+
+**Verhältnis zur Bibliothek.** Form B ist deren K-Schritt: Die Bibliothek
+speichert $s$, die zusätzliche Varianz über dem Rest, und das entspricht genau
+$\lambda-\psi$. Form A war die erste Fassung von Iso.
+
+**Nachteil von Form B.** Zu Beginn ist $C=I$, also $\lambda_j=\psi$ für alle
+Richtungen. Dann sind alle Gewichte null, und $K$ besteht nur aus den neuen
+Schritten. Bei bestimmten Starträngen reichen diese nicht aus, um alle Spalten
+zu füllen (Einschränkung in Abschnitt 8).
+
 ### Bezug zur probabilistischen PCA
 
-Das Kovarianzmodell von Iso ist das der probabilistischen PCA (PPCA) von
-Tipping und Bishop (1999). Dort heißt es $C = WW^\top + \sigma^2 I$. Setzt man
-ihre Lösung $W = U(\Lambda-\sigma^2I)^{1/2}$ ein (Gl. 7), folgt
-$C = U\Lambda U^\top + \sigma^2(I-UU^\top)$, also die Iso-Formel mit
-$\psi=\sigma^2$.
+Iso verwendet dasselbe Kovarianzmodell wie die probabilistische PCA (PPCA) von
+Tipping und Bishop (1999). Dieser Abschnitt zeigt, was übereinstimmt und wo
+Iso davon abweicht. Gleichungsnummern in Klammern beziehen sich auf das Paper
+und dienen nur zum Nachschlagen.
 
-| | PPCA | Entsprechung in Iso |
-|---|---|---|
-| Rest | $\sigma^2$ ist der Mittelwert der verworfenen Eigenwerte (Gl. 8) | $\psi = \mathrm{tr}(P_\perp C^+)/(n-r)$ mit $P_\perp = I-UU^\top$ |
-| Gütemaß | Likelihood, also $\ln\lvert C\rvert + \mathrm{tr}(C^{-1}S)$ minimieren (Gl. 4) | KL-Abstand zu $C^+$: derselbe Ausdruck mit $C^+$ statt der Stichprobenkovarianz $S$ (Hypothese H3) |
-| Auswahl der Richtungen | Zielfunktion Gl. 19 | dieselbe Zielfunktion in der Auswahl `'kl'` |
-| Suche der Richtungen | ein EM-Schritt spannt den Raum von $SU$ auf (aus Gl. 29) | K-Schritt A spannt den Raum von $C^+U$ auf |
+**Worum es in der PPCA geht.** Gegeben sind $N$ Datenpunkte in $n$
+Dimensionen mit der Stichprobenkovarianz $S$. Gesucht ist eine
+Normalverteilung, die zu den Daten passt, aber mit wenigen Parametern
+auskommt. Die Annahme: Die Daten streuen vor allem in $r$ wichtigen
+Richtungen, dazu kommt in allen Richtungen gleich starkes Rauschen mit Varianz
+$\sigma^2$. Das ergibt die Kovarianz (Gl. 3)
 
-Die letzte Zeile ist eine eigene Rechnung und steht nicht im Paper.
+$$
+C = WW^\top + \sigma^2 I ,
+$$
+
+wobei die $n\times r$-Matrix $W$ die wichtigen Richtungen enthält.
+
+**1. Das Modell ist dasselbe.** Die beste Wahl von $W$ lässt sich direkt
+angeben (Gl. 7): $W = U(\Lambda-\sigma^2I)^{1/2}$. Dabei enthält $U$ die $r$
+behaltenen Eigenvektoren von $S$ und $\Lambda$ die zugehörigen Eigenwerte,
+also die Varianzen in diesen Richtungen. Einsetzen ergibt
+
+$$
+C = U(\Lambda-\sigma^2I)U^\top + \sigma^2 I
+  = U\Lambda U^\top + \sigma^2\,(I-UU^\top).
+$$
+
+Das ist die Iso-Formel mit $\psi=\sigma^2$: In den gelernten Richtungen gilt
+die Varianz $\lambda_j$, in allen übrigen $\psi$.
+
+**2. Der Rest wird gleich bestimmt.** In der PPCA ist $\sigma^2$ der
+Mittelwert der $n-r$ verworfenen Eigenwerte (Gl. 8):
+
+$$
+\sigma^2 = \frac{1}{n-r}\sum_{j\ \text{verworfen}}\lambda_j .
+$$
+
+Iso macht dasselbe: $\psi$ ist die Varianz außerhalb der gelernten Richtungen,
+gemittelt über diese $n-r$ Richtungen.
+
+**3. Beide minimieren dieselbe Größe.** Die Ausgangsfragen klingen
+verschieden:
+
+- *PPCA:* Welche Kovarianz $C$ macht die beobachteten Daten am
+  wahrscheinlichsten? Das ist die Maximum-Likelihood-Schätzung.
+- *Iso:* Welche darstellbare Kovarianz $C$ kommt dem CMA-ES-Update $C^+$ am
+  nächsten? Das volle $C^+$ kann Iso nicht speichern, es muss also eine
+  möglichst gute Näherung finden.
+
+Für „am nächsten“ braucht es ein Abstandsmaß. Hier ist das die
+Kullback-Leibler-Divergenz (KL-Abstand). Sie misst, wie stark sich zwei
+Wahrscheinlichkeitsverteilungen unterscheiden, und ist nur dann null, wenn
+beide gleich sind. Für zwei Normalverteilungen mit gleichem Mittelwert gilt
+
+$$
+\mathrm{KL}(C^+\,\|\,C) = \tfrac12\Big[\mathrm{tr}(C^{-1}C^+) + \ln\lvert C\rvert
+ \;-\; \ln\lvert C^+\rvert - n\Big].
+$$
+
+Die letzten beiden Terme hängen nicht von $C$ ab und spielen bei der Suche
+keine Rolle. Die Likelihood der PPCA führt auf denselben Ausdruck (Gl. 4). Zu
+minimieren ist also
+
+$$
+\text{PPCA: }\ \mathrm{tr}(C^{-1}S)+\ln\lvert C\rvert,
+\qquad
+\text{Iso: }\ \mathrm{tr}(C^{-1}C^+)+\ln\lvert C\rvert .
+$$
+
+Der einzige Unterschied ist das Ziel: bei der PPCA die Kovarianz $S$ der
+Daten, bei Iso das Update $C^+$. Anschaulich halten sich die beiden Terme die
+Waage. Der erste wird groß, wenn $C$ in einer Richtung zu wenig Varianz hat,
+der zweite, wenn $C$ insgesamt zu viel hat. Dass Iso $\lambda$ und $\psi$ bei
+gegebenen Richtungen in diesem Sinn optimal wählt, ist Hypothese H3.
+
+**4. Die Suche nach den Richtungen ist verwandt.** Die PPCA lässt sich auch
+schrittweise lösen (EM-Algorithmus). Ein Schritt multipliziert $S$ mit den
+bisherigen Richtungen (Gl. 29) und erhält so verbesserte Richtungen. Der
+K-Schritt in Form A macht dasselbe mit $C^+$: Er berechnet $C^+U$. Beide
+bevorzugen dabei Richtungen mit großer Varianz. (Eigene Rechnung, steht nicht
+im Paper.)
 
 **Bibliothek und Iso verhalten sich wie Faktoranalyse und PPCA.** Die
-Faktoranalyse hat eine Restvarianz je Koordinate, PPCA eine gemeinsame.
-Tipping und Bishop nennen die Folge (Abschnitt 3.3): PPCA ist kovariant unter
-Drehungen, die Faktoranalyse unter Umskalieren der einzelnen Koordinaten. Das
-ist der theoretische Hintergrund der Hypothesen H2 und H5.
+Faktoranalyse ist ein älteres, eng verwandtes Verfahren. Sie erlaubt für jede
+Koordinate eine eigene Restvarianz, genau wie die Bibliothek mit ihrer
+Diagonale. PPCA hat nur eine gemeinsame, wie Iso. Tipping und Bishop nennen die
+Folge (dort Abschnitt 3.3): Dreht man die Daten, dreht sich die Lösung der
+PPCA einfach mit. Die Faktoranalyse verträgt dafür, dass einzelne Koordinaten
+in anderen Einheiten gemessen werden. Das ist der theoretische Hintergrund von
+H2 (Iso ist unabhängig von Drehungen) und H5 (Iso gewinnt gedreht und verliert
+achsenparallel).
 
-**An einer Stelle verlässt Iso die PPCA.** Nach Anhang A.2 des Papers ist es
-optimal, einen zusammenhängenden Block von Eigenwerten zu verwerfen. Da
-$WW^\top$ Varianz nur hinzufügen kann, muss in der PPCA außerdem jede
-behaltene Richtung $\lambda>\sigma^2$ erfüllen (Gl. 14). Daraus folgt, dass
-die größten Eigenwerte behalten werden. Iso speichert $\lambda$ direkt und
-braucht diese Einschränkung nicht. Die ursprüngliche Auswahl war also die
-PPCA-Lösung; sie scheiterte auf Discus, weil dort eine kurze Richtung zählt
-(Abschnitt 4.1). Die neue Auswahl lässt auch $\lambda<\psi$ zu. Ein Modell,
-das große und kleine Richtungen gemeinsam behält, beschreibt laut Abstract die
+**An einer Stelle verlässt Iso die PPCA: bei den kurzen Richtungen.** Welche
+$r$ Richtungen soll man behalten? Setzt man die optimalen Varianzen ein,
+bleibt zu minimieren (Gl. 19)
+
+$$
+\sum_{j\ \text{behalten}}\ln\lambda_j \;+\; (n-r)\,\ln\psi .
+$$
+
+Das Paper zeigt (dort Anhang A.2): Am besten verwirft man Eigenwerte, die der
+Größe nach nebeneinander liegen, denn diese ersetzt ein gemeinsamer Mittelwert
+am genauesten. Das können die kleinsten sein, aber auch mittlere. Dann blieben
+große *und* kleine Eigenwerte erhalten.
+
+In der PPCA ist das nicht möglich. $WW^\top$ kann zum Rauschen nur Varianz
+hinzufügen, nie etwas abziehen. Jede behaltene Richtung muss also
+$\lambda_j>\sigma^2$ erfüllen, und damit bleiben immer die größten Eigenwerte
+übrig. Iso speichert $\lambda_j$ direkt und hat diese Einschränkung nicht.
+
+Die ursprüngliche Auswahl („größte Eigenwerte“) war demnach die PPCA-Lösung.
+Sie scheiterte auf Discus, weil dort gerade eine kurze Richtung zählt
+(Abschnitt 4.1). Die neue Auswahl lässt auch $\lambda<\psi$ zu. Ein Modell, das
+große und kleine Richtungen gemeinsam behält, beschreibt laut Abstract die
 „Extreme Components Analysis“ (Welling et al., 2003).
 
 **Nicht aus der PPCA** stammen drei Dinge:
@@ -145,7 +301,8 @@ das große und kleine Richtungen gemeinsam behält, beschreibt laut Abstract die
 - **Die Probierregel für den adaptiven Rang.** Das Paper vergleicht nur
   Modelle mit verschiedenem Rang über ihren Vorhersagefehler.
 - **Die empfohlene Auswahl nach $\lvert\ln(\lambda/\psi_0)\rvert$.** Sie ist
-  eine Heuristik, die zur Rangregel passt. Optimal im KL-Maß ist `'kl'`.
+  eine Heuristik, die zur Rangregel passt. Im KL-Maß optimal ist die Auswahl
+  `'kl'`, die genau die Summe oben minimiert.
 
 ## 2. Hypothesen
 
