@@ -341,7 +341,54 @@ unterscheiden sich die Varianzen der übrigen 63 Richtungen noch um den Faktor
   Welling et al. hin. Im KL-Maß optimal ist aber `'kl'`.
 
 Das Modell und die Idee, auch kurze Richtungen zu behalten, sind also nicht
-neu. Ob XCA bereits mit CMA-ES verbunden wurde, ist nicht recherchiert.
+neu.
+
+### Verwandte Arbeiten: Gibt es XCA mit CMA-ES schon?
+
+Eine Literatursuche am 15.12.2026 (Websuche, dazu die Datenbanken OpenAlex und
+Semantic Scholar) hat kein Verfahren gefunden, das XCA mit CMA-ES verbindet.
+Die Idee ist aber schon veröffentlicht. Nikolaus Hansen, der CMA-ES maßgeblich
+entwickelt hat, nennt sie 2009 in seiner Habilitation als mögliche künftige
+Forschung für große Dimensionen (Abschnitt 5.1.1, S. 36):
+
+> „Based on PCA and minor component analysis, also extreme component analysis
+> [79] could be explored.“
+
+Die Quelle [79] ist das XCA-Paper. Einen Algorithmus oder einen Test dazu
+enthält die Habilitation nicht. Unter den Arbeiten, die laut den Datenbanken
+XCA oder die Habilitation zitieren, deutet kein Titel auf eine Umsetzung hin.
+
+Am nächsten verwandt sind diese Verfahren:
+
+| Arbeit | Gemeinsam mit Iso | Unterschied zu Iso |
+|---|---|---|
+| L-CMA-ES (Knight, Lunacek 2007) | wenige gelernte Richtungen und ein gemeinsamer Wert für den Rest | behält nur die längsten Richtungen; der Rest bekommt den kleinsten gelernten Wert; feste Anzahl |
+| R1-NES (Sun et al. 2011) | gelernte Richtung plus isotroper Anteil | nur eine, lange Richtung; mehrere und schrumpfende Richtungen nennen die Autoren als künftige Arbeit |
+| VkD-CMA mit angepasstem $k$ (Akimoto, Hansen 2016) | Anzahl $k$ der Richtungen passt sich im Lauf an | enthält eine Diagonale und hängt deshalb wie die Bibliothek vom Koordinatensystem ab |
+| Verteilungsschätzung mit PPCA (Cho, Zhang 2001) | PPCA als Suchverteilung | kein CMA-ES |
+
+**Einordnung.** Nicht neu sind damit die Idee, XCA in einer Evolutionsstrategie
+zu nutzen, das Modell aus gelernten Richtungen und gemeinsamem Rest und eine
+anpassbare Anzahl von Richtungen an sich. Nicht gefunden wurde die Verbindung:
+lange und kurze Richtungen, unabhängig vom Koordinatensystem, mit adaptivem
+Rang und dem DLR-Schritt der Bibliothek. Iso lässt sich so als eine Umsetzung
+von Hansens Vorschlag verstehen.
+
+**Grenzen der Suche.** Von Cho und Zhang lag nur die Zusammenfassung vor. Drei
+weitere Verfahren mit wenigen gelernten Richtungen, SDA-ES (He et al. 2021),
+Rm-ES (Li, Zhang 2018) und SLR-ES (Li et al. 2025), wurden nicht im Volltext
+gelesen. Belegt ist also „kein solches Verfahren gefunden“, nicht „das erste
+Verfahren dieser Art“.
+
+**Vergleich der Rangregeln.** Auch VkD-CMA arbeitet mit einer Schwelle und
+einer Wartezeit. Eine Richtung darf dort entfernt werden, wenn ihre Varianz
+weniger als das 30-Fache des übrigen Anteils beträgt und nicht mehr wächst; bei
+Iso liegt die Schwelle beim Faktor 5. Die Wartezeit ist dort nicht fest, sondern
+folgt aus Dimension und Populationsgröße. Mit den Standardwerten und $n=100$
+sind es rund 200 Generationen, vor dem Entfernen mal der Anzahl $k$ der
+Richtungen (eigene Rechnung). Wegen der Diagonale und anderer Lernraten sind
+die Zahlen nicht direkt übertragbar. Die Formel wäre aber ein Vorbild, um auch
+die Wartezeit von Iso an die Dimension zu koppeln.
 
 ## 2. Hypothesen
 
@@ -691,6 +738,27 @@ $\le 0$ und kein geklemmtes $\psi$.
     Journal of the Royal Statistical Society B 61(3), 1999, S. 611–622.
   - M. Welling, F. Agakov, C. K. I. Williams: Extreme Components Analysis.
     Advances in Neural Information Processing Systems 16, 2003, S. 137–144.
+  - N. Hansen: Variable Metrics in Evolutionary Computation. Habilitation,
+    2009. <http://www.cmap.polytechnique.fr/~nikolaus.hansen/hansen-habil-manu.pdf>
+  - J. N. Knight, M. Lunacek: Reducing the Space-Time Complexity of the CMA-ES.
+    GECCO 2007, S. 658–665.
+  - Y. Sun, F. Gomez, T. Schaul, J. Schmidhuber: A Linear Time Natural
+    Evolution Strategy for Non-Separable Functions. arXiv:1106.1998, 2011.
+  - Y. Akimoto, N. Hansen: Online Model Selection for Restricted Covariance
+    Matrix Adaptation. PPSN XIV, 2016, S. 3–13.
+  - D.-Y. Cho, B.-T. Zhang: Continuous Estimation of Distribution Algorithms
+    with Probabilistic Principal Component Analysis. CEC 2001 (nur
+    Zusammenfassung gelesen).
+  - Nicht im Volltext gelesen:
+    - X. He, Y. Zhou, Z. Chen, J. Zhang, W. Chen: Large-Scale Evolution
+      Strategy Based on Search Direction Adaptation (SDA-ES). IEEE
+      Transactions on Cybernetics 51(3), 2021.
+    - Z. Li, Q. Zhang: A Simple Yet Efficient Evolution Strategy for
+      Large-Scale Black-Box Optimization (Rm-ES). IEEE Transactions on
+      Evolutionary Computation 22, 2018, S. 637–646.
+    - Z. Li, W. Wu, Q. Zhang, X. Cai: Exploring High-Dimensional Optimization
+      by Sparse and Low-Rank Evolution Strategy (SLR-ES). Swarm and
+      Evolutionary Computation 92, 2025.
 - **Code:** seamaze `ec782a1`; Variante `variants/dlr_variant_iso.py`, I1 bis
   I3 mit Stand `a53711d`, I5 und I4n mit Stand `f9b7a7a`.
 - **Rechner:** alle Benchmarks auf einem Ryzen 5 2600 mit 5 Prozessen,
