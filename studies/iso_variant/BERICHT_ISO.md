@@ -103,20 +103,199 @@ $\psi_0$ ist die Restvarianz vor dem Update, $C^+$ das CMA-ES-Update der
 laufenden Generation. Die Standardwerte der Klasse sind weiterhin die
 ursprünglichen und laufen bitgleich zum Stand der Stufen I1 bis I3 (Test U8).
 
+### Bezug zur probabilistischen PCA
+
+Das Kovarianzmodell von Iso ist das der probabilistischen PCA (PPCA) von
+Tipping und Bishop (1999). Dort heißt es $C = WW^\top + \sigma^2 I$. Setzt man
+ihre Lösung $W = U(\Lambda-\sigma^2I)^{1/2}$ ein (Gl. 7), folgt
+$C = U\Lambda U^\top + \sigma^2(I-UU^\top)$, also die Iso-Formel mit
+$\psi=\sigma^2$.
+
+| | PPCA | Entsprechung in Iso |
+|---|---|---|
+| Rest | $\sigma^2$ ist der Mittelwert der verworfenen Eigenwerte (Gl. 8) | $\psi = \mathrm{tr}(P_\perp C^+)/(n-r)$ mit $P_\perp = I-UU^\top$ |
+| Gütemaß | Likelihood, also $\ln\lvert C\rvert + \mathrm{tr}(C^{-1}S)$ minimieren (Gl. 4) | KL-Abstand zu $C^+$: derselbe Ausdruck mit $C^+$ statt der Stichprobenkovarianz $S$ (Hypothese H3) |
+| Auswahl der Richtungen | Zielfunktion Gl. 19 | dieselbe Zielfunktion in der Auswahl `'kl'` |
+| Suche der Richtungen | ein EM-Schritt spannt den Raum von $SU$ auf (aus Gl. 29) | K-Schritt A spannt den Raum von $C^+U$ auf |
+
+Die letzte Zeile ist eine eigene Rechnung und steht nicht im Paper.
+
+**Bibliothek und Iso verhalten sich wie Faktoranalyse und PPCA.** Die
+Faktoranalyse hat eine Restvarianz je Koordinate, PPCA eine gemeinsame.
+Tipping und Bishop nennen die Folge (Abschnitt 3.3): PPCA ist kovariant unter
+Drehungen, die Faktoranalyse unter Umskalieren der einzelnen Koordinaten. Das
+ist der theoretische Hintergrund der Hypothesen H2 und H5.
+
+**An einer Stelle verlässt Iso die PPCA.** Nach Anhang A.2 des Papers ist es
+optimal, einen zusammenhängenden Block von Eigenwerten zu verwerfen. Da
+$WW^\top$ Varianz nur hinzufügen kann, muss in der PPCA außerdem jede
+behaltene Richtung $\lambda>\sigma^2$ erfüllen (Gl. 14). Daraus folgt, dass
+die größten Eigenwerte behalten werden. Iso speichert $\lambda$ direkt und
+braucht diese Einschränkung nicht. Die ursprüngliche Auswahl war also die
+PPCA-Lösung; sie scheiterte auf Discus, weil dort eine kurze Richtung zählt
+(Abschnitt 4.1). Die neue Auswahl lässt auch $\lambda<\psi$ zu. Ein Modell,
+das große und kleine Richtungen gemeinsam behält, beschreibt laut Abstract die
+„Extreme Components Analysis“ (Welling et al., 2003).
+
+**Nicht aus der PPCA** stammen drei Dinge:
+
+- **Das Ziel $C^+$.** Es ist keine Stichprobenkovarianz, sondern enthält die
+  alte Kovarianz, den Evolutionspfad und negative Gewichte. Angenähert wird es
+  in jeder Generation und nur in einem kleinen Suchraum.
+- **Die Probierregel für den adaptiven Rang.** Das Paper vergleicht nur
+  Modelle mit verschiedenem Rang über ihren Vorhersagefehler.
+- **Die empfohlene Auswahl nach $\lvert\ln(\lambda/\psi_0)\rvert$.** Sie ist
+  eine Heuristik, die zur Rangregel passt. Optimal im KL-Maß ist `'kl'`.
+
 ## 2. Hypothesen
 
-| | Aussage | Ergebnis |
-|---|---|---|
-| H1 | volles Update exakt bei $r=n$ | **bestätigt**: Abweichung von $C^+$ in 600 Updates $\le 2{,}7\cdot10^{-15}$ |
-| H2 | Iso ist rotationsäquivariant | **bestätigt**: gekoppelte Läufe auf $f$ und gedrehtem $f$ gleich bis $1{,}6\cdot10^{-11}$, auch mit adaptivem Rang. Ausnahme: K-Schritt B beim Start mit $1+\lambda<r<n/2$ (Abschnitt 8) |
-| H3 | $M$ und $\psi$ KL-optimal bei fester Basis | **bestätigt**: keine von 3877 Störungen war besser |
-| H4 | Bibliothek bei $r=n$ nicht exakt, wenn der Niedrigrang-Teil indefinit ist | **bestätigt**: Abweichung bis $7{,}6\cdot10^{-2}$; der Teil ist in 99–100 % der Updates indefinit |
-| H5 | gegenüber der Bibliothek auf dem Rotated Ellipsoid besser, auf dem achsenparallelen Ellipsoid schlechter | **bestätigt** für vollen Rang und für die neue Auswahl; mit der ursprünglichen Auswahl fehlte bei kleinem Rang der Gewinn |
-| H6 | rotierter Discus mit $r=1$ lösbar | **widerlegt**: 0/15; mit neuer Auswahl und $r=10$ dagegen 15/15 |
-| H7 | Auswahl nach Abweichung löst Discus mit Rang 1 und Ellipsoid mit Rang 50 | **teilweise**: Discus erst mit Rang 10 und K-Schritt B, Ellipsoid mit Rang 50 in 5/5 Läufen |
-| H8 | K-Schritt B hält kurze Richtungen | **bestätigt**, aber nur zusammen mit der neuen Auswahl (ein Seed) |
-| H9 | die ursprüngliche Rangstatistik wächst mit neuer Auswahl über Rang 2 hinaus | **widerlegt**: Rang bleibt bei 1 (ein Seed) |
+Die Hypothesen wurden vor den jeweiligen Läufen aufgestellt: H1 bis H6 vor
+Beginn der Arbeit, H7 bis H9 nach dem ersten Pilotlauf, als Iso bei kleinem
+Rang gescheitert war.
 
+| | Aussage in Kurzform | Ergebnis |
+|---|---|---|
+| H1 | Iso trifft bei vollem Rang genau das CMA-ES-Update | bestätigt |
+| H2 | Iso ist unabhängig von Drehungen | bestätigt, eine Ausnahme beim Start |
+| H3 | Iso wählt bei gegebener Basis die bestmöglichen Varianzen | bestätigt |
+| H4 | die Bibliothek trifft bei vollem Rang nicht das CMA-ES-Update | bestätigt |
+| H5 | Iso gewinnt auf dem Rotated Ellipsoid und verliert auf dem achsenparallelen | bestätigt mit neuer Auswahl |
+| H6 | rotierter Discus ist mit Rang 1 lösbar | widerlegt, Rang 10 reicht |
+| H7 | die neue Auswahl behebt das Scheitern bei kleinem Rang | teilweise bestätigt |
+| H8 | K-Schritt B bewahrt kurze Richtungen | bestätigt, nur mit neuer Auswahl |
+| H9 | der adaptive Rang wächst mit neuer Auswahl von selbst | widerlegt |
+
+### Eigenschaften des Verfahrens (H1 bis H4)
+
+**H1: Bei vollem Rang ist das Update exakt das von CMA-ES.**
+
+- *Warum wichtig:* Iso soll eine Näherung an CMA-ES sein, die mit
+  vollem Rang exakt ist. Abweichungen bei kleinem Rang kommen dann daher,
+  welche Richtungen gefunden und behalten werden, nicht von einem Fehler in
+  den Formeln.
+- *Prüfung:* 600 Updates mit Rang $n$, verglichen mit der vollständig
+  ausgerechneten Matrix $C^+$.
+- *Ergebnis:* **bestätigt.** Abweichung höchstens $2{,}7\cdot10^{-15}$, also
+  Rundungsfehler `[numerical]`. Das gilt für Intervall 1.
+
+**H2: Iso ist rotationsinvariant.**
+
+- *Warum wichtig:* Das ist der eigentliche Grund für die Variante. Ein
+  Problem soll gleich schwer bleiben, wenn man es nur dreht. CMA-ES hat diese
+  Eigenschaft, die Bibliothek wegen ihrer Diagonale nicht.
+- *Prüfung:* einmal exakt, mit zwei Läufen auf $f$ und auf gedrehtem $f$ und
+  passend mitgedrehten Zufallszahlen. Und einmal statistisch, mit den
+  Benchmarks auf rotierten Funktionen.
+- *Ergebnis:* **bestätigt.** Die gekoppelten Läufe stimmen bis auf
+  $1{,}6\cdot10^{-11}$ überein, auch mit adaptivem Rang. Im Benchmark braucht
+  Iso auf Discus 87,7k Evaluierungen ohne und 87,8k mit Drehung
+  `[numerical]`.
+- *Ausnahme:* K-Schritt B bei einem Startrang zwischen 19 und 49
+  (Abschnitt 8).
+
+**H3: Für eine gegebene Basis sind die gelernten Varianzen und $\psi$
+optimal.**
+
+- *Was das heißt:* Iso kann $C^+$ mit wenigen Richtungen nur annähern.
+  Gemessen am KL-Abstand soll keine andere Wahl der Varianzen in denselben
+  Richtungen näher an $C^+$ liegen. $\psi$ ist dabei der Mittelwert der
+  Varianz in allen weggelassenen Richtungen.
+- *Warum wichtig:* Damit bleibt nur noch eine Entscheidung offen, nämlich
+  welche Richtungen behalten werden. Genau dort lag später das Problem.
+- *Prüfung:* zufällige Störungen der Varianzen und von $\psi$ in vier
+  Fällen mit $n = 8$ und 20.
+- *Ergebnis:* **bestätigt.** Keine von 3877 Störungen war besser
+  `[numerical]`. Das folgt auch aus der Rechnung in `PLAN.md`,
+  Abschnitt 2.5.
+
+**H4: Die Bibliothek trifft bei vollem Rang nicht das CMA-ES-Update.**
+
+- *Begründung:* Schlechte Schritte gehen mit negativem Gewicht ein. Dadurch
+  bekommt der gelernte Teil der Bibliothek negative Eigenwerte, und diese
+  setzt sie auf 0. Dabei geht Information verloren.
+- *Warum wichtig:* Die Bibliothek liegt auf dem Rotated Ellipsoid auch mit
+  vollem Rang weit hinter CMA-ES, obwohl sie dort jedes $C$ darstellen kann.
+  Das ungenaue Update ist die naheliegende Erklärung. Welcher Teil davon den
+  Rückstand verursacht, ist nicht getrennt geprüft `[conjecture]`.
+- *Prüfung:* einzelne Updates und ganze Läufe mit $n = 8$ und 20. Als
+  Gegenprobe dienen Fälle ohne negative Eigenwerte.
+- *Ergebnis:* **bestätigt.** Die Abweichung liegt im Median bei 0,5–1,0 % je
+  Lauf und erreicht 7,6 %. Negative Eigenwerte treten in 99–100 % der Updates
+  auf. In der Gegenprobe ist das Update exakt `[numerical]`.
+
+### Erwartungen an die Leistung (H5 und H6)
+
+**H5: Gegenüber der Bibliothek gewinnt Iso auf dem Rotated Ellipsoid und
+verliert auf dem achsenparallelen Ellipsoid.**
+
+- *Begründung:* Iso tauscht das Wissen über die Achsen gegen
+  Unabhängigkeit von Drehungen. Beides sollte sich zeigen: ein Gewinn, wo die
+  Achsen nicht passen, und ein Verlust, wo sie passen.
+- *Ergebnis:* **bestätigt mit der neuen Auswahl** `[numerical]`:
+
+  | Evaluierungen | Bibliothek | Iso |
+  |---|---|---|
+  | Rotated Ellipsoid, voller Rang | 230k | **66,8k** |
+  | Rotated Ellipsoid, Rang 10 | 359k | **83,7k** |
+  | Rotated Ellipsoid, adaptiver Rang | 349k | **82,3k** |
+  | Ellipsoid, voller Rang | **211k** | 301k |
+  | Ellipsoid, Rang 50 | **288k** | 698k |
+  | Ellipsoid, adaptiver Rang | **282k** | 1,24 Mio. |
+
+- *Mit der ursprünglichen Auswahl* trat bei kleinem Rang nur der Verlust ein,
+  nicht der Gewinn (Rotated Ellipsoid mit Rang 10: 390k).
+
+**H6: Ein rotierter Discus ist für Iso mit Rang 1 lösbar.**
+
+- *Begründung:* Discus hat genau eine besondere Richtung. Eine gelernte
+  Richtung sollte also genügen, um ihn darzustellen.
+- *Ergebnis:* **widerlegt**, 0 von 15 Läufen mit der ursprünglichen Auswahl
+  `[numerical]`. Mit der neuen Auswahl scheiterte Rang 1 auch im Diagnoselauf
+  auf dem nicht rotierten Discus (ein Seed).
+- *Was daraus folgt:* Darstellen können reicht nicht, die Richtung muss auch
+  gefunden werden. Bei Rang 1 gibt es nur zwei bis drei Kandidaten in einem
+  100-dimensionalen Raum. Mit Rang 10 und neuer Auswahl gelingen alle 15
+  Läufe. Deshalb startet der adaptive Rang bei 10.
+
+### Behebung des Scheiterns bei kleinem Rang (H7 bis H9)
+
+**H7: Mit der Auswahl nach Abweichung löst Iso Discus schon mit Rang 1 und
+den Ellipsoid mit Rang 50.**
+
+- *Begründung:* Iso verwarf bisher kurze Richtungen, weil es die größten
+  Varianzen behielt. Zählt stattdessen der Abstand zum Rest, bleiben auch
+  kurze Richtungen erhalten.
+- *Ergebnis:* **teilweise bestätigt.** Der Ellipsoid wird mit Rang 50 in
+  allen Läufen gelöst (5 nicht rotiert, 15 rotiert). Discus braucht Rang 10
+  und zusätzlich K-Schritt B `[numerical]`.
+
+**H8: K-Schritt B hält kurze Richtungen, Form A verliert sie.**
+
+- *Begründung:* In Form A geht jede Richtung mit ihrer Varianz $\lambda$
+  ein. Kurze Richtungen haben $\lambda\approx0$ und verschwinden fast. Form B
+  gewichtet mit dem Abstand zum Rest, dort bleiben sie sichtbar.
+- *Prüfung:* Discus mit Rang 10. Gemessen wird, wie vollständig die Basis die
+  kurze Richtung enthält (0 = gar nicht, 1 = ganz).
+- *Ergebnis:* **bestätigt, aber nur zusammen mit der neuen Auswahl**
+  `[numerical]`, ein Seed:
+
+  | | K-Schritt A | K-Schritt B |
+  |---|---|---|
+  | größte Varianz (ursprünglich) | 0,01 | 0,01 |
+  | größte Abweichung (neu) | 0,01 | **1,00** |
+
+**H9: Mit der neuen Auswahl wächst der adaptive Rang auf Discus und Ellipsoid
+über 2 hinaus.**
+
+- *Begründung:* Die Hoffnung war, dass nur die Auswahl falsch ist und die von
+  der Bibliothek übernommene Rangregel dann von selbst funktioniert.
+- *Ergebnis:* **widerlegt**, ein Seed. Der Rang bleibt auf beiden Funktionen
+  bei 1. Auch eine logarithmische, eine korrelationsbasierte und eine
+  KL-basierte Statistik ändern daran nichts. Eine Zählregel wächst zwar, aber
+  auf der Zufallsfunktion genauso (Rang 21) `[numerical]`.
+- *Was daraus folgt:* Iso braucht eine eigene Rangregel. Das führte zur
+  Probierregel (Abschnitt 5), mit der der Rang auf Discus im Mittel bei 8 und
+  auf dem Ellipsoid bei 37 liegt.
 ## 3. Voller Rang (I1)
 
 Median der Evaluierungen bis $f < 10^{-8}$, in Klammern gelöste Läufe, falls
@@ -308,6 +487,12 @@ $\le 0$ und kein geklemmtes $\psi$.
 
 ## Quellen
 
+- **Literatur:**
+  - M. E. Tipping, C. M. Bishop: Probabilistic Principal Component Analysis.
+    Journal of the Royal Statistical Society B 61(3), 1999, S. 611–622.
+  - M. Welling, F. Agakov, C. K. I. Williams: Extreme Components Analysis.
+    Advances in Neural Information Processing Systems 16, 2003, S. 137–144.
+    Hier nur nach dem Abstract zitiert.
 - **Code:** seamaze `ec782a1`; Variante `variants/dlr_variant_iso.py`, I1 bis
   I3 mit Stand `a53711d`, I5 und I4n mit Stand `f9b7a7a`.
 - **Rechner:** alle Benchmarks auf einem Ryzen 5 2600 mit 5 Prozessen,

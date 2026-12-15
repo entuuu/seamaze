@@ -223,7 +223,9 @@ Beim Default kommt der K-Schritt in Form A hinzu.
   über die Likelihood ($\sigma^2_\text{ML}$ = Mittelwert der verworfenen
   Eigenwerte; Abschnitt „Properties of the ML Estimators“, S. 5, und
   Anhang A.2, S. 9). Die KL-Formulierung, die beliebige feste Basis und ein
-  Ziel, das keine Stichprobenkovarianz ist, stehen dort nicht.
+  Ziel, das keine Stichprobenkovarianz ist, stehen dort nicht. (Das
+  Kovarianzmodell selbst ist das der PPCA; Gegenüberstellung in
+  `BERICHT_ISO.md`, „Bezug zur probabilistischen PCA“.)
 - H4: Die Bibliotheks-DLR erfüllt H1 nicht, sobald der Niedrigrang-Teil
   $L$ wegen negativer Gewichte indefinit ist. **Belegt** `[numerical]` (U4,
   Einzel-Updates, $n=20$): relative Abweichung 0,02 bei indefinitem $L$, etwa $10^{-15}$ bei
@@ -287,7 +289,9 @@ Mittelwert der kleinsten 10 % der $\mu_j$.
 - `'largest'`: die größten $\mu_j$ (Eigenwerte von $\hat M$).
 - `'deviation'`: die mit der größten Abweichung $|\mu_j/\psi_0-1|$.
   Begründung: Bei der KL-Projektion auf die Familie ist der verworfene Block
-  im Spektrum zusammenhängend. Weil $\lambda_j<\psi$ erlaubt ist, behält man
+  im Spektrum zusammenhängend (Tipping & Bishop 1999, Anhang A.2, Gl. 20;
+  dort erzwingt erst die Nebenbedingung $\lambda_j>\sigma^2$, Gl. 14, die
+  größten). Weil $\lambda_j<\psi$ hier erlaubt ist, behält man
   die $k$ größten und die $r-k$ kleinsten. Brute-Force mit $n=10$, $r=3$:
   „nur die größten“ war nur bei 60 von 300 Spektren optimal (außerhalb des
   Repositorys gerechnet, gilt erst nach U9 als `[numerical]`).
