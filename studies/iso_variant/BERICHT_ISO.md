@@ -95,7 +95,12 @@ Schrumpfen).
    Der Rückstand der Bibliothek auf dem Rotated Ellipsoid (230k statt 67k)
    liegt bei vollem Rang an ihrem Update, nicht an der
    Niedrigrang-Darstellung `[numerical]`.
-5. **Die Aussagen gelten nur für $n = 100$.** Die Parameter der Rangregel
+5. **Die Schwelle der Rangregel beeinflusst die Geschwindigkeit, die
+   Wartezeit kaum.** Mit Schwellen von 3 bis 12 und Wartezeiten von 500 bis
+   2000 Generationen lösen alle Läufe ihre Funktion. Auf dem Ellipsoid liegen
+   zwischen den Schwellen 3 und 12 aber 0,9 und 2,1 Mio. Evaluierungen
+   (Abschnitt 5.3) `[numerical]`.
+6. **Die Aussagen gelten nur für $n = 100$.** Die Parameter der Rangregel
    wurden auf denselben Funktionen gewählt, auf denen sie hier geprüft
    werden.
 
@@ -654,6 +659,63 @@ Median der Evaluierungen. Rotiert: je drei Drehungen mit fünf Seeds
   Erfolgsquoten (Iso 20/25, CMA-ES 23/25) unterscheiden sich nicht
   signifikant (exakter Test nach Fisher, $p = 0{,}42$).
 
+### 5.3 Wie stark hängt das Ergebnis von Schwelle und Wartezeit ab? (I6)
+
+Schwelle 5 und Wartezeit 1000 sind empirisch gewählt, nicht hergeleitet. Die
+Läufe dieser Stufe prüfen deshalb alle Kombinationen aus den Schwellen 3, 5,
+8 und 12 und den Wartezeiten 500, 1000 und 2000 Generationen. Schwelle 5 heißt:
+Eine Richtung gilt als bestätigt, wenn ihre Varianz mehr als das 5-Fache oder
+weniger als ein Fünftel des Rests beträgt. Gerechnet wurden fünf Funktionen mit
+Zielwert und eine reine Zufallsfunktion, auf der es nichts zu lernen gibt, mit je
+fünf Seeds.
+
+Die Kriterien standen vor den Läufen fest. Ein Paar gilt als gleichwertig zu
+(5, 1000), wenn
+
+1. alle Läufe auf Bent-Cigar, Discus, Ellipsoid und Rotated Ellipsoid das Ziel
+   erreichen,
+2. der Median der Evaluierungen auf keiner der fünf Funktionen mehr als 20 %
+   höher liegt und
+3. der Endrang auf der Zufallsfunktion im Median höchstens 6 beträgt.
+
+| Schwelle | Wartezeit 500 | Wartezeit 1000 | Wartezeit 2000 |
+|---|---|---|---|
+| 3 | gleichwertig | gleichwertig | Kriterium 3 verletzt (Rang 9) |
+| 5 | gleichwertig | Referenz | gleichwertig |
+| 8 | Kriterium 2 verletzt | Kriterium 2 verletzt | Kriterium 2 verletzt |
+| 12 | Kriterium 2 verletzt | Kriterium 2 verletzt | Kriterium 2 verletzt |
+
+Die Wahl galt als robust, wenn auch die Nachbarn gleichwertig sind. **Für die
+Wartezeit trifft das zu, für die Schwelle nicht** `[numerical]`.
+
+- **Kein Lauf scheitert.** Alle Läufe auf den fünf Funktionen mit Zielwert
+  erreichen es, mit jeder Einstellung. Eine ungünstige Schwelle kostet
+  Evaluierungen, nicht den Erfolg.
+- **Auf Bent-Cigar, Discus und Rotated Ellipsoid** ändert die Schwelle den
+  Median um höchstens 2 %, die Wartezeit um höchstens 6 %.
+- **Auf Ellipsoid und Rosenbrock zählt die Schwelle.** Median bei Wartezeit
+  1000, in Klammern die Abweichung von Schwelle 5:
+
+| Schwelle | Evaluierungen Ellipsoid | Endrang Ellipsoid | Evaluierungen Rosenbrock | Endrang Zufallsfunktion |
+|---|---|---|---|---|
+| 3 | 908k (−27 %) | 68 | 484k (−13 %) | 6 |
+| 5 | 1238k | 61 | 554k | 2 |
+| 8 | 1593k (+29 %) | 57 | 612k (+11 %) | 1 |
+| 12 | 2111k (+71 %) | 54 | 675k (+22 %) | 1 |
+
+Eine niedrigere Schwelle bestätigt mehr Richtungen. Das passt zum Ellipsoid,
+dessen Varianzen gleichmäßig verteilt sind: Was unter der Schwelle bleibt, muss
+das gemeinsame $\psi$ mit beschreiben. Dass allein dies den Unterschied erklärt,
+ist nicht geprüft `[conjecture]`. Der Preis einer niedrigen Schwelle zeigt sich
+auf der Zufallsfunktion: Dort bleiben Richtungen im Modell, die nur zufällig
+abweichen.
+
+**Folgerung.** Schwelle 5 ist ein Kompromiss, kein Optimum. Schwelle 3 wäre auf
+diesen Funktionen schneller, liegt auf der Zufallsfunktion aber genau an der
+erlaubten Grenze. Die Standardwerte bleiben wie vorab festgelegt bei (5, 1000).
+Ein Wechsel auf das beste Paar wäre eine weitere Anpassung an dieselben
+Testfunktionen.
+
 ## 6. Rechenzeit
 
 Median pro Lauf in Sekunden, rotierte Funktionen, Ryzen mit 5 parallelen
@@ -680,14 +742,18 @@ vergleichbar `[numerical]`.
   und Startrang wurden in Diagnoseläufen mit meist einem Seed gewählt. Die
   Bestätigung mit 5 Seeds schließt Zufall weitgehend aus, nicht aber eine
   Anpassung an diese Funktionen.
-- **Feste Schwelle.** Auf der Zufallsfunktion driften gelernte Richtungen
+- **Feste Schwelle.** Die Wahl der Schwelle ist nicht robust: Schon bei 8
+  statt 5 braucht der Ellipsoid 26 bis 35 % mehr Evaluierungen
+  (Abschnitt 5.3). Auf der Zufallsfunktion driften gelernte Richtungen
   ohne jede Struktur bis $\lambda/\psi \approx 4{,}4$. Die Schwelle 5 liegt
   knapp darüber. Im letzten Prototyp lag der Rang dort nach 20 000
   Generationen bei 3 (drei Seeds).
 - **Ellipsoid.** Die Schwäche passt zur Theorie: Die Skalen sind gleichmäßig
   über alle Richtungen verteilt, und ein einzelnes $\psi$ kann die übrigen
   nicht gut beschreiben (Abschnitt 1, Bezug zu XCA). Dass dies den Mehraufwand
-  allein erklärt, ist nicht geprüft `[conjecture]`. Ein Ansatz wäre eine
+  allein erklärt, ist nicht geprüft `[conjecture]`. Auch die Schwelle der
+  Rangregel trägt bei: Mit 3 statt 5 braucht Iso noch rund dreimal statt
+  viermal so viele Evaluierungen wie CMA-ES (Abschnitt 5.3). Ein Ansatz wäre eine
   gelernte Diagonale $D(U\Lambda U^\top + \psi P_\perp)D$; sie würde die
   Rotationsinvarianz aber wieder aufgeben. Ein anderer wären mehrere Werte für
   den Rest statt eines einzigen; das schlagen Welling et al. als Erweiterung
@@ -763,13 +829,13 @@ $\le 0$ und kein geklemmtes $\psi$.
   I3 mit Stand `a53711d`, I5 und I4n mit Stand `f9b7a7a`.
 - **Rechner:** alle Benchmarks auf einem Ryzen 5 2600 mit 5 Prozessen,
   Diagnose und Unit-Tests auf einem Laptop (i5-10210U).
-- **Iso-Läufe:** `csv_data/results/I1/`, `I2/`, `I3/`, `I5/`, `I4n/`.
+- **Iso-Läufe:** `csv_data/results/I1/`, `I2/`, `I3/`, `I5/`, `I4n/`, `I6/`.
 - **Vergleichsläufe:** nicht rotiert aus
   `../parameter_study/csv_data/results/A/` und `E/`; rotiert aus `I3/`,
   `I5L/` und `I4n/`. Sechs der übernommenen Läufe wurden zur Kontrolle
   nachgerechnet und stimmen überein (`Ir_ryzen/`).
 - **Tabellen:** `results/I12/I12_table.txt`, `results/I3/I3_table.txt`,
-  `results/I5_I4n/I5_I4n_table.txt`; Skripte in `analysis/`.
+  `results/I5_I4n/I5_I4n_table.txt`, `results/I6/I6_table.txt`; Skripte in `analysis/`.
 - **Diagnoseläufe zur Auswahl und zur Rangregel:** `results/D1/` bis
   `results/D8/`, Skripte in `diagnostics/`, Zusammenfassung in `PLAN.md`,
   Abschnitt 4.

@@ -686,6 +686,13 @@ genau diesen Werten ab, oder ist es über einen breiten Bereich ähnlich?
   I4n), auf dem Ryzen mit 5 Prozessen etwa 45–90 min, auf dem Laptop mit 4
   Prozessen etwa 2–4 h. Start: `run_iso.py I6 5`, Log
   `results/logs/I6.log`, Auswertung `analysis/analyze_I6.py`.
+- **Ergebnis (16.12.2026)** `[numerical]`: 335 Läufe in 41 min, alle Läufe mit
+  Zielwert gelöst. Gleichwertig sind Faktor 3 mit Wartezeit 500 und 1000 und
+  Faktor 5 mit jeder Wartezeit. Faktor 3 mit 2000 verletzt Kriterium 3
+  (Endrang 9), Faktor 8 und 12 verletzen Kriterium 2 (Ellipsoid +26 bis
+  +93 %). Die Wahl ist damit robust gegenüber der Wartezeit, nicht gegenüber
+  der Schwelle. Die Standardwerte bleiben; die Grenze steht im Bericht
+  (`BERICHT_ISO.md`, Abschnitte 5.3 und 7).
 
 Nicht Teil von I6: Die Wartezeit müsste mit der Dimension wachsen
 ($1/c_\mu$ beträgt 450 bei $n=50$, 1469 bei $n=100$, 5008 bei $n=200$).
@@ -730,7 +737,7 @@ Kennzeichnungen).
    (Erledigt 15.12.2026.)
 
    **4e.** Stufe I6 (Abschnitt 4): Empfindlichkeit der Probierregel gegenüber
-   Schwelle und Wartezeit. Vorbereitet 15.12.2026, Start nach Okay.
+   Schwelle und Wartezeit. (Erledigt 16.12.2026.)
 5. Adaptive Rangwahl (2.4), I3 und I4. Bericht. (I3 erledigt; I4 ersetzt
    durch I4n mit der Probierregel 2.7, Schritt 4d.)
 6. `BERICHT_ISO.md`. (Neu gefasst 15.12.2026 mit I5 und I4n.)

@@ -1,6 +1,7 @@
 # Auftrag für Claude Code auf dem Ryzen: Stufe I6 rechnen
 
-Stand: 15.12.2026. Diese Datei ist für eine Claude-Code-Instanz auf dem
+**Erledigt am 16.12.2026**, Ergebnis in `BERICHT_ISO.md`, Abschnitt 5.3; nicht
+erneut starten. Stand: 15.12.2026. Diese Datei ist für eine Claude-Code-Instanz auf dem
 Ryzen-PC (Ryzen 5 2600) geschrieben, die den bisherigen Verlauf nicht
 kennt. Sagt der Nutzer „mach los“, arbeite die Schritte unten der Reihe
 nach ab. Alles Nötige steht hier; Hintergrund steht in `PLAN.md`
