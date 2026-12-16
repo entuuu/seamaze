@@ -1,0 +1,637 @@
+% Ueberblick ueber die Iso-Variante fuer die Besprechung mit dem Betreuer.
+% Langfassung mit allen Tabellen: ../BERICHT_ISO.md
+% Build (in diesem Ordner):  pdflatex ISO_UEBERBLICK.tex   (zweimal)
+% Abbildungen: python betreuer/make_figures.py   (aus studies/iso_variant)
+% Theorie-Kontrollen: python betreuer/check_theory.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[autostyle]{csquotes}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{isoblue}{HTML}{257DE0}
+\definecolor{isoorange}{HTML}{F47230}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=1.5em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}
+\theoremstyle{remark}
+\newtheorem*{bem}{Bemerkung}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\orth}{\operatorname{orth}}
+\newcommand{\spann}{\operatorname{span}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Pperp}{P_{\perp}}
+\newcommand{\Miso}{\mathcal{M}_r^{\mathrm{iso}}}
+\newcommand{\cd}{c_{\mathrm{d}}}
+\newcommand{\Cp}{C^{+}}
+\newcommand{\vermutung}{\textsf{[Vermutung]}}
+
+\title{\vspace{-3.2em}Eine rotationsinvariante Variante von DLR-CMA-ES\\[0.3em]
+  \large Idee, theoretischer Hintergrund und Ergebnisse}
+\author{Anton Seemann}
+\date{Unterlage für die Besprechung, 16.~Dezember 2026\vspace{-0.8em}}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=isoblue!5,colframe=isoblue!70!black,boxrule=0.5pt,
+  title=Kurzfassung,fonttitle=\bfseries,
+  before upper={\setlength{\parskip}{0.4em}}]
+\textbf{Problem.} DLR-CMA-ES speichert die Kovarianz als $C=USU^\top+\diag(\psi)$.
+Die Diagonale hängt am Koordinatensystem. Dreht man Discus oder Ellipsoid, löst
+das Verfahren mit adaptivem Rang keinen von je 15 Läufen mehr.
+
+\textbf{Idee.} Die Diagonale wird durch \emph{eine} Restvarianz ersetzt:
+$C=U\Lambda U^\top+\psi\,(I-UU^\top)$. Gelernte Richtungen dürfen dabei auch
+\emph{kürzer} sein als der Rest. Diese Variante heißt hier \enquote{Iso}.
+
+\textbf{Theorie.} Auf dieser Matrixmenge gibt es die DLR-Projektion in
+geschlossener Form (Bonnabel, Lambert, Bach~2024). Aus ihr folgen die Formel für
+$\psi$ und die richtige Form des K-Schritts.
+
+\textbf{Ergebnis ($n=100$).} Iso mit adaptivem Rang löst den gedrehten Discus und
+den gedrehten Ellipsoid in allen 15~Läufen. Auf Discus ist es so schnell wie
+CMA-ES.
+
+\textbf{Schwäche.} Auf dem Ellipsoid braucht Iso rund viermal so viele
+Evaluierungen wie CMA-ES. Ohne Drehung ist dort das bisherige Verfahren klar besser.
+
+\textbf{Zu besprechen:} sechs Fragen in Abschnitt~\ref{sec:fragen}.
+\end{tcolorbox}
+
+\section{Ausgangspunkt}
+
+\paragraph{CMA-ES.} In jeder Generation werden $N$ Schritte $y_i\sim\mathcal N(0,C)$
+gezogen\footnote{Die Populationsgröße heißt in der CMA-ES-Literatur $\lambda$.
+Hier steht $\lambda_j$ für Varianzen, deshalb $N$.} und nach Funktionswert
+sortiert. Danach wird die Kovarianz angepasst:
+\begin{equation}\label{eq:cma}
+  \Cp=(1-\cd)\,C+c_1\,p_cp_c^\top+c_\mu\sum_{i=1}^{N}\tilde w_i\,y_iy_i^\top .
+\end{equation}
+Dabei ist $p_c$ der Evolutionspfad, $\cd$ die Abklingrate $c_\text{decay}$ und
+$\tilde w_i$ sind die Gewichte; schlechte Schritte gehen mit negativem Gewicht ein.
+
+\paragraph{DLR-CMA-ES.} Das Verfahren liest \eqref{eq:cma} als expliziten
+Euler-Schritt der Schrittweite~1 für eine Matrix-Differentialgleichung
+\begin{equation}\label{eq:ode}
+  \dot C=F(C),\qquad
+  F(C)=\underbrace{c_1\,p_cp_c^\top+c_\mu\textstyle\sum_i\tilde w_i\,y_iy_i^\top}_{=:\,G}\;-\;\cd\,C .
+\end{equation}
+Der Niedrigrang-Teil $USU^\top$ wird mit einem BUG-Integrator fortgeschrieben
+(K-Schritt, Erweiterung der Basis, Galerkin-Schritt, Kürzung). Die Diagonale
+$\psi\in\R^n_{>0}$ nimmt danach den Rest der Varianz auf.
+
+\paragraph{Was daran stört.} Das Modell $USU^\top+\diag(\psi)$ ist nicht
+rotationsinvariant: Für eine Drehung $R$ ist $R\diag(\psi)R^\top$ im Allgemeinen
+nicht mehr diagonal. Das hält auch das Kapitel zu DLR-CMA-ES fest
+(Abschnitt~11.7). Dazu kommt ein zweiter Punkt. Wegen $S\succeq0$ kann der
+gelernte Teil Varianz nur \emph{hinzufügen}. Kurze Richtungen, in denen nur
+kleine Schritte sinnvoll sind, muss die Diagonale darstellen, und die kennt nur
+die Koordinatenachsen.
+
+\section{Das Modell}
+
+Iso beschreibt die Kovarianz mit $r$ gelernten Richtungen und einer gemeinsamen
+Varianz für alle übrigen:
+\begin{equation}\label{eq:iso}
+  C=U\Lambda U^\top+\psi\,\Pperp,\qquad
+  \Pperp=I-UU^\top,\quad U^\top U=I_r,\quad
+  \Lambda=\diag(\lambda_1,\dots,\lambda_r)\succ0,\quad\psi>0 .
+\end{equation}
+$\lambda_j$ ist die \emph{volle} Varianz in Richtung $u_j$, nicht der Überschuss
+über den Rest. Es gibt keine Bedingung zwischen $\lambda_j$ und $\psi$:
+Eine Richtung heißt \textbf{lang}, wenn $\lambda_j>\psi$, und \textbf{kurz}, wenn
+$\lambda_j<\psi$ (Abbildung~\ref{fig:modell}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth,font=\small]
+  % long direction
+  \begin{scope}
+    \draw[gray!60,dashed] (0,0) circle (0.62);
+    \draw[isoblue,very thick,fill=isoblue!12,rotate=35] (0,0) ellipse (1.55 and 0.62);
+    \draw[->,thick,rotate=35] (0,0) -- (1.55,0);
+    \node at (1.62,1.0) {$\sqrt{\lambda_1}$};
+    \draw[->,thick,rotate=35] (0,0) -- (0,0.62);
+    \node at (-0.48,0.15) {$\sqrt{\psi}$};
+    \node[align=center] at (0,-1.75) {\textbf{lange Richtung}\\$\lambda_1>\psi$, z.\,B.\ Bent-Cigar};
+  \end{scope}
+  % short direction
+  \begin{scope}[xshift=4.2cm]
+    \draw[gray!60,dashed] (0,0) circle (1.2);
+    \draw[isoorange,very thick,fill=isoorange!12,rotate=35] (0,0) ellipse (0.3 and 1.2);
+    \draw[->,thick,rotate=35] (0,0) -- (0.3,0);
+    \draw[->,thick,rotate=35] (0,0) -- (0,1.2);
+    \node at (0.68,0.2) {$\sqrt{\lambda_1}$};
+    \node at (-0.95,0.38) {$\sqrt{\psi}$};
+    \node[align=center] at (0,-1.75) {\textbf{kurze Richtung}\\$\lambda_1<\psi$, z.\,B.\ Discus};
+  \end{scope}
+  % spectrum
+  \begin{scope}[xshift=6.9cm,yshift=-1.05cm]
+    \draw[->] (0,0) -- (5.1,0);
+    \draw[->] (0,0) -- (0,2.45) node[above] {$\ln$ Varianz};
+    \foreach \x/\h in {0.3/2.2,0.65/1.95}
+      \fill[isoblue] (\x,0) rectangle ++(0.24,\h);
+    \foreach \x/\h in {1.0/1.42,1.35/1.36,1.7/1.31,2.05/1.27,2.4/1.23,2.75/1.19,3.1/1.14,3.45/1.08}
+      \fill[gray!45] (\x,0) rectangle ++(0.24,\h);
+    \foreach \x/\h in {3.8/0.5,4.15/0.28}
+      \fill[isoorange] (\x,0) rectangle ++(0.24,\h);
+    \draw[thick] (0.95,1.26) -- (3.75,1.26);
+    \node at (2.35,1.62) {ein Wert $\psi$};
+    \node[isoblue!80!black] at (1.15,2.2) {lang};
+    \node[isoorange!80!black] at (4.2,0.75) {kurz};
+    \node[align=center] at (2.4,-0.7) {\textbf{Spektrum von $C$}\\behalten: beide Enden};
+  \end{scope}
+\end{tikzpicture}
+\caption{Das Modell \eqref{eq:iso}. Links und Mitte: eine gelernte Richtung
+($r=1$), gestrichelt der isotrope Rest. Rechts: Die gelernten Richtungen dürfen an
+beiden Enden des Spektrums liegen, alles dazwischen ersetzt der Mittelwert $\psi$.}
+\label{fig:modell}
+\end{figure}
+
+\paragraph{Einfache Rechenregeln.} $C$ ist auf $\spann(U)$ und auf dem Komplement
+bereits diagonalisiert. Mit $a=U^\top v$ und $v_\perp=v-Ua$ gilt exakt, in $O(nr)$:
+\[
+  C^{-1/2}v=U\Lambda^{-1/2}a+\psi^{-1/2}v_\perp,\qquad
+  v^\top C^{-1}v=\sum_j a_j^2/\lambda_j+\lVert v_\perp\rVert^2/\psi .
+\]
+Das Lanczos-Verfahren und die Woodbury-Formel aus DLR-CMA-ES entfallen.
+
+\begin{table}[ht]
+\centering\small
+\caption{DLR-CMA-ES (Bibliothek \texttt{seamaze}) und Iso im Vergleich.}
+\label{tab:vergleich}
+\begin{tabularx}{\textwidth}{@{}P{3.1cm}LL@{}}
+\toprule
+ & DLR-CMA-ES & Iso \\
+\midrule
+Kovarianz & $USU^\top+\diag(\psi)$, $n$ Restwerte & $U\Lambda U^\top+\psi\Pperp$, ein Restwert \\
+Gelernte Richtungen & nur zusätzliche Varianz ($S\succeq0$) & lang oder kurz \\
+Update & Niedrigrang-Teil und Diagonale getrennt & gemeinsam; der Rest geht in den Galerkin-Schritt ein \\
+Voller Rang $r=n$ & weicht vom CMA-ES-Update ab (bis 7{,}6\,\% im Einzeltest) & exakt das CMA-ES-Update \\
+Drehung des Problems & ändert das Verhalten & ändert nichts \\
+Adaptiver Rang & Rauschschwelle und Energie, jede Generation neu & Probierregel über viele Generationen \\
+\midrule
+\multicolumn{3}{@{}P{\textwidth}@{}}{Unverändert: Schrittweitensteuerung,
+Evolutionspfade, Gewichte, Lernraten und der Aufbau des BUG-Schritts.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Theoretischer Hintergrund}\label{sec:theorie}
+
+Das Skript \texttt{check\_theory.py} rechnet die folgenden Aussagen mit kleinen
+dichten Matrizen nach. Satz~\ref{satz:proj} stammt im Kern von Bonnabel et al.
+Die Beweise zur Fisher-Metrik und zu Satz~\ref{satz:kschritt} sind eigene Rechnungen
+und sollten gegengelesen werden.
+
+\subsection{Iso als dynamische Niedrigrang-Approximation}
+
+Sei $\Miso$ die Menge aller Matrizen der Form \eqref{eq:iso}. DLR ersetzt
+$\dot C=F(C)$ durch $\dot C=P_C\,F(C)$, wobei $P_C$ orthogonal auf den Tangentialraum
+von $\Miso$ in $C$ projiziert. Genau diese Menge untersuchen Bonnabel, Lambert und
+Bach~\cite{bonnabel2024}. Sie wählen sie ausdrücklich so, dass Eigenwerte in
+$\spann(U)$ auch kleiner als $\psi$ sein dürfen.
+
+\begin{satz}[Projektion, \cite{bonnabel2024}, Prop.~2]\label{satz:proj}
+Sei $C=U\Lambda U^\top+\psi\Pperp$ mit $\lambda_j\ne\psi$ für alle $j$, und $F$
+symmetrisch. Die orthogonale Projektion auf den Tangentialraum ist
+\begin{equation}\label{eq:proj}
+  P_C F=F-\Pperp F\Pperp+\dot\psi\,\Pperp,
+\end{equation}
+und die Faktoren entwickeln sich nach
+\begin{equation}\label{eq:flow}
+  \dot\psi=\frac{\tr(\Pperp F)}{n-r},\qquad
+  \dot M=U^\top FU,\qquad
+  \dot U=\Pperp FU\,(\Lambda-\psi I)^{-1},
+\end{equation}
+wobei $M$ die $r\times r$-Matrix ist, die zu Beginn gleich $\Lambda$ ist.
+\textbf{Zusatz (eigene Rechnung):} Die Frobenius-Metrik und die Fisher-Metrik
+$\langle X,Y\rangle_C=\tfrac12\tr(C^{-1}XC^{-1}Y)$ ergeben dieselbe Projektion.
+\end{satz}
+
+\begin{proof}[Begründung]
+In der Orthonormalbasis $(U,U_\perp)$ ist $C$ blockdiagonal mit Blöcken $\Lambda$ und
+$\psi I$. Die Tangentialvektoren sind genau die symmetrischen Matrizen
+\[
+  \begin{pmatrix}A&B^\top\\B&a\,I\end{pmatrix},\qquad A=A^\top,\; B\text{ beliebig},\; a\in\R .
+\]
+$B$ ist beliebig, weil es aus $\dot U$ durch Multiplikation mit der invertierbaren
+Matrix $\Lambda-\psi I$ entsteht. In beiden Metriken stehen die drei Blöcke
+senkrecht aufeinander. Die ersten beiden werden unverändert übernommen. Im letzten
+Block ist $a\,I$ mit $a$ gleich dem Mittelwert der Diagonale die beste Näherung; die
+Fisher-Metrik fügt dort nur den konstanten Faktor $\psi^{-2}$ hinzu.
+\end{proof}
+
+Daraus folgen drei Dinge:
+\begin{itemize}
+\item \textbf{Die Formel für $\psi$ ist keine Heuristik.} Iso setzt
+  $\psi\leftarrow\tr(\Pperp\Cp)/(n-r)$. Das ist der Euler-Schritt zu $\dot\psi$
+  in \eqref{eq:flow}, gerechnet mit der neuen Basis.
+\item \textbf{Verbindung zur Informationsgeometrie.} Der Rang-$\mu$-Anteil von CMA-ES
+  ist (mit positiven Gewichten) ein Schritt entlang des natürlichen Gradienten
+  \cite{ollivier2017}. Projiziert man ihn in der Fisher-Metrik, erhält man den
+  natürlichen Gradienten innerhalb der eingeschränkten Familie. Für $\Miso$ ist das
+  dasselbe wie die gewöhnliche DLR-Projektion. Für die Menge mit freier Diagonale
+  gilt das nicht: Dort unterschieden sich die beiden Projektionen im Test deutlich.
+\item \textbf{Die Menge hat eine Schwachstelle bei $\lambda_j=\psi$.} Dort ist $u_j$
+  nicht bestimmt und $(\Lambda-\psi I)^{-1}$ existiert nicht. Das ist kein
+  Randfall: Beim Start mit $C_0=I$ gilt es für alle Richtungen. Der diskrete Schritt
+  muss also ohne diese Inverse auskommen. Das leistet der BUG-Ansatz.
+\end{itemize}
+
+\subsection{Ein Update von Iso}
+
+\begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.4pt,
+  title={Eine Generation, Rang $r\to r_{\text{neu}}$; Bezugswert $\psi_0=(1-\cd)\,\psi$},
+  fonttitle=\bfseries,coltitle=black,colbacktitle=gray!20]
+\begin{enumerate}
+\item \textbf{K-Schritt:} $K=(\Cp-\psi_0I)\,U=(1-\cd)\,U(\Lambda-\psi I)+GU$.
+\item \textbf{Erweitern:} $\hat U=\orth\,[\,K,\;p_c,\;\text{schlechte und gute Schritte }y_i\,]$
+  mit höchstens $2r+1$ Spalten.
+\item \textbf{Galerkin-Schritt:} $\hat M=\hat U^\top\Cp\hat U$, einschließlich des
+  isotropen Teils; Eigenzerlegung von $\hat M$ mit Eigenwerten $\theta_j$.
+\item \textbf{Auswahl:} Behalten werden die $r_{\text{neu}}$ Paare mit dem größten
+  $\lvert\ln(\theta_j/\psi_0)\rvert$. Das ergibt $U$ und $\Lambda$ neu.
+\item \textbf{Rest:} $\psi\leftarrow\tr(\Pperp\Cp)/(n-r_{\text{neu}})$ mit der neuen Basis.
+\end{enumerate}
+\end{tcolorbox}
+
+$\Cp$ wird dabei nie als $n\times n$-Matrix gebildet.
+
+\subsection{Warum der K-Schritt \texorpdfstring{$\Lambda-\psi I$}{Lambda - psi I} braucht}
+\label{sec:kschritt}
+
+Naheliegend wäre der K-Schritt $K_A=\Cp U$ (Form~A). So war Iso zuerst
+gebaut, zusammen mit der Auswahl der größten Eigenwerte, und scheiterte auf Discus. Die jetzige Form~B zieht vorher den
+isotropen Anteil ab: $K_B=(\Cp-\psi_0I)U$. Der Unterschied sieht klein aus, ist
+aber entscheidend.
+
+\begin{satz}[Konsistenz]\label{satz:kschritt}
+Für ein Update der Schrittweite $h$, also $C+hF$ mit $F=G-\cd C$ und
+$\lambda_j\ne\psi$, gilt
+\begin{align*}
+  \spann(K_B)&=\spann\bigl(U+h\,\Pperp GU\,(\Lambda-\psi I)^{-1}+O(h^2)\bigr)
+     =\spann\bigl(U+h\,\dot U+O(h^2)\bigr),\\
+  \spann(K_A)&=\spann\bigl(U+h\,\Pperp GU\,\Lambda^{-1}+O(h^2)\bigr).
+\end{align*}
+Form~B dreht die Basis in erster Ordnung genau so, wie es die DLR-Gleichung
+\eqref{eq:flow} verlangt. In Form~A ist die Drehung von $u_j$ um den Faktor
+$(\lambda_j-\psi)/\lambda_j$ falsch.
+\end{satz}
+
+\begin{proof}[Begründung]
+$K_B=U\,[(1-h\cd)(\Lambda-\psi I)+h\,U^\top GU]+h\,\Pperp GU$. Multipliziert man von
+rechts mit der Inversen der eckigen Klammer, ändert sich der Spann nicht, und die
+erste Zeile folgt. Wegen $\Pperp CU=0$ ist $\Pperp GU=\Pperp FU$. Form~A geht genauso, mit
+$\Lambda$ statt $\Lambda-\psi I$.
+\end{proof}
+
+Für lange Richtungen ($\lambda_j\gg\psi$) ist der Faktor fast~1, beide Formen sind
+gleich gut. Für eine kurze Richtung mit $\lambda_j/\psi=0{,}01$ beträgt er $-99$:
+Form~A dreht 99-mal zu weit, und zwar in die falsche Richtung. Im Test verdreht ein
+einziger K-Schritt eine solche Richtung um rund $6^\circ$ in Form~A und um weniger
+als $0{,}1^\circ$ in Form~B.
+
+\begin{figure}[ht]
+\begin{minipage}[c]{0.47\textwidth}
+\centering
+\includegraphics{figures/consistency.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\textwidth}
+\caption{Abweichung eines vollständigen Updates vom projizierten Fluss,
+$\lVert(C_{\text{neu}}-C)/h-P_CF\rVert/\lVert P_CF\rVert$, für $n=50$ und $r=4$ (zwei
+lange, zwei kurze Richtungen; ohne alte Basis in $\hat U$; Median aus 50 Zufallsfällen). Mit Form~B geht der Fehler
+wie $h$ gegen null. Mit Form~A bleibt er bei rund 21\,\%, egal wie klein der Schritt ist.}
+\label{fig:konsistenz}
+\end{minipage}
+\end{figure}
+
+Form~B ist übrigens der K-Schritt der Bibliothek: Deren $S$ ist die Varianz über dem
+Rest und entspricht bei isotroper Diagonale genau $\Lambda-\psi I$.
+
+\begin{bem}[Alte Basis im erweiterten Raum]
+Der rangadaptive BUG-Integrator von Ceruti, Kusch und Lubich~\cite{ceruti2022}
+erweitert mit der \emph{alten} Basis: $\hat U=\orth[K,U]$. DLR-CMA-ES und Iso nehmen
+stattdessen $p_c$ und die Schritte $y_i$. Enthielte $\hat U$ auch $U$, wären beide
+Formen gleichwertig, denn $\spann[\Cp U,\,U]=\spann[(\Cp-\psi_0I)U,\,U]$. Ob das in der
+Praxis besser wäre, ist nicht getestet (Frage~2 in Abschnitt~\ref{sec:fragen}).
+\end{bem}
+
+\subsection{Was das Modell bestenfalls leisten kann}\label{sec:kl}
+
+Wie gut lässt sich eine Kovarianz $T$ (hier $T=\Cp$) in der Form \eqref{eq:iso}
+darstellen? Als Maß dient die Kullback-Leibler-Divergenz der Normalverteilungen,
+$\KL(T\,\|\,C)=\tfrac12[\tr(C^{-1}T)-n+\ln\lvert C\rvert-\ln\lvert T\rvert]$.
+
+\begin{satz}[Optimale Varianzen]\label{satz:kl}
+Bei fester Basis $U$ ist $\KL(T\,\|\,C)$ über alle $C=UMU^\top+\psi\Pperp$ minimal für
+$M=U^\top TU$ und $\psi=\tr(\Pperp T)/(n-r)$. Besteht $U$ aus Eigenvektoren von $T$ und
+sind $\theta_j$ die \emph{verworfenen} Eigenwerte, dann bleibt
+\begin{equation}\label{eq:amgm}
+  \KL(T\,\|\,C)=\frac{n-r}{2}\,
+  \ln\frac{\text{arithmetisches Mittel der }\theta_j}{\text{geometrisches Mittel der }\theta_j}.
+\end{equation}
+\end{satz}
+
+\begin{proof}[Begründung]
+Der von $C$ abhängige Teil zerfällt in
+$\tr(M^{-1}U^\top TU)+\ln\lvert M\rvert$ und $\tr(\Pperp T)/\psi+(n-r)\ln\psi$. Beide
+Teile lassen sich einzeln minimieren. Einsetzen ergibt \eqref{eq:amgm}, weil sich die
+behaltenen Eigenwerte wegkürzen.
+\end{proof}
+
+Bei vollem Rang verschwindet der Rest, und Iso ist exakt CMA-ES. Bei kleinem Rang
+zählt nach \eqref{eq:amgm} nur, \textbf{wie unterschiedlich die verworfenen Varianzen
+untereinander sind}. Man sollte also die Richtungen behalten, die am stärksten aus der
+Reihe fallen, gleich ob lang oder kurz. Genau das ist aus der Statistik bekannt:
+
+\begin{itemize}
+\item \textbf{Probabilistische PCA} \cite{tipping1999} verwendet $C=WW^\top+\sigma^2I$.
+  Gelernte Richtungen können nur Varianz hinzufügen, deshalb bleiben immer die
+  \emph{größten} Eigenwerte übrig.
+\item \textbf{Extreme Components Analysis (XCA)} \cite{welling2003} setzt das Rauschen
+  nur in die übrigen Richtungen. Das ist genau \eqref{eq:iso}. Optimal ist dann, eine
+  zusammenhängende Lücke im sortierten Spektrum zu verwerfen und beide Enden zu
+  behalten. Welches Ende wichtiger ist, entscheidet die Form des Spektrums.
+\end{itemize}
+
+Abbildung~\ref{fig:kl} wendet das auf die idealen Kovarianzen $C^*$ der Testfunktionen
+an (proportional zur inversen Hesse-Matrix).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/kl_rank.pdf}
+\caption{Kleinstmöglicher Abstand zur idealen Kovarianz $C^*$ nach \eqref{eq:amgm},
+$n=100$. \enquote{Nur lange}: es bleiben die größten Eigenwerte (PPCA).
+\enquote{Lange und kurze}: beste Auswahl (XCA). Bent-Cigar fehlt, weil dort beide
+Auswahlen schon mit Rang~1 exakt sind.}
+\label{fig:kl}
+\end{figure}
+
+Die Theorie passt zu den Läufen mit festem Rang (Abschnitt~\ref{sec:fest}):
+\begin{itemize}
+\item \textbf{Discus} hat eine einzige kurze Richtung. Wer nur lange behält, gewinnt
+  mit mehr Rang nichts.
+\item \textbf{Rotated Ellipsoid} hat wenige sehr kurze Richtungen. Behält man sie,
+  unterscheiden sich die übrigen Varianzen bei Rang~50 nur noch um den Faktor~2.
+\item \textbf{Ellipsoid} hat gleichmäßig verteilte Skalen von $1$ bis $10^{-6}$.
+  Jede Aufteilung ist gleich gut, und keine ist gut: Selbst bei Rang~37 liegen die
+  übrigen Varianzen noch um den Faktor 5700 auseinander.
+\end{itemize}
+Der KL-Abstand ist allerdings kein direktes Maß für die Konvergenzgeschwindigkeit. Er
+sagt, was darstellbar ist, nicht, ob und wie schnell die Richtungen gefunden werden.
+
+\subsection{Rotationsinvarianz}
+
+Aus $C\in\Miso$ folgt $RCR^\top\in\Miso$ mit denselben $\Lambda$ und $\psi$ und der
+Basis $RU$. Alle Schritte des Updates bestehen aus Skalarprodukten und
+Linearkombinationen der beteiligten Vektoren, und die gezogenen Zufallsvektoren sind
+in jeder Richtung gleich verteilt. Deshalb verhält sich Iso auf $f(x)$ und
+$f(Rx)$ in Verteilung gleich, wenn der Startpunkt mitgedreht wird. Mit passend
+gedrehten Zufallszahlen stimmen zwei Läufe bis auf $1{,}6\cdot10^{-11}$ überein. Die
+eine bekannte Ausnahme ist ein Startrang zwischen 19 und 49: Bei $C_0=I$ ist $K_B=GU$
+und hat höchstens Rang $1+N=18$. Die fehlenden Spalten bestimmt dann die Rundung.
+
+\section{Adaptiver Rang}
+
+\paragraph{Warum die bisherige Regel nicht übertragbar ist.} DLR-CMA-ES entscheidet in
+jeder Generation neu, wie viele Richtungen signifikant sind. Mit Iso bleibt der Rang
+dabei bei 1 oder 2. Der Grund: Eine neue Richtung weicht nach einer Generation auf
+allen Testfunktionen um dieselben rund 2\,\% vom Rest ab. Diese Abweichung ist kein
+Signal. Sie entsteht, weil der Kandidat aus $p_c$ gebildet wird und $p_c$ selbst im
+Update steckt; das ergibt $c_1(u^\top p_c)^2/\psi_0\approx c_1n$ (vorhergesagt
+$0{,}019$--$0{,}023$, gemessen $0{,}020$--$0{,}024$). Alles, was nicht in $U$ steht, wird
+sofort in $\psi$ gemittelt. Iso hat außerhalb von $U$ also kein Gedächtnis. Beim
+bisherigen Verfahren übernimmt das vermutlich die Diagonale \vermutung.
+
+\paragraph{Probierregel.} Eine Richtung muss sich deshalb im Modell bewähren:
+\begin{itemize}
+\item Eine Richtung gilt als \textbf{bestätigt}, wenn ihre Varianz mehr als das
+  5-Fache oder weniger als ein Fünftel des Rests beträgt,
+  $\lvert\ln(\theta_j/\psi_0)\rvert>\ln5$.
+\item Der Zielrang ist die Zahl der bestätigten Richtungen \textbf{plus eins}. Dieser
+  zusätzliche Platz dient zum Ausprobieren.
+\item Kleiner wird der Rang erst, wenn der Vorschlag 1000 Generationen am Stück unter
+  dem aktuellen Rang lag. Der Lernhorizont $1/c_\mu$ beträgt hier rund 1470 Generationen.
+\item Gestartet wird mit Rang~10. Von Rang~1 aus wurde die einzelne kurze Richtung
+  von Discus in einem Testlauf nicht gefunden; der Suchraum ist dann sehr klein.
+\end{itemize}
+
+\section{Ergebnisse}
+
+Alle Läufe: $n=100$, $N=17$, Budget 3~Mio.\ Evaluierungen, Ziel $f<10^{-8}$,
+Kovarianz-Update in jeder Generation. Angegeben ist der Median der erfolgreichen Läufe.
+\enquote{Gedreht} heißt drei zufällige Drehungen mit je fünf Startwerten. Die
+Funktion \emph{Rotated Ellipsoid} ist trotz ihres Namens keine gedrehte Fassung des
+Ellipsoids, sondern eine eigene Funktion, $\sum_i(\sum_{j\le i}x_j)^2$. Insgesamt liegen
+1595 Läufe zugrunde.
+
+\subsection{Voller Rang: gleich gut wie CMA-ES}
+
+Iso liegt auf allen Testfunktionen innerhalb von 2{,}5\,\% von CMA-ES. Die
+Bibliothek braucht auf dem Rotated Ellipsoid auch mit vollem Rang 230k statt 67k
+Evaluierungen. Da sie dort jedes $C$ darstellen kann, muss das am Update liegen und
+nicht an der Niedrigrang-Darstellung. Ein Teil ihres Updates
+hat wegen der negativen Gewichte in den Einzeltests fast immer negative Eigenwerte, und diese werden auf
+null gesetzt.
+
+\subsection{Fester Rang: kurze Richtungen sind entscheidend}\label{sec:fest}
+
+\begin{table}[ht]
+\centering\small
+\caption{Fester Rang, nicht gedreht. \enquote{Nur lange}: größte Eigenwerte und
+K-Schritt~A. \enquote{Lange und kurze}: größte Abweichung vom Rest und K-Schritt~B.
+\enquote{--}: in keinem Lauf gelöst.}
+\label{tab:fest}
+\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Rang 10} & \multicolumn{3}{c}{Rang 50}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+ & CMA-ES & Biblio- & Iso, nur & Iso, lange & Biblio- & Iso, nur & Iso, lange\\
+ &        & thek    & lange    & und kurze  & thek    & lange    & und kurze \\
+\midrule
+Bent-Cigar        & 36,9k & 37,0k & 37,0k & 37,0k & 36,4k & 36,7k & 36,8k\\
+Discus            & 89,1k & 87,7k & --    & \textbf{88,1k} & 88,5k & -- & \textbf{88,7k}\\
+Rotated Ellipsoid & 66,7k & 359k  & 390k  & \textbf{83,7k} & 253k & 265k & \textbf{66,8k}\\
+Ellipsoid         & 308k  & 261k  & --    & --    & 288k & 1,86 Mio. & 698k\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabelle~\ref{tab:fest} zeigt das Muster aus Abbildung~\ref{fig:kl}. In Testläufen mit
+Rang~10 auf Discus (ein Startwert) halfen weder die neue Auswahl noch der neue K-Schritt allein.
+Erst zusammen blieb die kurze Richtung vollständig in der Basis (Überlapp $1{,}00$
+statt $0{,}01$).
+
+\subsection{Adaptiver Rang: das Hauptergebnis}
+
+Abbildung~\ref{fig:benchmark} zeigt alle Läufe mit adaptivem Rang.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/benchmark.pdf}
+\caption{Alle Läufe mit adaptivem Rang (blass: einzelne Läufe, kräftig: Median;
+$\times$: kein Lauf gelöst). Oben gedrehte Funktionen mit je 15 Läufen, unten die
+ursprünglichen mit je 5.}
+\label{fig:benchmark}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Drehungen ändern bei Iso fast nichts}, beim bisherigen Verfahren
+  entscheiden sie über Erfolg und Misserfolg. Gedreht scheitert es auf Discus und
+  Ellipsoid auch mit festem Rang 10 und 50.
+\item \textbf{Der Rang passt sich an:} im Mittel rund 8 auf Discus und 37 auf dem
+  Ellipsoid, bei gleicher Einstellung.
+\item \textbf{Ellipsoid:} Iso braucht 1,24~Mio.\ Evaluierungen (gedreht 1,17~Mio.),
+  CMA-ES rund 308k. Ohne Drehung ist das bisherige Verfahren mit 282k am besten.
+\item \textbf{Rosenbrock:} rund 1{,}4-mal so viele Evaluierungen wie CMA-ES. Alle
+  Fehlläufe enden im lokalen Minimum $f=3{,}99$. Die Erfolgsquoten (Iso 20 von 25, CMA-ES
+  23 von 25) unterscheiden sich nicht signifikant.
+\item \textbf{Rechenzeit:} Bei kleinem Rang dauert eine Generation 0,8--0,9\,ms statt rund
+  2,2\,ms bei CMA-ES. Auf dem Ellipsoid ist Iso wegen des hohen Rangs langsamer
+  (178\,s statt 37\,s pro Lauf).
+\end{itemize}
+
+\subsection{Wie empfindlich ist die Probierregel?}
+
+Schwelle~5 und Wartezeit~1000 sind empirisch gewählt. Geprüft wurden alle
+Kombinationen der Schwellen 3, 5, 8, 12 mit den Wartezeiten 500, 1000, 2000. Die
+Kriterien dafür standen vorher fest.
+
+\begin{table}[ht]
+\centering\small
+\caption{Einfluss der Schwelle bei Wartezeit 1000. Auf der Zufallsfunktion gibt es
+nichts zu lernen; ein hoher Rang dort bedeutet, dass die Regel auf Zufall anspringt.}
+\label{tab:schwelle}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Schwelle & Ellipsoid & Endrang Ellipsoid & Rosenbrock & Endrang Zufallsfunktion\\
+\midrule
+3  & 908k  ($-27\,\%$) & 68 & 484k ($-13\,\%$) & 6\\
+\textbf{5}  & 1238k & 61 & 554k & 2\\
+8  & 1593k ($+29\,\%$) & 57 & 612k ($+11\,\%$) & 1\\
+12 & 2111k ($+71\,\%$) & 54 & 675k ($+22\,\%$) & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Auf den fünf geprüften Testfunktionen erreichte jeder Lauf das Ziel, mit jeder Einstellung. Die
+\textbf{Wartezeit} ist unkritisch. Die \textbf{Schwelle} ist es nicht: Sie beeinflusst
+die Geschwindigkeit auf Ellipsoid und Rosenbrock deutlich. Schwelle~5 ist ein Kompromiss
+und kein Optimum. Sie wurde nicht nachträglich geändert, weil das eine weitere Anpassung
+an dieselben Testfunktionen wäre.
+
+\section{Einordnung in die Literatur}
+
+\begin{table}[H]
+\centering\small
+\caption{Nächste verwandte Arbeiten.}
+\label{tab:literatur}
+\begin{tabularx}{\textwidth}{@{}P{4.1cm}LL@{}}
+\toprule
+Arbeit & Gemeinsam mit Iso & Unterschied \\
+\midrule
+Bonnabel et al.\ 2024 \cite{bonnabel2024} & dieselbe Matrixmenge, DLR-Projektion & kein CMA-ES; fester Rang (adaptiver Rang dort offene Frage), anderer Integrator\\
+Welling et al.\ 2003 \cite{welling2003} (XCA) & dasselbe Modell, Auswahl langer und kurzer Richtungen & Datenanalyse, keine zeitliche Entwicklung\\
+Hansen 2009 \cite{hansen2009} & schlägt XCA für große Dimensionen vor & kein Algorithmus, kein Test\\
+Knight, Lunacek 2007 \cite{knight2007} & gelernte Richtungen plus gemeinsamer Rest in CMA-ES & nur lange Richtungen, fester Rang\\
+Akimoto, Hansen 2016 \cite{akimoto2016} & Zahl der Richtungen passt sich an & enthält eine Diagonale, hängt am Koordinatensystem\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Nicht neu} sind also das Modell, die Projektion darauf, die Idee, kurze
+Richtungen zu behalten, und ein adaptiver Rang an sich. \textbf{Nicht gefunden} habe ich
+die Verbindung: ein BUG-artiger Schritt auf $\Miso$, der ohne $(\Lambda-\psi I)^{-1}$
+auskommt, mit adaptivem Rang und eingebettet in CMA-ES. Bonnabel et al.\ nennen ein
+Kriterium für die Wahl oder laufende Anpassung des Rangs ausdrücklich als offene Frage;
+hier setzt die Probierregel an. Kurze Richtungen lässt ihre Form zu, sie untersuchen sie
+aber nicht weiter. Die Suche war begrenzt. Drei
+weitere Verfahren mit wenigen gelernten Richtungen (SDA-ES, Rm-ES, SLR-ES) habe ich
+noch nicht im Volltext gelesen. Deshalb behaupte ich nicht, das Verfahren sei das erste
+seiner Art.
+
+\section{Grenzen}
+
+\begin{itemize}
+\item \textbf{Nur $n=100$.} Ob der Vorteil mit $n$ wächst und ob Startrang und Wartezeit
+  für andere $n$ passen, ist offen. $1/c_\mu$ wächst von rund 450 bei $n=50$ auf rund
+  5000 bei $n=200$.
+\item \textbf{Wahl und Prüfung der Parameter auf denselben Funktionen.} Die Probierregel
+  wurde auf diesen Testfunktionen entwickelt. Eine unabhängige Prüfung fehlt.
+\item \textbf{Ellipsoid.} Ein einzelnes $\psi$ passt schlecht zu gleichmäßig verteilten
+  Skalen. Dass allein das den Mehraufwand erklärt, ist nicht gezeigt \vermutung.
+\item \textbf{Keine Fehlerschranke.} Satz~\ref{satz:kschritt} betrifft die Basis in
+  einem Schritt und nur $\lambda_j\ne\psi$. Eine robuste Schranke wie bei
+  Ceruti et al.\ gibt es für Iso bisher nicht.
+\item \textbf{Keine Anwendung.} Getestet sind nur analytische Funktionen ohne
+  Nebenbedingungen.
+\end{itemize}
+
+\clearpage
+\section{Fragen für die Besprechung}\label{sec:fragen}
+
+\begin{enumerate}[itemsep=0.35em]
+\item \textbf{Theorie:} Lässt sich die robuste Fehlerschranke für BUG-Integratoren
+  \cite{ceruti2022} auf $\Miso$ übertragen? Schwierig sind das zeitabhängige $\psi$, der
+  entartete Fall $\lambda_j=\psi$ und die fehlende alte Basis in $\hat U$.
+\item \textbf{Basis:} War es in DLR-CMA-ES Absicht, $p_c$ und die Schritte statt der
+  alten Basis $U$ zur Erweiterung zu nehmen? Lohnt sich ein Versuch mit
+  $\hat U=\orth[K,U,p_c,y_i]$, trotz der größeren Galerkin-Matrix?
+\item \textbf{Anwendung:} Wie wichtig ist Rotationsinvarianz in der Bestrahlungsplanung?
+  Die Variablen dort haben natürliche Achsen, was für die Diagonale sprechen könnte.
+\item \textbf{Rangregel:} Gibt es eine Herleitung für die Schwelle, etwa aus der
+  Zufallsbewegung der Eigenwerte ohne Signal, statt sie empirisch zu wählen? Bonnabel et
+  al.\ schlagen als Ausgangspunkt den Projektionsfehler $\lVert F-P_CF\rVert^2$ vor. Er
+  müsste hier wohl über viele Generationen gesammelt werden.
+\item \textbf{Ellipsoid:} Soll ich mehrere Restwerte $\psi_1,\psi_2,\dots$ verfolgen? Das
+  bliebe rotationsinvariant. Oder reicht es, die Schwäche zu dokumentieren?
+\item \textbf{Nächster Schritt:} Skalierung in $n$, unabhängige Testfunktionen oder ein
+  realer Bestrahlungsfall? Welche Größenordnung von $n$ ist das Ziel?
+\end{enumerate}
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0.1em}\setlength{\parskip}{0pt}
+\bibitem{akimoto2016} Y.~Akimoto, N.~Hansen: Online Model Selection for Restricted
+  Covariance Matrix Adaptation. \emph{PPSN XIV}, 2016, S.~3--13.
+\bibitem{bonnabel2024} S.~Bonnabel, M.~Lambert, F.~Bach: Low-Rank Plus Diagonal
+  Approximations for Riccati-Like Matrix Differential Equations. \emph{SIAM J.\ Matrix
+  Anal.\ Appl.} 45(3), 2024, S.~1669--1688. arXiv:2407.03373 (danach zitiert).
+\bibitem{ceruti2022} G.~Ceruti, J.~Kusch, C.~Lubich: A rank-adaptive robust integrator for
+  dynamical low-rank approximation. \emph{BIT Numer.\ Math.} 62, 2022, S.~1149--1174.
+\bibitem{hansen2009} N.~Hansen: \emph{Variable Metrics in Evolutionary Computation}.
+  Habilitation, 2009, Abschnitt~5.1.1.
+\bibitem{knight2007} J.~N.~Knight, M.~Lunacek: Reducing the Space-Time Complexity of the
+  CMA-ES. \emph{GECCO}, 2007, S.~658--665.
+\bibitem{ollivier2017} Y.~Ollivier, L.~Arnold, A.~Auger, N.~Hansen: Information-Geometric
+  Optimization Algorithms. \emph{J.\ Mach.\ Learn.\ Res.} 18(18), 2017, S.~1--65.
+\bibitem{tipping1999} M.~E.~Tipping, C.~M.~Bishop: Probabilistic Principal Component
+  Analysis. \emph{J.\ R.\ Stat.\ Soc.\ B} 61(3), 1999, S.~611--622.
+\bibitem{welling2003} M.~Welling, F.~Agakov, C.~K.~I.~Williams: Extreme Components
+  Analysis. \emph{NIPS} 16, 2003, S.~137--144.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,35 @@
+1 tangent space
+  dimension 25, formula 25
+  Frobenius: deviation from the closed form 1.9e-15
+  Fisher: deviation from the closed form 1.7e-12
+  library set: Frobenius and Fisher projection differ by 2.6e+00
+2 KL distance
+  formula against dense KL: max deviation 2.1e-13
+  best discarded block contiguous: 300/300
+3 one update against the projected flow, relative error of (C_new - C)/h (n=50, r=4, median of 50)
+  h           1e-02     1e-03     1e-04     1e-05     1e-06
+  form A    2.1e-01   2.1e-01   2.1e-01   2.1e-01   2.1e-01
+  form B    9.7e-03   1.1e-03   1.1e-04   1.1e-05   1.1e-06
+  rotation of the short direction in one K-step, relative to the first-order rotation of the eigenvector of C+ (n=50, h=1e-5)
+  form A: median -99.008
+  form B: median 1.000
+  predicted for A: (lam - psi)/lam = -99
+4 span of (K, U): largest principal angle between form A and B
+  1.1e-13
+5 ideal spectra, n = 100: KL of the best approximation, kept long/short, spread max/min of the rest
+  Bent-Cigar         r=1   KL=   -0.000  long  1 short  0  spread        1.0   only longest: KL=   -0.000
+  Bent-Cigar         r=10  KL=   -0.000  long  1 short  9  spread        1.0   only longest: KL=   -0.000
+  Bent-Cigar         r=37  KL=   -0.000  long  1 short 36  spread        1.0   only longest: KL=   -0.000
+  Bent-Cigar         r=50  KL=   -0.000  long  1 short 49  spread        1.0   only longest: KL=   -0.000
+  Discus             r=1   KL=    0.000  long  0 short  1  spread        1.0   only longest: KL=    6.405
+  Discus             r=10  KL=    0.000  long  0 short 10  spread        1.0   only longest: KL=    6.405
+  Discus             r=37  KL=    0.000  long  0 short 37  spread        1.0   only longest: KL=    6.404
+  Discus             r=50  KL=    0.000  long  0 short 50  spread        1.0   only longest: KL=    6.403
+  Ellipsoid          r=1   KL=  211.917  long  0 short  1  spread   869749.0   only longest: KL=  211.917
+  Ellipsoid          r=10  KL=  168.682  long  1 short  9  spread   247707.6   only longest: KL=  168.682
+  Ellipsoid          r=37  KL=   69.964  long 11 short 26  spread     5722.4   only longest: KL=   69.964
+  Ellipsoid          r=50  KL=   38.608  long 29 short 21  spread      932.6   only longest: KL=   38.608
+  Rotated Ellipsoid  r=1   KL=   30.402  long  0 short  1  spread     1819.2   only longest: KL=   34.248
+  Rotated Ellipsoid  r=10  KL=   14.335  long  0 short 10  spread       37.5   only longest: KL=   32.599
+  Rotated Ellipsoid  r=37  KL=    1.725  long  0 short 37  spread        3.3   only longest: KL=   25.375
+  Rotated Ellipsoid  r=50  KL=    0.498  long  0 short 50  spread        2.0   only longest: KL=   20.843

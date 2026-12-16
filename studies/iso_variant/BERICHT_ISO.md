@@ -1,9 +1,9 @@
 # DLR-CMA-ES mit isotropem Rest (Stufe I)
 
-Stand: 15.12.2026. Ersetzt die Fassung vom 11.12.2026, die nur die
+Stand: 16.12.2026. Ersetzt die Fassung vom 11.12.2026, die nur die
 ursprüngliche Auswahlregel kannte. Plan und Hypothesen: `PLAN.md`.
 
-**Grundlage:** Benchmarks bei $n = 100$ mit 1260 Läufen, dazu
+**Grundlage:** Benchmarks bei $n = 100$ mit 1595 Läufen, dazu
 Diagnoseläufe und Unit-Tests ($n$ von 8 bis 100).
 
 | Stufe | Inhalt | Läufe |
@@ -13,6 +13,7 @@ Diagnoseläufe und Unit-Tests ($n$ von 8 bis 100).
 | I3 | rotierte Funktionen, voller Rang, Rang 10 und 1 | 420 |
 | I5, I5L | Iso mit Rang 10 und 50, neue Auswahl; Bibliothek mit Rang 50 rotiert | 440 |
 | I4n | Iso mit adaptivem Rang; Bibliothek mit adaptivem Rang rotiert | 155 |
+| I6 | Iso mit adaptivem Rang, andere Schwellen und Wartezeiten der Rangregel | 335 |
 
 **Kennzeichnung:** `[numerical]` = durch eigene Läufe oder Tests belegt;
 `[code]` = aus dem Quelltext; `[conjecture]` = nicht durch einen eigenen Lauf
@@ -174,10 +175,77 @@ wirken beide Änderungen nur gemeinsam (Abschnitt 4.1 und Hypothese H8).
 speichert $s$, die zusätzliche Varianz über dem Rest, und das entspricht genau
 $\lambda-\psi$. Form A war die erste Fassung von Iso.
 
+**Theoretische Begründung.** Form B folgt in erster Ordnung genau der
+DLR-Gleichung für dieses Modell, Form A nicht (siehe „Iso als DLR-Methode“
+unten).
+
 **Nachteil von Form B.** Zu Beginn ist $C=I$, also $\lambda_j=\psi$ für alle
 Richtungen. Dann sind alle Gewichte null, und $K$ besteht nur aus den neuen
 Schritten. Bei bestimmten Starträngen reichen diese nicht aus, um alle Spalten
 zu füllen (Einschränkung in Abschnitt 8).
+
+### Iso als DLR-Methode
+
+DLR (dynamische Niedrigrang-Approximation) verfolgt eine große Matrix, die sich
+nach einer Differentialgleichung $\dot C = F(C)$ entwickelt, in einer sparsamen
+Form. Damit $C$ in dieser Form bleibt, wird die Änderung $F$ auf die in der Form
+erlaubten Änderungen projiziert. Für die Form von Iso haben Bonnabel, Lambert
+und Bach (2024) diese Projektion hergeleitet.
+
+**Was das Paper macht.** Die Autoren ergänzen die übliche Form $URU^\top$ um
+einen Rest, damit die Matrix invertierbar bleibt. Sie behandeln zwei Varianten:
+
+| im Paper | Form | entspricht |
+|---|---|---|
+| „PPCA“ | $URU^\top + s\,(I-UU^\top)$ | Iso |
+| „FA“ (Faktoranalyse) | $URU^\top + \mathrm{diag}(\psi)$ | Bibliothek |
+
+Die erste Form wählen sie ausdrücklich so, dass Varianzen in den gelernten
+Richtungen auch kleiner als $s$ sein dürfen. Getestet wird vor allem an einem
+Kalman-Filter, nicht an einem Optimierungsverfahren. Beide Formen sind dort
+deutlich genauer als reines DLR. „FA“ ist am genauesten, vor allem weil das
+Rauschen im Beispiel je Koordinate verschieden ist. Das passt zum Vorteil der
+Bibliothek auf dem achsenparallelen Ellipsoid.
+
+**Was daraus für Iso folgt.** Mit $P_\perp = I-UU^\top$ und $M$ als
+$r\times r$-Matrix der gelernten Varianzen (zu Beginn $\Lambda$) lautet die
+projizierte Gleichung (dort Prop. 2)
+
+$$
+\dot\psi=\frac{\mathrm{tr}(P_\perp F)}{n-r},\qquad
+\dot M=U^\top F U,\qquad
+\dot U=P_\perp F U\,(\Lambda-\psi I)^{-1}.
+$$
+
+- **Die Formel für $\psi$ ist hergeleitet, keine Heuristik.** Iso berechnet
+  $\psi$ aus der Spur von $C^+$ außerhalb der gelernten Richtungen. Das ist der
+  diskrete Schritt zur ersten Gleichung.
+- **K-Schritt B ist der richtige.** Nach der dritten Gleichung hängt die Drehung
+  einer Richtung vom Abstand $\lambda_j-\psi$ ab. Form B dreht in erster Ordnung
+  genau so. Form A dreht um den Faktor $(\lambda_j-\psi)/\lambda_j$ falsch: bei
+  langen Richtungen fast 1, bei einer kurzen mit $\lambda_j/\psi=0{,}01$ aber
+  $-99$. Mit immer kleinerer Schrittweite geht der Fehler eines Updates mit
+  Form B gegen null, mit Form A bleibt er bei rund 21 % `[numerical]`
+  ($n=50$, $r=4$). Die Herleitung ist eine eigene Rechnung und noch nicht
+  gegengelesen.
+- **Division durch $\Lambda-\psi I$.** Ist eine gelernte Richtung so lang wie der
+  Rest, ist diese Inverse nicht definiert. Beim Start mit $C=I$ gilt das für
+  alle Richtungen. Der K-Schritt von Iso braucht sie nicht.
+- **Alte Basis.** Der rangadaptive Integrator von Ceruti, Kusch und Lubich (2022)
+  nimmt die alte Basis $U$ mit in den Suchraum auf. Die Bibliothek und Iso tun
+  das nicht `[code]`. Mit ihr wären Form A und B gleichwertig. Ob das in Läufen
+  hilft, ist nicht getestet.
+
+**Was das Paper offen lässt.** Der Rang ist dort fest. Ein Kriterium, ihn zu
+wählen oder laufend anzupassen, nennen die Autoren als offene Frage. Als ersten
+Ansatz schlagen sie vor, den Teil der Änderung zu messen, der bei der Projektion
+verloren geht. Für Iso müsste man ihn vermutlich über viele Generationen sammeln,
+denn eine einzelne reicht nicht, um neue Richtungen zu erkennen (Abschnitt 5.1)
+`[conjecture]`. Kurze Richtungen lässt ihre Form zu, sie untersuchen sie aber
+nicht weiter.
+
+Herleitungen und Abbildungen dazu stehen in `betreuer/ISO_UEBERBLICK.tex`,
+Abschnitt 3, die Kontrollrechnungen in `betreuer/check_theory.py`.
 
 ### Bezug zu PPCA und XCA
 
@@ -363,20 +431,23 @@ Die Quelle [79] ist das XCA-Paper. Einen Algorithmus oder einen Test dazu
 enthält die Habilitation nicht. Unter den Arbeiten, die laut den Datenbanken
 XCA oder die Habilitation zitieren, deutet kein Titel auf eine Umsetzung hin.
 
-Am nächsten verwandt sind diese Verfahren:
+Am nächsten verwandt sind diese Arbeiten:
 
 | Arbeit | Gemeinsam mit Iso | Unterschied zu Iso |
 |---|---|---|
+| DLR-Projektion (Bonnabel, Lambert, Bach 2024) | dieselbe Form der Kovarianz, Formel für $\psi$ und Drehung von $U$ | kein CMA-ES; fester Rang; anderer Zeitschritt, der durch $\Lambda-\psi I$ teilt |
 | L-CMA-ES (Knight, Lunacek 2007) | wenige gelernte Richtungen und ein gemeinsamer Wert für den Rest | behält nur die längsten Richtungen; der Rest bekommt den kleinsten gelernten Wert; feste Anzahl |
 | R1-NES (Sun et al. 2011) | gelernte Richtung plus isotroper Anteil | nur eine, lange Richtung; mehrere und schrumpfende Richtungen nennen die Autoren als künftige Arbeit |
 | VkD-CMA mit angepasstem $k$ (Akimoto, Hansen 2016) | Anzahl $k$ der Richtungen passt sich im Lauf an | enthält eine Diagonale und hängt deshalb wie die Bibliothek vom Koordinatensystem ab |
 | Verteilungsschätzung mit PPCA (Cho, Zhang 2001) | PPCA als Suchverteilung | kein CMA-ES |
 
 **Einordnung.** Nicht neu sind damit die Idee, XCA in einer Evolutionsstrategie
-zu nutzen, das Modell aus gelernten Richtungen und gemeinsamem Rest und eine
-anpassbare Anzahl von Richtungen an sich. Nicht gefunden wurde die Verbindung:
+zu nutzen, das Modell aus gelernten Richtungen und gemeinsamem Rest, die
+DLR-Projektion auf dieses Modell und eine anpassbare Anzahl von Richtungen an
+sich. Nicht gefunden wurde die Verbindung:
 lange und kurze Richtungen, unabhängig vom Koordinatensystem, mit adaptivem
-Rang und dem DLR-Schritt der Bibliothek. Iso lässt sich so als eine Umsetzung
+Rang und einem DLR-Schritt nach dem Aufbau der Bibliothek, der ohne die
+Division durch $\Lambda-\psi I$ auskommt. Iso lässt sich so als eine Umsetzung
 von Hansens Vorschlag verstehen.
 
 **Grenzen der Suche.** Von Cho und Zhang lag nur die Zusammenfassung vor. Drei
@@ -804,6 +875,12 @@ $\le 0$ und kein geklemmtes $\psi$.
     Journal of the Royal Statistical Society B 61(3), 1999, S. 611–622.
   - M. Welling, F. Agakov, C. K. I. Williams: Extreme Components Analysis.
     Advances in Neural Information Processing Systems 16, 2003, S. 137–144.
+  - S. Bonnabel, M. Lambert, F. Bach: Low-Rank Plus Diagonal Approximations for
+    Riccati-Like Matrix Differential Equations. SIAM Journal on Matrix Analysis
+    and Applications 45(3), 2024, S. 1669–1688 (gelesen: arXiv:2407.03373).
+  - G. Ceruti, J. Kusch, C. Lubich: A rank-adaptive robust integrator for
+    dynamical low-rank approximation. BIT Numerical Mathematics 62, 2022,
+    S. 1149–1174.
   - N. Hansen: Variable Metrics in Evolutionary Computation. Habilitation,
     2009. <http://www.cmap.polytechnique.fr/~nikolaus.hansen/hansen-habil-manu.pdf>
   - J. N. Knight, M. Lunacek: Reducing the Space-Time Complexity of the CMA-ES.
