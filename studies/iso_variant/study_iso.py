@@ -25,8 +25,8 @@ for _p in (str(_PARAM), str(HERE / 'variants'), str(HERE)):
 
 import study  # noqa: E402  (path set above)
 from study import (  # noqa: E402
-    LAM0, NDIM, S0_DEFAULT, SMOOTH, TOL_DEFAULT, _fixed, cma, dlr,
-    make_label, n_seeds, run_single, task_key)
+    LAM0, NDIM, S0_DEFAULT, SMOOTH, TOL_DEFAULT, _fixed, cma, default_pop,
+    dlr, make_label, n_seeds, run_single, task_key)
 
 from rotated import Rotated, haar_rotation  # noqa: E402
 
@@ -227,6 +227,63 @@ def stageI6_configs():
     return cfgs
 
 
+# %% I7 larger dimension and waiting time, I8a automatic interval (PLAN.md 4)
+
+# waiting times: kappa / c_mu for kappa = 0.02, 0.05, 0.10 and the fixed 1000
+# (1 / c_mu = 1469, 5008, 9899; at n = 300 kappa = 0.10 is 990, i.e. the
+# fixed 1000; at n = 100 the runs with 1000 exist, stages I4n and I6)
+WAITS_I7 = {100: (29, 73, 147), 200: (100, 250, 501, 1000),
+            300: (198, 495, 1000)}
+# control with a longer wait (kappa = 0.7), Rotated Ellipsoid only
+WAITS_I7_LONG = {200: 3506, 300: 6929}
+WAITS_I7_ELLIPSOID = {100: WAITS_I7[100], 200: (250, 1000)}
+FUNCS_I7 = ['Bent-Cigar', 'Discus', 'Rotated Ellipsoid']
+RANDOM_ITERS_I7 = {100: 20_000, 200: 68_000, 300: 135_000}   # 13.6 / c_mu
+
+
+def _dim(cfg, n):
+    """Same configuration in dimension n (build_tasks reads '_n')."""
+    g, lab, kw, s0, fs = cfg
+    return (g, lab, {**kw, '_n': n}, s0, fs)
+
+
+def _iso_probe(group, funcs, n, wait=None, interval=1):
+    """Recommended iso variant (as in I4n) in dimension n."""
+    return _dim(iso(group, funcs, 'adaptive', interval=interval,
+                    lam=default_pop(n), n=n, start=10, wait=wait,
+                    rank_rule='probe', selection='logdev', k_step='B',
+                    augment='worst'), n)
+
+
+def stageI7_configs():
+    """n = 100, 200, 300 x waiting time, 3 seeds; CMA-ES and the library
+    (adaptive, interval 1) at n = 200, their runs at n = 300 are stage F2
+    of the parameter study."""
+    cfgs = []
+    for n, waits in WAITS_I7.items():
+        for w in waits:
+            cfgs.append(_iso_probe('I7', FUNCS_I7, n, w))
+            cfgs.append(_fixed(_iso_probe('I7', ['Random'], n, w),
+                               RANDOM_ITERS_I7[n]))
+    for n, waits in WAITS_I7_ELLIPSOID.items():
+        cfgs += [_iso_probe('I7', ['Ellipsoid'], n, w) for w in waits]
+    for n, w in WAITS_I7_LONG.items():
+        cfgs.append(_iso_probe('I7', ['Rotated Ellipsoid'], n, w))
+    n, f = 200, FUNCS_I7 + ['Ellipsoid']
+    cfgs.append(_dim(cma('I7', f, lam=default_pop(n)), n))
+    cfgs.append(_dim(dlr('I7', f + ['Discus R1'], 'adaptive', interval=1,
+                         lam=default_pop(n), n=n), n))
+    return cfgs
+
+
+def stageI8a_configs():
+    """Existing automatic update interval (skipped generations are dropped),
+    3 seeds; compared with interval 1 from I4n (n = 100) and I7 (n = 200,
+    wait 1000)."""
+    return [_iso_probe('I8a', FUNCS_I7 + ['Ellipsoid'], 100, interval=None),
+            _iso_probe('I8a', FUNCS_I7, 200, interval=None)]
+
+
 # %% Pilots (short, for the run time estimate)
 
 PILOT_ITERS = 20_000
@@ -307,6 +364,8 @@ STAGES = {'I1': (stageI1_configs, None),
           'I5L': (stageI5L_configs, None),
           'I4n': (stageI4n_configs, None),
           'I6': (stageI6_configs, 5),
+          'I7': (stageI7_configs, 3),
+          'I8a': (stageI8a_configs, 3),
           'Ip': (stageIp_configs, 1),
           'I4p': (stageI4p_configs, 1),
           'D1': (stageD1_configs, 1),
@@ -319,12 +378,15 @@ STAGES = {'I1': (stageI1_configs, None),
 
 def build_tasks(stage, n=NDIM):
     """All tasks of a stage. Seeds as in the parameter study (5, Rosenbrock
-    10), so that every run has its reference run in stage A."""
+    10), so that every run has its reference run in stage A. A configuration
+    with '_n' (stages I7, I8a) runs in that dimension instead of n."""
     make, seeds = STAGES[stage]
     tasks = []
     for group, label, kwargs, s0, funcs in make():
-        kwargs = {k: v for k, v in kwargs.items() if k != '_seeds'}
+        dim = kwargs.get('_n', n)
+        kwargs = {k: v for k, v in kwargs.items()
+                  if k not in ('_seeds', '_n')}
         for fname in funcs:
             for seed in range(seeds or n_seeds(fname)):
-                tasks.append((group, label, kwargs, s0, fname, n, seed))
+                tasks.append((group, label, kwargs, s0, fname, dim, seed))
     return tasks

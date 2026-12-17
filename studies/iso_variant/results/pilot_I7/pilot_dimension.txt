@@ -1,0 +1,11 @@
+Bent-Cigar         n=100 int=1    ok=1 evals=    38k its=  2206 | rank mean 9.4 final 8 | mean int 1.00 | 1/c_mu=1469, 1st confirmed at 1010 (0.69/c_mu), 2nd at None, 5th at None, rank <= 2 at None | 3 s
+Discus             n=100 int=1    ok=1 evals=    88k its=  5190 | rank mean 7.9 final 5 | mean int 1.00 | 1/c_mu=1469, 1st confirmed at 850 (0.58/c_mu), 2nd at None, 5th at None, rank <= 2 at None | 6 s
+Rotated Ellipsoid  n=100 int=1    ok=1 evals=    77k its=  4523 | rank mean 8.2 final 6 | mean int 1.00 | 1/c_mu=1469, 1st confirmed at 910 (0.62/c_mu), 2nd at 1830, 5th at 3660, rank <= 2 at None | 5 s
+Bent-Cigar         n=200 int=1    ok=1 evals=    72k its=  3778 | rank mean 8.6 final 7 | mean int 1.00 | 1/c_mu=5008, 1st confirmed at 1600 (0.32/c_mu), 2nd at None, 5th at None, rank <= 2 at None | 6 s
+Discus             n=200 int=1    ok=1 evals=   273k its= 14393 | rank mean 4.5 final 2 | mean int 1.00 | 1/c_mu=5008, 1st confirmed at 2900 (0.58/c_mu), 2nd at None, 5th at None, rank <= 2 at 8010 | 19 s
+Rotated Ellipsoid  n=200 int=1    ok=1 evals=   368k its= 19344 | rank mean 6.6 final 7 | mean int 1.00 | 1/c_mu=5008, 1st confirmed at 3100 (0.62/c_mu), 2nd at 3540, 5th at 9460, rank <= 2 at None | 30 s
+Bent-Cigar         n=300 int=1    ok=1 evals=   108k its=  5126 | rank mean 7.9 final 5 | mean int 1.00 | 1/c_mu=9899, 1st confirmed at 2230 (0.23/c_mu), 2nd at None, 5th at None, rank <= 2 at None | 9 s
+Discus             n=300 int=1    ok=1 evals=   532k its= 25340 | rank mean 3.4 final 2 | mean int 1.00 | 1/c_mu=9899, 1st confirmed at 5750 (0.58/c_mu), 2nd at None, 5th at None, rank <= 2 at 8010 | 15 s
+Rotated Ellipsoid  n=300 int=1    ok=1 evals=  1175k its= 55937 | rank mean 6.0 final 9 | mean int 1.00 | 1/c_mu=9899, 1st confirmed at 6220 (0.63/c_mu), 2nd at 6590, 5th at 33750, rank <= 2 at None | 92 s
+Discus             n=100 int=auto ok=1 evals=   151k its=  8905 | rank mean 8.2 final 6 | mean int 2.00 | 1/c_mu=1469, 1st confirmed at 1680 (1.14/c_mu), 2nd at None, 5th at None, rank <= 2 at None | 8 s
+Discus             n=200 int=auto ok=1 evals=   405k its= 21293 | rank mean 5.3 final 2 | mean int 1.66 | 1/c_mu=5008, 1st confirmed at 5790 (1.16/c_mu), 2nd at None, 5th at None, rank <= 2 at 15020 | 25 s

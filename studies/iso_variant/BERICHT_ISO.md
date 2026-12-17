@@ -64,7 +64,7 @@ Die Spalte „Iso“ beschreibt die empfohlene Einstellung (Abschnitt 1)
 | **Kovarianz** | $U\,\mathrm{diag}(s)\,U^\top + \mathrm{diag}(\psi)$ mit $n$ Werten $\psi_i$ | $U\Lambda U^\top + \psi\,(I-UU^\top)$ mit einem Wert $\psi$ |
 | **Bedeutung der gelernten Werte** | $s \ge 0$: zusätzliche Varianz über der Diagonale, der gelernte Teil kann also nur verlängern | $\lambda > 0$: volle Varianz der Richtung, auch kleiner als $\psi$ |
 | **Kurze Richtungen** | nur über die Diagonale, also entlang der Achsen | werden wie lange Richtungen gelernt |
-| **Update** | gelernter Teil und Diagonale getrennt; negative Eigenwerte werden auf 0 gesetzt, danach wird die Diagonale angepasst | ein gemeinsames Update mit Rest; $\psi$ folgt aus der Spur. Bei vollem Rang exakt das CMA-ES-Update |
+| **Update** | gelernter Teil und Diagonale getrennt; negative Eigenwerte werden auf 0 gesetzt, danach wird die Diagonale angepasst | gelernte Richtungen und Rest werden zusammen aktualisiert, nichts wird abgeschnitten. $\psi$ ist die durchschnittliche Varianz aller nicht gelernten Richtungen. Werden alle Richtungen gelernt, ist das Ergebnis genau das CMA-ES-Update |
 | **Welche Richtungen bleiben** | die größten Eigenwerte | die größte Abweichung vom Rest, nach oben oder unten |
 | **Kandidaten für neue Richtungen** | Evolutionspfad und beste Schritte | Evolutionspfad, schlechteste und beste Schritte abwechselnd |
 | **Adaptiver Rang** | in jeder Generation neu aus den Korrelationen relativ zur Diagonale, mit Rauschschwelle und 99-%-Energieregel; Start bei Rang 1 | Probierregel: eine Richtung wird zur Probe gehalten und muss sich über viele Generationen bestätigen; Start bei Rang 10 |

@@ -12,11 +12,12 @@ the same time (PLAN.md, rule 3).
 import sys
 
 import study_iso                      # sets sys.path and thread variables
-from study_iso import build_tasks, run_single, task_key
+from study_iso import NDIM, build_tasks, run_single, task_key
 from run_study import keep_awake, load_done  # ../parameter_study
 
 import csv
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from math import log
 
 import numpy as np
 from pathlib import Path
@@ -28,12 +29,13 @@ CSV = HERE / 'csv_data' / 'results'
 TRACE_EVERY = 10
 TRACE_SEEDS = {0}
 TRACE_STAGES = {'I1', 'I2', 'I3', 'I4', 'I5', 'I5L', 'I4n', 'Ip', 'I4p',
-                'D1'}
+                'D1', 'I7', 'I8a'}
 # overlap_e1 = ||U^T e_1|| (the short direction of Discus; for other
-# functions without meaning), n_short = number of kept eigenvalues lam < psi
+# functions without meaning), n_short = number of kept eigenvalues lam < psi,
+# n_confirmed = kept directions with |ln(lam / psi)| > ln 5 (or probe_tau)
 TRACE_COLS = ('iteration', 'evals', 'f_best', 'sigma', 'rank', 'interval',
               'lam_max', 'lam_min', 'psi', 'cond', 'overlap_e1', 'n_short',
-              'wall')
+              'n_confirmed', 'wall')
 
 # Columns of a run_single row (a crashed run gets the same ones)
 ROW_KEYS = ('group', 'label', 'function', 'n', 'seed', 'pop', 's0', 'sigma0',
@@ -44,6 +46,10 @@ TIMING_KEYS = ('warmup', 'measured_iters', 'iter_ms_median', 'iter_ms_mean')
 ISO_KEYS = ('final_lam_max', 'final_lam_min', 'final_psi', 'final_cond',
             'max_cond', 'nonpos_eig', 'psi_clamped', 'reorth',
             'trace_dev_max')
+# Stages I7, I8a: first iteration (multiple of TRACE_EVERY) with at least one
+# confirmed direction and with rank <= 2; empty if never or not adaptive iso
+PROBE_STAGES = {'I7', 'I8a'}
+PROBE_KEYS = ('first_confirmed', 'first_rank2')
 NAN = float('nan')
 
 
@@ -68,6 +74,15 @@ def short_directions(solver):
     return float(np.linalg.norm(solver._basis[0])), n_short
 
 
+def confirmed_directions(solver):
+    """Kept directions that count as confirmed by the probe rule, else NaN."""
+    lam = getattr(solver, '_lam', None)
+    if lam is None or lam.size >= solver._number_of_variables:
+        return NAN
+    tau = getattr(solver, '_probe_tau', log(5.0))
+    return int((np.abs(np.log(lam / solver._psi_iso)) > tau).sum())
+
+
 class Recorder:
     """Read-only callback: trace, largest condition number (both every
     TRACE_EVERY iterations), final state of the iso variant. start_rotation
@@ -77,6 +92,7 @@ class Recorder:
         self.start_rotation = start_rotation
         self.rows = [] if trace else None
         self.max_cond = NAN
+        self.first = dict.fromkeys(PROBE_KEYS, '')
         self.solver = None
         self.t0 = perf_counter()
 
@@ -94,13 +110,19 @@ class Recorder:
         if spec[3] == spec[3]:
             self.max_cond = max(spec[3], 0.0 if self.max_cond
                                 != self.max_cond else self.max_cond)
+        confirmed = confirmed_directions(s)
+        if confirmed == confirmed:
+            if self.first['first_confirmed'] == '' and confirmed >= 1:
+                self.first['first_confirmed'] = s._opt_iter
+            if self.first['first_rank2'] == '' and s.rank <= 2:
+                self.first['first_rank2'] = s._opt_iter
         if self.rows is not None:
             self.rows.append((
                 s._opt_iter, s._opt_iter * s._pop_size,
                 float(s._result['optimal_value']), float(s._sigma),
                 getattr(s, 'rank', s._number_of_variables),
                 s._update_interval, *spec, *short_directions(s),
-                perf_counter() - self.t0))
+                confirmed, perf_counter() - self.t0))
 
     def columns(self):
         s = self.solver
@@ -146,6 +168,8 @@ def run_task(task):
         row = crash_row(task, rec, exc, perf_counter() - t0)
     row = {**dict.fromkeys(ROW_KEYS + TIMING_KEYS, ''), **row,
            **rec.columns()}
+    if task[0] in PROBE_STAGES:
+        row.update(rec.first)
     if rec.rows:
         path = trace_path(task)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -157,9 +181,12 @@ def run_task(task):
 
 
 def _cost(task):
-    """Expensive first: interval 1 before default, high rank first."""
-    kw = task[2]
-    return (kw.get('update_interval') != 1,
+    """Expensive first: at n > 100 the Ellipsoid and the rotated runs of the
+    library, then interval 1 before default, high rank first."""
+    kw, fname, n = task[2], task[4], task[5]
+    slow = n > NDIM and (fname == 'Ellipsoid' or fname in
+                         study_iso.ROTATIONS)
+    return (not slow, kw.get('update_interval') != 1,
             -kw.get('low_rank_init_dimension', 0))
 
 

@@ -8,6 +8,11 @@ Hypothesen H7–H9, Tests U8–U12, Diagnosestufe D vor I3/I4 (Abschnitt 4 und
 Schritte 4a/4b in Abschnitt 5). Der Ryzen-Auftrag (`AUFTRAG_RYZEN.md`, I1/I2)
 läuft unverändert weiter.
 
+Neu am 17.12.2026 (Wunsch des Nutzers): Tests mit $n=200$ und 300, dabei die
+Wartezeit der Rangregel (Stufe I7), und das automatische Update-Intervall
+(Stufe I8). Beide in Abschnitt 4, Schritte 4f bis 4h in Abschnitt 5. Die
+frühere Beschränkung auf $n=100$ gilt damit nicht mehr.
+
 Ort und Branch: Dieser Plan liegt in `studies/iso_variant/` auf dem Branch
 **`iso-variant`**. Der Branch wurde am 08.12.2026 von `parameter-study`
 (Commit `c40fa69`) abgezweigt, nicht von `master`. Gründe:
@@ -371,7 +376,8 @@ ausprobiert, indem sie im Modell gehalten werden.
 - Ein kleinerer Vorschlag wird erst weitergegeben, wenn er `probe_wait`
   Generationen am Stück unter dem Rang lag (Default 1000, etwa der
   Lernhorizont $1/c_\mu \approx 1470$); der Zähler (`_probe_below`) beginnt
-  nach jedem Schrumpfen neu. Danach die Hysterese der Bibliothek (5 hoch,
+  nach jedem Schrumpfen neu. Gezählt werden **Updates**, nicht Generationen
+  `[code]`; bei Intervall 1 ist das dasselbe. Danach die Hysterese der Bibliothek (5 hoch,
   2 runter). Kein Bootstrap; `rank_ref` wirkt nicht.
 - `augment='worst'`: ein Kandidat mehr, die Schritt-Kandidaten abwechselnd
   aus den schlechtesten und besten Schritten (schlechteste zuerst).
@@ -695,8 +701,178 @@ genau diesen Werten ab, oder ist es über einen breiten Bereich ähnlich?
   (`BERICHT_ISO.md`, Abschnitte 5.3 und 7).
 
 Nicht Teil von I6: Die Wartezeit müsste mit der Dimension wachsen
-($1/c_\mu$ beträgt 450 bei $n=50$, 1469 bei $n=100$, 5008 bei $n=200$).
-Eine Kopplung wie $0{,}7/c_\mu$ wäre danach bei $n=50$ und 200 zu prüfen.
+($1/c_\mu$ beträgt 450 bei $n=50$, 1469 bei $n=100$, 5008 bei $n=200$). Das
+prüft Stufe I7.
+
+**Stufe I7 (größere Dimension und Wartezeit der Rangregel).** Zwei Fragen:
+
+1. Hält das Ergebnis von I4n (Iso mit adaptivem Rang löst die Testfunktionen,
+   rotationsinvariant) auch bei $n=200$ und 300?
+2. Ist die Wartezeit von 1000 Generationen zu lang (Vermutung des Nutzers,
+   17.12.2026)? Und muss sie mit $n$ wachsen?
+
+*Was bekannt ist.*
+
+- Bei $n=100$ ändern Wartezeiten von 500 bis 2000 die Evaluierungen kaum (I6).
+  Kürzer heißt kleinerer mittlerer Rang (Discus 5,6 statt 7,9), also weniger
+  Rechenzeit. Kürzer als 500 ist nicht geprüft.
+- Pilot mit einem Seed außerhalb der Studie (`diagnostics/pilot_dimension.py`,
+  `results/pilot_I7/`) `[numerical]`:
+
+  | $n$ | $1/c_\mu$ | kurze Discus-Richtung bestätigt nach | Rang 2 erreicht nach |
+  |---|---|---|---|
+  | 100 | 1469 | 850 Generationen | – (Lauf vorher fertig) |
+  | 200 | 5008 | 2900 | 8010 |
+  | 300 | 9899 | 5750 | 8010 |
+
+  Die Bestätigung braucht also $0{,}58/c_\mu$ Generationen, bei jedem $n$
+  (Rotated Ellipsoid 0,62–0,63). Lange Richtungen gehen schneller (Bent-Cigar
+  0,23–0,69).
+- Der Rang fällt von 10 auf 2 nach rund 8 Wartezeiten $W$. Fällt er, bevor die
+  Richtung bestätigt ist, fehlt der Suchraum, wie beim Start mit Rang 1 (D5b).
+
+*Vorhersagen, vor den Läufen festgelegt* `[conjecture]`:
+
+- **H10:** Die Bestätigung kurzer Richtungen dauert bei allen $n$ rund
+  $0{,}6/c_\mu$ Generationen.
+- **H11:** Kritisch wird $8W < 0{,}58/c_\mu$, also $W < 0{,}07/c_\mu$: rund 100
+  Generationen bei $n=100$, 360 bei $n=200$ und 720 bei $n=300$. Danach wäre 1000
+  bei $n=100$ tatsächlich rund zehnmal länger als nötig, bei $n=300$ aber nur noch
+  knapp ausreichend. Eine feste Zahl passt dann nicht, richtig wäre
+  $W=\kappa/c_\mu$.
+- Gegenmöglichkeit: Auch bei kleinem Rang sammelt die behaltene Richtung weiter
+  Abweichung, und kurze Wartezeiten schaden gar nicht. Dann ist H11 widerlegt,
+  und $W$ kann überall klein sein.
+
+*Läufe.* Iso wie in I4n (Probierregel, Schwelle 5, Startrang 10), Intervall 1,
+Population nach Standard (17, 19, 21 für $n=100$, 200, 300), Budget
+$3\cdot10^4n$, Seeds 0–2. Wartezeiten (Vorgabe des Nutzers: eher kürzer als
+länger als 1000):
+
+| | $\kappa=0{,}02$ | $\kappa=0{,}05$ | $\kappa=0{,}10$ | fest 1000 |
+|---|---|---|---|---|
+| $n=100$ | 29 | 73 | 147 | aus I4n und I6 |
+| $n=200$ | 100 | 250 | 501 | 1000 |
+| $n=300$ | 198 | 495 | (= fest 1000) | 1000 |
+
+$\kappa=0{,}02$ und $0{,}05$ liegen unter der Grenze aus H11 (0,07),
+$\kappa=0{,}10$ knapp darüber. Dazu eine Kontrolle mit längerer Wartezeit
+($\kappa=0{,}7$, also 3506 und 6929), nur auf dem Rotated Ellipsoid bei $n=200$
+und 300: Dort wuchs im Piloten der Abstand zu CMA-ES mit $n$. Die Kontrolle zeigt,
+ob das am früh fallenden Rang liegt.
+
+| Block | Funktionen | Läufe |
+|---|---|---|
+| Iso $n=100$, 3 Wartezeiten | Bent-Cigar, Discus, Rotated Ellipsoid, Ellipsoid, Random | 45 |
+| Iso $n=200$, 4 Wartezeiten | Bent-Cigar, Discus, Rotated Ellipsoid, Random | 48 |
+| Iso $n=200$, Wartezeit 250 und 1000 | Ellipsoid | 6 |
+| Iso $n=300$, 3 Wartezeiten | Bent-Cigar, Discus, Rotated Ellipsoid, Random | 36 |
+| Iso $n=200$ und 300, lange Wartezeit | Rotated Ellipsoid | 6 |
+| CMA-ES $n=200$ | Bent-Cigar, Discus, Rotated Ellipsoid, Ellipsoid | 12 |
+| Bibliothek adaptiv $n=200$, Intervall 1 | dieselben vier, dazu Discus mit einer Drehung | 15 |
+
+Zusammen 168 Läufe. Random läuft $13{,}6/c_\mu$ Iterationen (20 000, 68 000 und
+135 000), damit die Regel bei jedem $n$ gleich viel Zeit zum Schrumpfen hat.
+CMA-ES und Bibliothek bei $n=300$ kommen aus `../parameter_study/`, Stufe F2
+(3 Seeds, $\lambda=21$, Bibliothek mit automatischem Intervall). Vorher prüfen,
+dass Label, Seeds und Code-Stand passen. Iso läuft nicht gedreht, weil es
+rotationsinvariant ist (U7, I4n).
+
+*Ellipsoid bei $n=300$ fehlt absichtlich.* CMA-ES braucht dort 2,28 Mio.
+Evaluierungen. Mit dem Faktor 4 von $n=100$ wären es für Iso rund 9 Mio., also das
+ganze Budget, bei einem Rang über 100 und mehreren Stunden je Lauf. Das lohnt erst,
+wenn I8 ein brauchbares Intervall liefert.
+
+*Kriterien, vor den Läufen festgelegt (17.12.2026).*
+
+1. **Größere Dimension:** bestanden, wenn Iso mit mindestens einer der
+   Wartezeiten alle Läufe auf Bent-Cigar, Discus und Rotated Ellipsoid löst und
+   auf Bent-Cigar und Discus höchstens 10 % mehr Evaluierungen braucht als CMA-ES.
+   Rotated Ellipsoid und Ellipsoid: Verhältnis zu CMA-ES und zur Bibliothek
+   berichten, ohne Schwelle. Im Piloten wuchs das Verhältnis zu CMA-ES auf dem
+   Rotated Ellipsoid mit $n$ (bei $n=300$ rund 2,2 statt 1,2).
+2. **Wartezeit:** Ein $\kappa$ gilt bei einem $n$ als gleichwertig zur festen 1000,
+   wenn alle Läufe mit Ziel gelöst sind, der Median der Evaluierungen auf keiner
+   gerechneten Funktion mehr als 20 % höher liegt und der Endrang auf Random im
+   Median höchstens 6 ist. Verglichen werden immer nur die Seeds 0–2.
+3. **Auswahl ohne erneutes Anpassen:** Das kleinste $\kappa$, das bei $n=100$ und
+   200 gleichwertig ist, wird gewählt. Bei $n=300$ wird es nur noch bestätigt oder
+   verworfen ($\kappa=0{,}10$ ist dort die feste 1000 selbst und gilt als
+   bestätigt, wenn deren Läufe gelöst sind). Besteht es, wird $W=\kappa/c_\mu$ als
+   neue Option vorgeschlagen; der Standard der Klasse ändert sich erst nach
+   Zustimmung des Nutzers.
+4. **H11:** widerlegt, wenn auch $\kappa=0{,}02$ bei allen $n$ gleichwertig ist.
+
+Kosten (mittlerer Rang, Zeit pro Iteration) mitberichten, denn dort liegt der
+Nutzen einer kürzeren Wartezeit.
+
+*Start:* `run_iso.py I7 5`, Auswertung `analysis/analyze_I7_I8a.py`. Die CSV
+enthält für jeden Lauf zusätzlich, wann die erste Richtung bestätigt war
+(`first_confirmed`) und wann Rang 2 erreicht wurde (`first_rank2`).
+
+*Aufwand* (grob, aus dem Piloten und I4n): rund 10–12 h Rechenzeit, davon etwa
+die Hälfte für Ellipsoid bei $n=200$; auf dem Ryzen mit 5 Prozessen **etwa 2–3 h**.
+
+**Stufe I8 (automatisches Update-Intervall).** Frage: Kann Iso die Kovarianz
+seltener aktualisieren und so Rechenzeit sparen, ohne Evaluierungen zu verlieren?
+
+*Was bekannt ist.*
+
+- Die vorhandene Automatik setzt das Intervall auf
+  $\lceil\sqrt{r/(n\,c_c)}\rceil$ `[code]`. Bei Rang 10 ergibt das 2, bei Rang 37
+  und $n=100$ ergibt es 4.
+- In übersprungenen Generationen fällt das Update ganz weg, die Schritte gehen
+  verloren `[code]`. Deshalb kostet Intervall 2 auf Discus bei CMA-ES und
+  Bibliothek das 1,7-Fache (`../parameter_study/BERICHT.md`, 4.5). Der Pilot
+  zeigt bei Iso dasselbe: 151k statt 88k bei $n=100$, 405k statt 273k bei $n=200$.
+- Der mögliche Gewinn ist bei hohem Rang groß. Gemessen bei $n=200$, Laptop, ein
+  Prozess: Rang 10 0,54 → 0,40 ms, Rang 74 5,75 → 1,43 ms pro Iteration
+  `[numerical]`.
+
+Es gibt deshalb zwei Teile:
+
+**I8a, vorhandene Automatik.** Iso wie in I4n mit `update_interval=None`, Seeds
+0–2: $n=100$ auf Bent-Cigar, Discus, Rotated Ellipsoid und Ellipsoid, $n=200$ auf
+den ersten drei. 21 Läufe, Vergleich mit I4n und I7 bei Intervall 1. Die
+Rangregel zählt Updates, wartet hier also in Generationen gerechnet länger; das ist
+bei der Deutung zu beachten. Vorhersage **H12** `[conjecture]`: mehr als 30 % mehr
+Evaluierungen auf Discus, auf dem Ellipsoid trotzdem weniger Rechenzeit.
+
+**I8b, sammelndes Intervall (neu zu bauen).** Nichts verwerfen, sondern die Schritte
+der letzten $k$ Generationen aufheben und in *einem* Update verrechnen:
+
+$$
+C^+=\Big(\prod_{t=1}^{k}(1-d_t)\Big)C+\sum_{t=1}^{k}\Big(\prod_{s>t}(1-d_s)\Big)
+\Big[c_1\,p_tp_t^\top+c_\mu\sum_i\tilde w_{t,i}\,y_{t,i}y_{t,i}^\top\Big].
+$$
+
+Das ist die Fassung von Hansen, der $C$ in jeder Generation aktualisiert und nur
+die Zerlegung verzögert. Innerhalb eines Blocks werden alle Schritte aus demselben
+$C$ gezogen, deshalb bleibt auch die Reskalierung der negativen Gewichte exakt.
+
+- Umsetzung in `variants/make_dlr_iso.py` als Option `interval_mode`: `'skip'`
+  (Standard, bitgleich wie bisher, U8) oder `'collect'`. Die Kandidaten für neue
+  Richtungen kommen aus dem ganzen Block. Die Wartezeit zählt bei `'collect'` in
+  Generationen.
+- Neuer Test U14: Update gegen eine dichte Rechnung mit der Formel oben; bei
+  $r=n$ stimmt ein ganzer Lauf mit einem dichten CMA-ES mit verzögerter Zerlegung
+  überein; Intervall 1 bitgleich zu `'skip'`; Rotationsinvarianz wie U7; Zähler für
+  Eigenwerte $\le0$ bleibt 0.
+- Läufe: dieselben 21 wie I8a, dazu Ellipsoid bei $n=200$ (3 Seeds).
+- **Kriterium, vor den Läufen festgelegt:** brauchbar, wenn alle Läufe gelöst
+  sind, auf jeder Funktion höchstens 10 % mehr Evaluierungen nötig sind als bei
+  Intervall 1 und die Rechenzeit auf dem Ellipsoid um mindestens 30 % sinkt.
+- Nur wenn das erfüllt ist: Ellipsoid bei $n=300$ (zuerst 1 Seed, Aufwand vorher
+  nennen).
+- Falls nur die Evaluierungen das Kriterium verfehlen, ist das Intervall zu lang.
+  Dann eine vorsichtigere Formel prüfen, z. B. die von Hansen,
+  $k\le 1/(10\,n\,(c_1+c_\mu))$. Sie erlaubt 1, 2 und 2 für $n=100$, 200, 300.
+
+*Aufwand:* I8a etwa 1 h Rechenzeit (auf dem Ryzen unter 30 min), I8b rund 2–4 h
+Rechenzeit, dazu Umsetzung und Tests.
+
+Laufzeiten innerhalb von I7 und I8 nur vergleichen, wenn Rechner und Prozesszahl
+gleich sind.
 
 Bibliotheks- und CMA-ES-Läufe, die es mit identischer Konfiguration
 (Label, Funktion, $n$, Seed, Callback-Setup) schon in
@@ -738,6 +914,19 @@ Kennzeichnungen).
 
    **4e.** Stufe I6 (Abschnitt 4): Empfindlichkeit der Probierregel gegenüber
    Schwelle und Wartezeit. (Erledigt 16.12.2026.)
+
+   **4f.** Stufen I7 (Dimension und Wartezeit) und I8a (vorhandene
+   Intervall-Automatik) vorbereiten: Konfigurationen mit $n$ und passender
+   Population in `study_iso.py` (`build_tasks` kennt bisher nur $n=100$),
+   Spalte „bestätigte Richtungen“ im Trace von `run_iso.py`, Tests der
+   Konfiguration, `analysis/analyze_I7_I8.py`, kurzer Durchlauf in einen
+   Testordner, `AUFTRAG_RYZEN.md`. (Erledigt 17.12.2026.)
+
+   **4g.** I7 und I8a rechnen (Ryzen, nacheinander), auswerten, Bericht.
+
+   **4h.** Sammelndes Intervall (I8b) bauen und mit U14 prüfen. Bericht, dann
+   rechnen. Unabhängig von 4g, kann also parallel zum Ryzen-Lauf auf dem
+   Laptop entstehen (nur Code und Unit-Tests, keine Läufe).
 5. Adaptive Rangwahl (2.4), I3 und I4. Bericht. (I3 erledigt; I4 ersetzt
    durch I4n mit der Probierregel 2.7, Schritt 4d.)
 6. `BERICHT_ISO.md`. (Neu gefasst 15.12.2026 mit I5 und I4n.)
