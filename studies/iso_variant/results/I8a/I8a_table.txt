@@ -1,0 +1,11 @@
+I8a: existing automatic update interval against interval 1 (iso, wait 1000 updates, 3 seeds)
+time: median wall time per run; only comparable if both stages ran on the same machine with the same number of processes
+
+n    function               interval 1     automatic   evals  mean int   rank 1/auto   time 1/auto [s]
+100  Bent-Cigar                  36.9k         48.3k   1.31x      2.00       9.4/9.7               1/2
+100  Discus                      87.7k        150.6k   1.72x      2.00       7.9/8.3               3/5
+100  Rotated Ellipsoid           82.3k        108.1k   1.31x      2.00       8.1/8.9               4/4
+100  Ellipsoid                   1.24M   2.83M (2/3)   2.29x      3.50     36.7/36.5           177/155
+200  Bent-Cigar                  71.0k         93.2k   1.31x      2.00       8.6/9.2               3/4
+200  Discus                     277.0k        406.3k   1.47x      1.65       4.5/5.3             10/14
+200  Rotated Ellipsoid          500.2k        483.6k   0.97x      1.93       5.9/5.6             20/19

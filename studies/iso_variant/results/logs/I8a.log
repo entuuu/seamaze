@@ -1,0 +1,23 @@
+I8a: 21 tasks to run (0 already done), 5 workers
+[1/21     80s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Bent-Cigar         s=1 ok=1 f=9.28e-09 evals=   48314 t=   1.5s ms= 0.54 FITNESS_BELOW_THRESH
+[2/21     80s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Bent-Cigar         s=0 ok=1 f=9.21e-09 evals=   48025 t=   1.6s ms= 0.56 FITNESS_BELOW_THRESH
+[3/21     84s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Rotated Ellipsoid  s=0 ok=1 f=9.94e-09 evals=  108069 t=   3.7s ms= 0.58 FITNESS_BELOW_THRESH
+[4/21     84s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Bent-Cigar         s=2 ok=1 f=9.32e-09 evals=   48331 t=   1.8s ms= 0.62 FITNESS_BELOW_THRESH
+[5/21     84s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Discus             s=2 ok=1 f=9.45e-09 evals=  149515 t=   4.6s ms= 0.52 FITNESS_BELOW_THRESH
+[6/21     87s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Rotated Ellipsoid  s=1 ok=1 f=9.92e-09 evals=  108307 t=   3.8s ms= 0.60 FITNESS_BELOW_THRESH
+[7/21     88s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Rotated Ellipsoid  s=2 ok=1 f=9.97e-09 evals=  104397 t=   3.9s ms= 0.63 FITNESS_BELOW_THRESH
+[8/21     88s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Discus             s=0 ok=1 f=9.88e-09 evals=  152099 t=   4.8s ms= 0.54 FITNESS_BELOW_THRESH
+[9/21     88s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Discus             s=1 ok=1 f=9.32e-09 evals=  150620 t=   4.4s ms= 0.49 FITNESS_BELOW_THRESH
+[10/21     92s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Bent-Cigar         s=0 ok=1 f=9.94e-09 evals=   92796 t=   3.5s ms= 0.72 FITNESS_BELOW_THRESH
+[11/21     92s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Bent-Cigar         s=1 ok=1 f=9.79e-09 evals=   93271 t=   3.6s ms= 0.72 FITNESS_BELOW_THRESH
+[12/21     95s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Bent-Cigar         s=2 ok=1 f=9.85e-09 evals=   93157 t=   3.5s ms= 0.71 FITNESS_BELOW_THRESH
+[13/21    106s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Discus             s=0 ok=1 f=9.91e-09 evals=  409982 t=  14.4s ms= 0.67 FITNESS_BELOW_THRESH
+[14/21    110s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Discus             s=1 ok=1 f=9.97e-09 evals=  406315 t=  14.8s ms= 0.69 FITNESS_BELOW_THRESH
+[15/21    121s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Discus             s=2 ok=1 f=9.94e-09 evals=  405023 t=  14.4s ms= 0.68 FITNESS_BELOW_THRESH
+[16/21    129s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Rotated Ellipsoid  s=0 ok=1 f=9.98e-09 evals=  475475 t=  19.0s ms= 0.76 FITNESS_BELOW_THRESH
+[17/21    139s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Rotated Ellipsoid  s=1 ok=1 f=9.96e-09 evals=  483645 t=  18.2s ms= 0.71 FITNESS_BELOW_THRESH
+[18/21    148s] DLR-Iso | lam=19 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Rotated Ellipsoid  s=2 ok=1 f=9.92e-09 evals=  483778 t=  18.9s ms= 0.74 FITNESS_BELOW_THRESH
+[19/21    240s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Ellipsoid          s=2 ok=0 f=2.84e-08 evals= 3000007 t= 152.1s ms= 0.86 MAX_ITER_REACHED
+[20/21    242s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Ellipsoid          s=1 ok=1 f=9.97e-09 evals= 2837623 t= 154.8s ms= 0.93 FITNESS_BELOW_THRESH
+[21/21    243s] DLR-Iso | lam=17 | s0=0.3 | adaptive | tol=0.01 | int=auto | sel=logdev | K=B | rule=probe | aug=worst | r0=10 Ellipsoid          s=0 ok=1 f=9.97e-09 evals= 2829905 t= 158.3s ms= 0.95 FITNESS_BELOW_THRESH
+done in 245s
