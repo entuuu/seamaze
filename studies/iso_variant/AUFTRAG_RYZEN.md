@@ -14,7 +14,7 @@ Die rotationsinvariante DLR-CMA-ES-Variante („Iso“,
 `variants/dlr_variant_iso.py`) ist bisher nur bei Dimension $n=100$ getestet.
 Zwei Fragen:
 
-- **Stufe I7 (größere Dimension und Wartezeit), 168 Läufe:** Funktioniert Iso auch
+- **Stufe I7 (größere Dimension und Wartezeit), 174 Läufe:** Funktioniert Iso auch
   bei $n=200$ und 300? Und wie lange muss die Rangregel warten, bevor sie eine
   überzählige Richtung entfernt? Heute sind es fest 1000 Generationen. Geprüft
   werden kürzere Wartezeiten, die mit $n$ wachsen, und zur Kontrolle auf einer
@@ -24,7 +24,7 @@ Zwei Fragen:
   Kovarianz nicht in jeder Generation aktualisiert wird, sondern nach der
   vorhandenen Automatik der Bibliothek?
 
-Je 3 Seeds. Geschätzte Dauer mit 5 Prozessen: **I7 etwa 2–3 h, I8a unter
+Je 3 Seeds. Geschätzte Dauer mit 5 Prozessen: **I7 etwa 3 h, I8a unter
 30 min**. Die Schätzung ist grob, denn bei $n=200$ ist der Ellipsoid mit Iso noch
 nie gelaufen.
 
@@ -74,7 +74,7 @@ kompiliert):
 ```
 ..\..\.venv\Scripts\python.exe -m pytest tests/test_study_iso.py tests/test_u13_probe_rule.py -q
 ```
-Erwartet: alles grün. `test_study_iso` prüft die Laufliste (168 und 21 Läufe),
+Erwartet: alles grün. `test_study_iso` prüft die Laufliste (174 und 21 Läufe),
 `test_u13_probe_rule` die Rangregel selbst. Schlägt etwas fehl: nicht starten,
 dem Nutzer zeigen.
 
@@ -83,12 +83,12 @@ dem Nutzer zeigen.
 ```
 cmd /c "..\..\.venv\Scripts\python.exe run_iso.py I7 5 > results\logs\I7.log 2>&1"
 ```
-Dem Nutzer vorher sagen: 168 Läufe, etwa 2–3 h, der Rechner muss anbleiben. Der
+Dem Nutzer vorher sagen: 174 Läufe, etwa 3 h, der Rechner muss anbleiben. Der
 Runner hält Windows selbst wach.
 
 **5. Beobachten:** Nach etwa 45 min einmal ins Log schauen
 (`Get-Content results\logs\I7.log -Tail 5`):
-- Erste Zeile: `I7: 168 tasks to run (0 already done), 5 workers`.
+- Erste Zeile: `I7: 174 tasks to run (0 already done), 5 workers`.
 - Die langen Läufe kommen zuerst (Ellipsoid bei $n=200$, gedrehter Discus mit der
   Bibliothek). Am Anfang erscheint deshalb lange keine Zeile. Das ist normal.
 - **Sind nach 3 h noch Ellipsoid-Läufe bei $n=200$ offen**, dem Nutzer Bescheid
@@ -117,7 +117,7 @@ Erste Zeile: `I8a: 21 tasks to run (0 already done), 5 workers`.
 ```
 Das schreibt `results/I7/I7_table.txt` und `results/I8a/I8a_table.txt`, mit der
 Bewertung nach den Kriterien aus `PLAN.md`. `incomplete` darf nicht vorkommen.
-Prüfen, ob die CSVs 168 und 21 Zeilen haben.
+Prüfen, ob die CSVs 174 und 21 Zeilen haben.
 
 **8. Bericht an den Nutzer:** Dauer beider Stufen, Zahl der Läufe, Verteilung von
 `stop`, Summe der Zähler `nonpos_eig` und `psi_clamped` (erwartet 0), die

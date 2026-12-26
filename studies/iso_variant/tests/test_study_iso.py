@@ -12,7 +12,7 @@ from study_iso import ROTATIONS, build_tasks, rotation_of, task_key
 @pytest.mark.parametrize('stage, count', [('I1', 70), ('I2', 175),
                                           ('D1', 47), ('I5', 380),
                                           ('I5L', 60), ('I4n', 155),
-                                          ('I6', 335), ('I7', 168),
+                                          ('I6', 335), ('I7', 174),
                                           ('I8a', 21)])
 def test_task_counts(stage, count):
     tasks = build_tasks(stage)
@@ -129,6 +129,13 @@ def test_i7_dimensions_and_waits():
         assert study_iso.RANDOM_ITERS_I7[n] / _learning_horizon(n) == (
             pytest.approx(13.6, abs=0.1))
     assert ('Ellipsoid', 300) not in {(t[4], t[5]) for t in tasks}
+    # every wait of the selection runs on the same functions
+    for n in (100, 200):
+        funcs = {w: {t[4] for t in tasks if t[5] == n and
+                     t[2].get('probe_wait') == w}
+                 for w in study_iso.WAITS_I7[n]}
+        assert all(f == {*study_iso.FUNCS_I7, 'Ellipsoid', 'Random'}
+                   for f in funcs.values())
 
 
 def test_i8a_automatic_interval():

@@ -108,7 +108,7 @@ def verdict(d, n, wait):
             return 'incomplete'
         if (g.success != 1).any():
             bad.append(f'{fn} not solved')
-        elif not med(g) <= MAX_LOSS * med(ref):
+        elif med(g) > MAX_LOSS * med(ref):     # False if ref solved no run
             bad.append(f'{fn} {med(g) / med(ref):.2f}x')
     g = d[(d.n == n) & (d.function == 'Random') & (d.wait == wait)]
     if len(g) < 3:

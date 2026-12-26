@@ -236,7 +236,7 @@ WAITS_I7 = {100: (29, 73, 147), 200: (100, 250, 501, 1000),
             300: (198, 495, 1000)}
 # control with a longer wait (kappa = 0.7), Rotated Ellipsoid only
 WAITS_I7_LONG = {200: 3506, 300: 6929}
-WAITS_I7_ELLIPSOID = {100: WAITS_I7[100], 200: (250, 1000)}
+WAITS_I7_ELLIPSOID = {n: WAITS_I7[n] for n in (100, 200)}
 FUNCS_I7 = ['Bent-Cigar', 'Discus', 'Rotated Ellipsoid']
 RANDOM_ITERS_I7 = {100: 20_000, 200: 68_000, 300: 135_000}   # 13.6 / c_mu
 

@@ -765,13 +765,17 @@ ob das am früh fallenden Rang liegt.
 |---|---|---|
 | Iso $n=100$, 3 Wartezeiten | Bent-Cigar, Discus, Rotated Ellipsoid, Ellipsoid, Random | 45 |
 | Iso $n=200$, 4 Wartezeiten | Bent-Cigar, Discus, Rotated Ellipsoid, Random | 48 |
-| Iso $n=200$, Wartezeit 250 und 1000 | Ellipsoid | 6 |
+| Iso $n=200$, 4 Wartezeiten | Ellipsoid | 12 |
 | Iso $n=300$, 3 Wartezeiten | Bent-Cigar, Discus, Rotated Ellipsoid, Random | 36 |
 | Iso $n=200$ und 300, lange Wartezeit | Rotated Ellipsoid | 6 |
 | CMA-ES $n=200$ | Bent-Cigar, Discus, Rotated Ellipsoid, Ellipsoid | 12 |
 | Bibliothek adaptiv $n=200$, Intervall 1 | dieselben vier, dazu Discus mit einer Drehung | 15 |
 
-Zusammen 168 Läufe. Random läuft $13{,}6/c_\mu$ Iterationen (20 000, 68 000 und
+Zusammen 174 Läufe. (Geändert am 26.12.2026 vor dem Start, Wunsch des Nutzers:
+Ellipsoid bei $n=200$ mit allen vier Wartezeiten statt nur 250 und 1000, damit
+jede Wartezeit auf denselben Funktionen geprüft wird. Die Kriterien sind
+unverändert. Löst die Referenz 1000 eine Funktion in keinem Lauf, entfällt dort
+der Vergleich der Mediane; das war in der Auswertung falsch umgesetzt.) Random läuft $13{,}6/c_\mu$ Iterationen (20 000, 68 000 und
 135 000), damit die Regel bei jedem $n$ gleich viel Zeit zum Schrumpfen hat.
 CMA-ES und Bibliothek bei $n=300$ kommen aus `../parameter_study/`, Stufe F2
 (3 Seeds, $\lambda=21$, Bibliothek mit automatischem Intervall). Vorher prüfen,
@@ -810,8 +814,8 @@ Nutzen einer kürzeren Wartezeit.
 enthält für jeden Lauf zusätzlich, wann die erste Richtung bestätigt war
 (`first_confirmed`) und wann Rang 2 erreicht wurde (`first_rank2`).
 
-*Aufwand* (grob, aus dem Piloten und I4n): rund 10–12 h Rechenzeit, davon etwa
-die Hälfte für Ellipsoid bei $n=200$; auf dem Ryzen mit 5 Prozessen **etwa 2–3 h**.
+*Aufwand* (grob, aus dem Piloten und I4n): rund 12–15 h Rechenzeit, davon etwa
+die Hälfte für Ellipsoid bei $n=200$; auf dem Ryzen mit 5 Prozessen **etwa 3 h**.
 
 **Stufe I8 (automatisches Update-Intervall).** Frage: Kann Iso die Kovarianz
 seltener aktualisieren und so Rechenzeit sparen, ohne Evaluierungen zu verlieren?
@@ -919,7 +923,7 @@ Kennzeichnungen).
    Intervall-Automatik) vorbereiten: Konfigurationen mit $n$ und passender
    Population in `study_iso.py` (`build_tasks` kennt bisher nur $n=100$),
    Spalte „bestätigte Richtungen“ im Trace von `run_iso.py`, Tests der
-   Konfiguration, `analysis/analyze_I7_I8.py`, kurzer Durchlauf in einen
+   Konfiguration, `analysis/analyze_I7_I8a.py`, kurzer Durchlauf in einen
    Testordner, `AUFTRAG_RYZEN.md`. (Erledigt 17.12.2026.)
 
    **4g.** I7 und I8a rechnen (Ryzen, nacheinander), auswerten, Bericht.
