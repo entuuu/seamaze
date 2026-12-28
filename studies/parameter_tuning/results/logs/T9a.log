@@ -1,0 +1,18 @@
+T9a: 16 runs, 5 workers
+[1/16    112s] n=100 f=64     Rotated Ellipsoid  s=240 ok=1 it=17684 r=2.3 err=7.6e-15 agree=0.99 t=52s 
+[2/16    118s] n=100 f=16     Rotated Ellipsoid  s=241 ok=1 it=18700 r=3.7 err=4.3e-15 agree=0.95 t=58s 
+[3/16    120s] n=100 f=16     Rotated Ellipsoid  s=240 ok=1 it=20165 r=3.5 err=4.1e-15 agree=0.99 t=60s 
+[4/16    127s] n=100 f=1      Rotated Ellipsoid  s=241 ok=1 it=19399 r=5.6 err=2.7e-15 agree=0.98 t=68s 
+[5/16    134s] n=100 f=16     Ellipsoid          s=240 ok=1 it=3017 r=4.9 err=4.9e-15 agree=0.99 t=7s 
+[6/16    140s] n=100 f=16     Ellipsoid          s=241 ok=1 it=2739 r=4.1 err=4.8e-15 agree=0.98 t=6s 
+[7/16    143s] n=100 f=64     Rotated Ellipsoid  s=241 ok=1 it=18414 r=2.3 err=7.0e-15 agree=0.98 t=31s 
+[8/16    143s] n=100 f=1      Rotated Ellipsoid  s=240 ok=1 it=18572 r=8.3 err=3.3e-15 agree=0.97 t=84s 
+[9/16    144s] n=100 f=16     Sphere             s=240 ok=1 it=690 r=1.0 err=1.1e-15 agree=1.00 t=1s 
+[10/16    145s] n=100 f=64     Ellipsoid          s=240 ok=1 it=2380 r=3.0 err=3.8e-15 agree=0.97 t=5s 
+[11/16    146s] n=100 f=16     Sphere             s=241 ok=1 it=683 r=1.0 err=9.3e-16 agree=1.00 t=1s 
+[12/16    147s] n=100 f=64     Sphere             s=240 ok=1 it=679 r=1.0 err=1.3e-15 agree=0.97 t=1s 
+[13/16    147s] n=100 f=64     Sphere             s=241 ok=1 it=628 r=1.0 err=9.3e-16 agree=1.00 t=1s 
+[14/16    147s] n=100 f=64     Ellipsoid          s=241 ok=1 it=2247 r=2.8 err=5.7e-15 agree=1.00 t=5s 
+[15/16    326s] n=100 f=1      Ellipsoid          s=241 ok=1 it=15864 r=21.3 err=4.2e-15 agree=0.95 t=206s 
+[16/16    333s] n=100 f=1      Ellipsoid          s=240 ok=1 it=16364 r=21.4 err=5.5e-15 agree=0.95 t=215s 
+done in 335s

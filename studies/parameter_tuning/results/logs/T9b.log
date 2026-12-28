@@ -1,0 +1,10 @@
+T9b: 8 runs, 5 workers
+[1/8    137s] n=300 f=64     Ellipsoid          s=240 ok=1 it=9045 r=6.0 err=5.2e-15 agree=0.99 t=81s 
+[2/8    182s] n=300 f=16     Ellipsoid          s=240 ok=1 it=14279 r=8.3 err=6.4e-15 agree=0.99 t=126s 
+[3/8    193s] n=300 f=64     Sphere             s=240 ok=1 it=1585 r=1.0 err=2.3e-15 agree=0.96 t=11s 
+[4/8    224s] n=300 Regel A  Sphere             s=240 ok=1 it=1568 r=1.1 err=1.7e-15 agree=1.00 t=32s 
+[5/8    681s] n=300 Regel A  Rotated Ellipsoid  s=240 ok=1 it=131023 r=5.6 err=5.9e-15 agree=0.99 t=626s 
+[6/8    692s] n=300 f=64     Rotated Ellipsoid  s=240 ok=1 it=148846 r=4.0 err=5.0e-15 agree=1.00 t=636s 
+[7/8    767s] n=300 f=16     Rotated Ellipsoid  s=240 ok=1 it=127204 r=8.2 err=5.0e-15 agree=0.99 t=712s 
+[8/8   1233s] n=300 Regel A  Ellipsoid          s=240 ok=1 it=11153 r=54.1 err=6.9e-15 agree=0.94 t=1096s 
+done in 1235s

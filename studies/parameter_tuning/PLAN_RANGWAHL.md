@@ -1,7 +1,7 @@
 # Plan: Was misst die Rangwahl? (Stufe T9)
 
-Stand: 28.12.2026, **zweite Fassung nach Fehlerprüfung (Abschnitt 7);
-gerechnet sind nur Vorprüfung, Codeprüfungen und Zeitpilot**. Branch
+Stand: 28.12.2026, **gerechnet; Ergebnisse in Abschnitt 8**. Plan in
+zweiter Fassung nach Fehlerprüfung (Abschnitt 7). Branch
 `learning-rate-rule`. Anlass: In T8c (Ratenregeln gegen feste
 Lernratenfaktoren bei $n=300$) lief der Rang auf dem Ellipsoid bis 222, obwohl dort Rang 1 reicht (`PLAN_RATENREGEL.md`, Abschnitt 9).
 Regeln und Einstellungen wie in `PLAN.md`, Abschnitt 6.
@@ -203,3 +203,80 @@ Grafiken in `results/T9/`.
    als Kontrolle zu kurz (3,2 Zeiträume $1/c$); ersetzt durch Regel A (Rate aus
    $n$ und Rang, 18 Zeiträume). Der Befund aus K2 (Stresstests zur Kovarianz)
    stand fälschlich als Beleg da.
+
+## 8. Ergebnisse (28.12.2026)
+
+T9a ($n=100$, 16 Läufe) und T9b ($n=300$, 8 Läufe): alle 24 gelöst, keine
+Abstürze, 5,6 und 20,6 min. Tabelle `results/T9/T9_table.txt`, Grafiken
+`T9_100.png`, `T9_300.png`. Alle Zahlen `[numerical]`.
+
+**Kurz:** Der falsche Rang auf dem Ellipsoid kommt von der zu kleinen
+Schwelle (H1), nicht von der falschen Basis (H2). Keine der geprüften
+Korrekturen besteht aber die Kostenprüfung auf dem Rotated Ellipsoid.
+
+**Schritt 1, Rauschmodell** (Korrelation / Modell, erlaubt 0,5 bis 2):
+
+| Einstellung | Ellipsoid | Urteil | Rotated Ellipsoid (echte Struktur) |
+|---|---|---|---|
+| $n=100$, Faktor 1 | 1,7–6,5 | passt nicht | 6,8–7,6 |
+| $n=100$, Faktor 16 | 0,6–1,4 | passt | 3,3–3,7 |
+| $n=100$, Faktor 64 | 0,8–1,1 | passt | 2,9–3,2 |
+| $n=300$, Faktor 16 | 1,4–3,3 | passt nicht | 4,6–4,9 |
+| $n=300$, Faktor 64 | 0,8–1,5 | passt | 4,0–4,2 |
+| $n=300$, Regel A (Rate aus $n$ und Rang) | 1,3–1,4 | passt | 4,6–4,7 |
+
+Die beiden unpassenden Fälle werden nach Plan nicht gedeutet.
+
+**Schritt 2, ungleiche Varianzen:** In allen vier Einstellungen mit
+Kontrolle schlägt der Code auf der Sphere Rang 1 vor, auf dem Ellipsoid 3 bis
+206. Die Bedingung ist formal erfüllt. $V$ trägt dazu nichts bei: Es liegt
+auch auf der Sphere bei 0,76–0,99, die Größe war schlecht gewählt.
+
+**Schritt 3 und 4** (nur passende Fälle; Spanne der Mediane):
+
+| Einstellung | Funktion | Code | $r_{H1}$ (größere Schwelle) | $r_{H2}$ (richtige Basis) | $r_{H1+H2}$ Suchraum / ganzer Raum |
+|---|---|---|---|---|---|
+| $n=100$, Faktor 16 | Ellipsoid | 4–7 | 1 | 4–6 | 1–2 / 1 |
+| | Rotated | 2–4 | 1 | 2–3,5 | 2–2,5 / 2 |
+| $n=100$, Faktor 64 | Ellipsoid | 3 | 1 | 2–3 | 1 / 1 |
+| | Rotated | 2 | 1 | 2 | 1 / 1 |
+| $n=300$, Faktor 64 | Ellipsoid | 7–8 | 1 | 5–7 | 2 / 1 |
+| | Rotated | 4 | 1 | 4 | 2 / 2 |
+| $n=300$, Regel A | Ellipsoid | 13–206 | 1–2 | 10–196 | 1–2 / 1 |
+| | Rotated | 6 | 1 | 4–5 | 3 / 2 |
+
+- **H1 (Schwelle zu klein) trägt den falschen Rang:** Mit angesammeltem
+  Rauschen bleibt der Vorschlag überall $\le2$. Die einfache Schwelle ist im
+  Median 13- bis 202-mal zu klein.
+- **H2 (falsche Basis) behebt ihn nicht:** Auch in den Koordinaten bleibt
+  der Vorschlag fast so hoch wie im Code.
+- **Kosten:** $r_{H1}$ ist auf dem Rotated Ellipsoid immer 1 und verwirft
+  damit alle Struktur. $r_{H1+H2}$ behält einen Teil, liegt aber meist unter
+  $0{,}8\,r_{\rm Code}$. Damit besteht keine Korrektur Schritt 4.
+
+**Nachträglich gesehen** (nicht vorab festgelegt):
+- **Die Basis zählt für echte Struktur:** Auf dem Rotated Ellipsoid liegt
+  sie in den Koordinaten 2,9- bis 7,2-fach über dem Rauschen, im Maß des
+  Codes nur 0,9- bis 1,8-fach. Eine größere Schwelle allein würde sie also
+  mit wegschneiden.
+- **Davonlaufen unter Regel A:** Vom ersten zum letzten Laufviertel fällt $c$ von 0,0080 auf
+  0,0003, das Verhältnis angesammelte / einfache Schwelle steigt von 21 auf
+  202. Mögliche Schleife: höherer Rang, kleinere Rate, noch kleinere Schwelle
+  im Verhältnis zum alten Rauschen, höherer Rang `[conjecture]`.
+- **„Ellipsoid = nur Rauschen“ gilt nicht durchgehend:** Früh im Lauf liegt
+  die Korrelation bis 11-fach (Faktor 1) bzw. 5-fach ($n=300$, Faktor 16) über
+  dem Modell und fällt erst spät darauf. Entweder lernt $C$ vorübergehend
+  echte Korrelationen, oder Selektion erzeugt mehr Rauschen als das Modell
+  `[conjecture]`. Je kleiner die Rate, desto größer die Lücke.
+
+**Grenzen:**
+- $n=300$ nur ein Seed; $n\ge1000$ nicht gerechnet.
+- $r_{\rm Code}$ ist auf dem Rotated Ellipsoid vermutlich selbst durch Rauschen
+  erhöht. Ob dort Rang 2–3 statt 4–6 schadet, kann die Messung nicht sagen.
+  Eine Warnung ist T7 (Laufzeit gegen Toleranz): Rang 2,1 statt 10 kostete bei
+  $n=300$ 1,6-mal so viele Evaluierungen.
+- Auf der Sphere ist der Vorschlag auch in den Koordinaten 1, aber entlang
+  eines Laufs, der nie höheren Rang hatte. Das zeigt nicht, dass eine Regel in
+  Koordinaten dort harmlos wäre.
+- Die Schattenmatrizen brauchen $O(n^2)$ Speicher und taugen nur zur Messung,
+  nicht als Rangregel.
