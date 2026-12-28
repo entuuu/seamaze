@@ -321,6 +321,10 @@ Grafik `results/T8/T8_rank.png`. Nur ein Lauf je Konfiguration.
   größten Eigenwert nicht gezeigt). Das Verhältnis ist
   $1/\sqrt{2c}$: bei $n=300$ etwa 8 für Faktor 64, 16 für Faktor 16, 43 für
   Faktor 2,2. Je kleiner die Rate, desto mehr Rauschen gilt als Signal.
+- **Nachtrag (28.12.2026):** Diese Erklärung ist vermutlich unvollständig.
+  Die Rangwahl entfernt die Diagonale in der Basis des Niedrigrangteils
+  statt in den Koordinaten und misst dadurch auch Varianzunterschiede.
+  Beide Erklärungen prüft `PLAN_RANGWAHL.md`.
 - **Folge für $n\ge1000$** `[conjecture]`: Die Raten der Bibliothek fallen
   etwa wie $1/n^2$, das Verhältnis wächst also wie $n$. Die Rangwahl wird
   mit $n$ schlechter, auch ohne Ratenregel.

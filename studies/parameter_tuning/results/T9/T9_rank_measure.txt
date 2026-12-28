@@ -1,0 +1,29 @@
+What does the rank selection of DLRCMAES measure? (PLAN_RANGWAHL.md)
+
+Isolated reconstruction in numpy, no solver run, seconds. For a given state
+C = U diag(s) U^T + diag(psi) and vanishing learning rates (no new update,
+noise threshold 0) the candidate spectrum of _adaptive_bug_step
+(_dlrcmaes.py, l. 1530-1560) is
+    offdiag( B^(-1/2) S_hat B^(-1/2) ),  S_hat = Uh^T (U diag(s) U^T) Uh,
+    B = Uh^T diag(delta) Uh,  delta = diag(C),
+with the diagonal removed in the basis Uh = [U, augmentation]. It is
+compared with the correlations in the coordinates,
+    offdiag( D^(-1/2) C D^(-1/2) ),  D = diag(delta).
+Writes results/T9/T9_rank_measure.txt.
+
+
+echte Struktur Rang 4, exakt gleiche Varianzen
+  Code        (groesste 5):  2.90e-14  2.61e-14  1.07e-14  8.88e-15  1.36e-15   Rang bei 99 %: 1
+  Koordinaten (groesste 5):  2.43e+01  2.42e+01  1.18e+01  1.17e+01  7.50e-01   Rang bei 99 %: 74
+
+echte Struktur Rang 1, exakt gleiche Varianzen
+  Code        (groesste 5):  1.73e-16  1.73e-16   Rang bei 99 %: 1
+  Koordinaten (groesste 5):  4.95e+01  5.00e-01  5.00e-01  5.00e-01  5.00e-01   Rang bei 99 %: 1
+
+Varianzen 1 bis 1e6, schwache Zufallsrichtungen r=3
+  Code        (groesste 5):  1.62e-02  1.46e-02  8.87e-03  7.16e-03  1.81e-03   Rang bei 99 %: 5
+  Koordinaten (groesste 5):  3.43e-01  2.50e-01  2.38e-01  3.54e-02  3.08e-02   Rang bei 99 %: 30
+
+Varianzen 1 bis 1e6, schwache Zufallsrichtungen r=10
+  Code        (groesste 5):  1.74e-01  1.21e-01  9.09e-02  6.27e-02  6.04e-02   Rang bei 99 %: 14
+  Koordinaten (groesste 5):  1.40e+00  7.89e-01  5.12e-01  3.90e-01  2.68e-01   Rang bei 99 %: 58
