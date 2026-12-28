@@ -287,3 +287,40 @@ parallel) `[numerical]`:
   Kriterien messen nur Evaluierungen und erfassen das nicht.
 - Der Rotated Ellipsoid bleibt bei $q\approx5$ (A 5,39; $W$ 4,97).
 - Nur 3 Seeds je Funktion (Rosenbrock 5).
+
+### Warum der Rang hochläuft (28.12.2026, vorhandene Traces, keine neuen Läufe)
+
+`analysis/analyze_T8_rank.py`; Tabelle `results/T8/T8_rank_table.txt`,
+Grafik `results/T8/T8_rank.png`. Nur ein Lauf je Konfiguration.
+
+- **Ellipsoid, $n=300$** `[numerical]`: Mit Regel A (Rate aus $n$ und
+  Rang) steigt der Rang bis 222, der Faktor fällt von 155 auf 2,2. 96 % der
+  Rechenzeit fallen bei Rang über 50 an. Bei $n=100$ dasselbe bis Rang 75.
+  Der Ellipsoid ist achsenparallel, Rang 1 reicht dort (L2, D): Der
+  zusätzliche Rang bildet keine Struktur der Zielfunktion ab.
+- **Auch bei festem Faktor 16 steigt der Rang** (bis 33), bei 64 nicht
+  (höchstens 12). Die Regel erzeugt das Problem nicht, sie verstärkt es.
+- **Verstärkung:** A senkt die Rate etwa wie $1/(r+1)$. Stellt sich bei
+  fester Rate $c$ der Rang $r\sim c^{-g}$ ein, schaukelt sich die Schleife
+  für $g>1$ auf und bleibt für $g<1$ beschränkt. Aus den festen Faktoren
+  geschätzt `[numerical]`, vier Phasen des Laufs, $n=300$:
+
+| | 1 | 2 | 3 | 4 | Verlauf mit A |
+|---|---|---|---|---|---|
+| Ellipsoid | 0,53 | 0,62 | 0,96 | 1,35 | läuft in Phase 3 davon |
+| Rotated Ellipsoid | 0,68 | 0,38 | 0,69 | 0,56 | beschränkt (höchstens 13) |
+| Rosenbrock | 0,57 | 0,59 | 0,30 | 0,01 | bis 50, fällt dann zurück |
+
+  Das passt zum Verlauf, ist aber aus je einem Lauf geschätzt. Bei
+  $n=100$ passt es nur grob (Ellipsoid 0,82; 0,45; 1,85; 0,89).
+- **Vermutete Ursache in der Rangwahl** `[conjecture]`: Die
+  Rauschschwelle kommt aus einem einzigen Update und ist proportional zu
+  $c$. In $C$ sammelt sich das Rauschen vieler Updates an, elementweise mit
+  Streuung $\approx\sigma\sqrt{c/2}$ (gleitendes Mittel unabhängiger
+  Beiträge mit Streuung $\sigma$ `[proven]`; für das gekappte $C$ und den
+  größten Eigenwert nicht gezeigt). Das Verhältnis ist
+  $1/\sqrt{2c}$: bei $n=300$ etwa 8 für Faktor 64, 16 für Faktor 16, 43 für
+  Faktor 2,2. Je kleiner die Rate, desto mehr Rauschen gilt als Signal.
+- **Folge für $n\ge1000$** `[conjecture]`: Die Raten der Bibliothek fallen
+  etwa wie $1/n^2$, das Verhältnis wächst also wie $n$. Die Rangwahl wird
+  mit $n$ schlechter, auch ohne Ratenregel.
