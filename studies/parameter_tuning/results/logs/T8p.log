@@ -1,0 +1,6 @@
+T8p: 4 tasks to run (0 already done), 4 workers
+[1/4     163s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=128 fmuu=128 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | re Rotated Ellipsoid  s=230 ok=0 f=1.23e+01 evals= 1006677 r=  nan k= nan t= 104.8s EXCEPTION LinAlgError: Matrix is singular to machine precision.
+[2/4     307s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescal Rosenbrock         s=230 ok=0 f=3.99e+00 evals= 1640121 r=  5.8 k= 1.0 t= 227.2s SIGMA_BELOW_THRESH
+[3/4     359s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescal Rotated Ellipsoid  s=230 ok=1 f=9.99e-09 evals= 2787120 r=  5.1 k= 1.0 t= 279.4s FITNESS_BELOW_THRESH
+[4/4     502s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=128 fmuu=128 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | re Rosenbrock         s=230 ok=0 f=3.99e+00 evals= 5088027 r=  3.6 k= 1.0 t= 422.3s SIGMA_BELOW_THRESH
+done in 504s

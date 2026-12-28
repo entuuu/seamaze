@@ -3,6 +3,7 @@
 Usage (from studies/parameter_tuning):
     python run_tune.py <stage> [workers]   e.g. T0p, T0h; default 4 workers
     python run_tune.py idcheck             variant == library and L variants
+    python run_tune.py ratecheck           checks of the rate rule (T8)
 
 Results: csv_data/results/<stage>/<stage>.csv, traces in
 csv_data/results/traces/<stage>/; console output to results/logs/<stage>.log
@@ -282,8 +283,118 @@ def seed_check():
     return not clash
 
 
+# Factors c_1(m) / c_1 and c_mu(m) / c_mu of the rules, computed by hand
+# from Eq. (36), (37) outside this code (PLAN_RATENREGEL.md, section 2):
+# (rule, n, r): (factor on c_1, factor on c_mu)
+RATE_TABLE = {('A', 30, 1): (9.0, 9.8), ('A', 30, 4): (3.8, 4.2),
+              ('B', 30, 30): (1.1, 1.2),
+              ('A', 100, 1): (39.5, 41.6), ('A', 100, 4): (16.2, 17.0),
+              ('A', 100, 100): (1.6, 1.6), ('B', 100, 1): (26.5, 27.9),
+              ('B', 100, 10): (7.0, 7.3), ('B', 100, 100): (1.6, 1.6),
+              ('A', 300, 1): (155.4, 161.3), ('A', 300, 10): (28.9, 30.0),
+              ('B', 300, 4): (52.3, 54.3), ('A', 300, 300): (2.1, 2.2)}
+
+
+def _fresh(rule, n, r):
+    """New solver of the rate variant at rank r (never run)."""
+    from study import _solver_class, default_pop
+    return _solver_class('dlr_tunerate')(
+        number_of_variables=n, objective=lambda x: 0.0, initial_sigma=1.0,
+        number_of_individuals=default_pop(n), low_rank_init_dimension=r,
+        interval_kappa=0.0, rate_rule=rule, min_log_level='critical')
+
+
+class _RateCheck:
+    """Read-only callback: after every generation the rates of the low-rank
+    part, the diagonal and the weights equal those of a new solver at the
+    current rank."""
+
+    def __init__(self, rule, n):
+        self.rule, self.n, self.ref = rule, n, {}
+        self.changes, self.bad, self.last = 0, 0, None
+
+    def __call__(self, s):
+        import numpy as np
+        r = s.rank
+        self.changes += self.last is not None and r != self.last
+        self.last = r
+        if r not in self.ref:
+            # the constructor draws from the global numpy RNG
+            state = np.random.get_state()
+            f = _fresh(self.rule, self.n, r)
+            np.random.set_state(state)
+            self.ref[r] = (f._lr_cov, f._lr_rank_one, f._lr_rank_mu,
+                           f._weights.copy())
+        cov, one, mu, w = self.ref[r]
+        self.bad += not (s._lr_cov == cov and s._update_interval == 1
+                         and s._lr_rank_one == s._lr_rank_one_diag == one
+                         and s._lr_rank_mu == s._lr_rank_mu_diag == mu
+                         and np.array_equal(s._weights, w))
+
+
+def rate_check():
+    """PLAN_RATENREGEL.md, section 4."""
+    import numpy as np
+    from study_tune import default_pop, ruled, t8_fixed, t8_rule
+    ok = True
+
+    def report(good, text):
+        nonlocal ok
+        ok &= bool(good)
+        print(f'{"OK " if good else "BAD"} {text}', flush=True)
+
+    # 1. rule off and constant rates through the rule path == tunescale
+    for fname, n, seed in (('Rotated Ellipsoid', 30, 3),
+                           ('Ellipsoid', 100, 230), ('Discus', 100, 230)):
+        base = t8_fixed('check', [], 16, n)
+        a = run_single(('check', base[1], base[2], base[3], fname, n, seed),
+                       trace=False)
+        for rule in (None, 'const'):
+            cfg = ruled(base, rule)
+            b = run_single(('check', cfg[1], cfg[2], cfg[3], fname, n, seed),
+                           trace=False)
+            report(all(a[k] == b[k] for k in KEYS),
+                   f'{fname}, n={n}: rule={rule} == tunescale f=16, '
+                   f'iters {a["iterations"]} / {b["iterations"]}, '
+                   f'rank max {a["max_rank"]} / {b["max_rank"]}')
+
+    # 2. table, and the rates of the paper at r = 1 (diagonal) and r = n
+    for (rule, n, r), (f1, fmu) in RATE_TABLE.items():
+        s = _fresh(rule, n, r)
+        g1 = s._lr_rank_one / s._lr_rank_one_base
+        gmu = s._lr_rank_mu / s._lr_rank_mu_base
+        report(abs(g1 - f1) <= 0.051 and abs(gmu - fmu) <= 0.051,
+               f'table rule={rule} n={n} r={r}: {g1:.2f} / {gmu:.2f}, '
+               f'expected {f1} / {fmu}')
+    for n in (30, 100, 300):
+        for r, m in ((1, n), (n, n * (n + 1) / 2)):
+            s = _fresh('A', n, r)
+            paper = 1 / (2 * (m / n + 1) * (n + 1) ** 0.75 + s._mu_eff / 2)
+            report(np.isclose(s._lr_rank_one, paper, rtol=1e-14, atol=0),
+                   f'paper rate n={n} m={m:g}: {s._lr_rank_one:.6e}')
+
+    # 3. consistent rates after every rank change
+    for rule, fname, n in (('A', 'Ellipsoid', 100), ('B', 'Ellipsoid', 100),
+                           ('A', 'Rotated Ellipsoid', 30)):
+        cfg = t8_rule('check', [], rule, n)
+        chk = _RateCheck(rule, n)
+        task = ('check', cfg[1], cfg[2], cfg[3], fname, n, 230)
+        b = run_single(task, trace=False, callback=chk)
+        a = run_single(task, trace=False)
+        report(chk.bad == 0 and chk.changes > 0,
+               f'{fname}, n={n}, rule={rule}: {chk.bad} wrong of '
+               f'{b["iterations"]} generations, {chk.changes} rank changes, '
+               f'ok={b["success"]}, evals={b["evals"]}')
+        report(all(a[k] == b[k] for k in KEYS),
+               '    callback leaves the run unchanged')
+    print('RATECHECK OK' if ok else 'RATECHECK FAILED')
+    return ok
+
+
 if __name__ == '__main__':
     stage = sys.argv[1] if len(sys.argv) > 1 else 'T0p'
     if stage == 'idcheck':
         sys.exit(0 if id_check() else 1)
+    if stage == 'ratecheck':
+        sys.exit(0 if rate_check() else 1)
     run_stage(stage, int(sys.argv[2]) if len(sys.argv) > 2 else 4)

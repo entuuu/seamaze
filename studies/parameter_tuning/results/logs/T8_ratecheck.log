@@ -1,0 +1,32 @@
+OK  Rotated Ellipsoid, n=30: rule=None == tunescale f=16, iters 2203 / 2203, rank max 3 / 3
+OK  Rotated Ellipsoid, n=30: rule=const == tunescale f=16, iters 2203 / 2203, rank max 3 / 3
+OK  Ellipsoid, n=100: rule=None == tunescale f=16, iters 2829 / 2829, rank max 13 / 13
+OK  Ellipsoid, n=100: rule=const == tunescale f=16, iters 2829 / 2829, rank max 13 / 13
+OK  Discus, n=100: rule=None == tunescale f=16, iters 1091 / 1091, rank max 3 / 3
+OK  Discus, n=100: rule=const == tunescale f=16, iters 1091 / 1091, rank max 3 / 3
+OK  table rule=A n=30 r=1: 9.00 / 9.80, expected 9.0 / 9.8
+OK  table rule=A n=30 r=4: 3.84 / 4.18, expected 3.8 / 4.2
+OK  table rule=B n=30 r=30: 1.13 / 1.23, expected 1.1 / 1.2
+OK  table rule=A n=100 r=1: 39.49 / 41.58, expected 39.5 / 41.6
+OK  table rule=A n=100 r=4: 16.18 / 17.03, expected 16.2 / 17.0
+OK  table rule=A n=100 r=100: 1.56 / 1.65, expected 1.6 / 1.6
+OK  table rule=B n=100 r=1: 26.50 / 27.90, expected 26.5 / 27.9
+OK  table rule=B n=100 r=10: 6.95 / 7.32, expected 7.0 / 7.3
+OK  table rule=B n=100 r=100: 1.56 / 1.65, expected 1.6 / 1.6
+OK  table rule=A n=300 r=1: 155.38 / 161.31, expected 155.4 / 161.3
+OK  table rule=A n=300 r=10: 28.89 / 29.99, expected 28.9 / 30.0
+OK  table rule=B n=300 r=4: 52.33 / 54.33, expected 52.3 / 54.3
+OK  table rule=A n=300 r=300: 2.07 / 2.15, expected 2.1 / 2.2
+OK  paper rate n=30 m=30: 1.828334e-02
+OK  paper rate n=30 m=465: 2.295212e-03
+OK  paper rate n=100 m=100: 7.693095e-03
+OK  paper rate n=100 m=5050: 3.044981e-04
+OK  paper rate n=300 m=300: 3.422832e-03
+OK  paper rate n=300 m=45150: 4.566370e-05
+OK  Ellipsoid, n=100, rule=A: 0 wrong of 3319 generations, 171 rank changes, ok=1, evals=56423
+OK      callback leaves the run unchanged
+OK  Ellipsoid, n=100, rule=B: 0 wrong of 3393 generations, 159 rank changes, ok=1, evals=57681
+OK      callback leaves the run unchanged
+OK  Rotated Ellipsoid, n=30, rule=A: 0 wrong of 2476 generations, 56 rank changes, ok=1, evals=34664
+OK      callback leaves the run unchanged
+RATECHECK OK

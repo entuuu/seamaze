@@ -379,6 +379,58 @@ def stageT7b_configs():
             for t in T7_TOL]
 
 
+# %% T8 (PLAN_RATENREGEL.md): learning rates from n and the rank, against
+# constant factors; all DLR runs except DLR Standard with rescaling
+
+def ruled(cfg, rule):
+    """Configuration of rescaled() on dlr_variant_tunerate with rate_rule
+    (None and 'const' only for the identity checks)."""
+    g, lab, kw, s0, fs = cfg
+    new = f'{lab} | rule={rule}'
+    POINTS[new] = POINTS[lab]
+    return (g, new, {**kw, '_solver': 'dlr_tunerate', 'rate_rule': rule},
+            s0, fs)
+
+
+def t8_fixed(group, funcs, f, n):
+    """W with the constant factor f instead of 16."""
+    return rescaled(tune(group, t2_point(**{**T2B_WINNER, 'f_u': float(f)}),
+                         funcs, budget_factor=None, lam=default_pop(n)))
+
+
+def t8_rule(group, funcs, rule, n):
+    return ruled(t8_fixed(group, funcs, 1, n), rule)
+
+
+def stageT8p_configs():
+    funcs = ['Rosenbrock', 'Rotated Ellipsoid']
+    return [t8_rule('T8p', funcs, 'A', T3_N),
+            t8_fixed('T8p', funcs, 128, T3_N)]
+
+
+def _t8_main(group, n, factors):
+    lam = default_pop(n)
+    return ([t8_rule(group, SMOOTH, r, n) for r in ('A', 'B')]
+            + [t8_fixed(group, SMOOTH, f, n) for f in factors]
+            + [tune(group, space.default_point(), SMOOTH,
+                    budget_factor=None, lam=lam),
+               cma(group, SMOOTH, lam=lam)])
+
+
+def stageT8a_configs():
+    return (_t8_main('T8a', NDIM, (16, 32))
+            + [lr_factor(cma('T8a', SMOOTH), 4)])
+
+
+def stageT8b_configs():
+    return _t8_main('T8b', T8_N_SMALL, (4, 8, 16))
+
+
+def stageT8c_configs():
+    return ([t8_rule('T8c', SMOOTH, r, T3_N) for r in ('A', 'B')]
+            + [t8_fixed('T8c', SMOOTH, f, T3_N) for f in (16, 64, 128)])
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
@@ -393,6 +445,12 @@ SEEDS_T5 = {f: [150, 151, 152] for f in SMOOTH}
 SEEDS_T5['Rosenbrock'] = [150, 151, 152, 153, 154, 155]
 SEEDS_T6 = {f: [160, 161, 162] for f in SMOOTH}
 SEEDS_T6['Rosenbrock'] = [160, 161, 162, 163, 164, 165]
+T8_N_SMALL = 30
+SEEDS_T8 = {f: list(range(210, 215)) for f in SMOOTH}
+SEEDS_T8['Rosenbrock'] = list(range(210, 230))
+# n = 300: seeds of F2, so its CMA-ES and DLR Standard runs are reused
+SEEDS_T8C = {f: [0, 1, 2] for f in SMOOTH}
+SEEDS_T8C['Rosenbrock'] = list(range(210, 215))
 
 # stage: (configurations, seeds (list, or dict function -> list), n)
 STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
@@ -411,10 +469,14 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T5': (stageT5_configs, SEEDS_T5, NDIM),
           'T6': (stageT6_configs, SEEDS_T6, NDIM),
           'T7a': (stageT7a_configs, [170, 171, 172], NDIM),
-          'T7b': (stageT7b_configs, [170, 171], T3_N)}
+          'T7b': (stageT7b_configs, [170, 171], T3_N),
+          'T8p': (stageT8p_configs, [230], T3_N),
+          'T8a': (stageT8a_configs, SEEDS_T8, NDIM),
+          'T8b': (stageT8b_configs, SEEDS_T8, T8_N_SMALL),
+          'T8c': (stageT8c_configs, SEEDS_T8C, T3_N)}
 
 # Seeds with a trace (every 10 iterations)
-TRACE_SEEDS = {100, 0, 130, 140, 150, 160}
+TRACE_SEEDS = {100, 0, 130, 140, 150, 160, 210, 230}
 
 
 def build_tasks(stage):

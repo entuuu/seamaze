@@ -1,0 +1,81 @@
+== T8c: n = 300, 100 Läufe, 6 Abstürze ==
+Regel A: Rate aus Freiheitsgraden des Niedrigrangteils; Regel B: Diagonale mitgezählt;
+f=...: fester Faktor auf c_1, c_mu (f=16 ist W); alle mit Update in jeder Generation und Reskalierung
+
+-- q = ERT / ERT(CMA-ES) --
+             Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+Regel A        0.95       0.76   0.08      0.10              5.39          -
+Regel B        0.95       0.74   0.09      0.13              5.22          -
+f=16           0.98       0.76   0.14      0.16              4.97          -
+f=64           0.97       0.75   0.09      0.08              5.66          -
+f=128          0.99       0.79   0.10     23.65            103.07          -
+DLR Standard   1.00       1.00   1.00      1.62              5.48          -
+CMA-ES         1.00       1.00   1.00      1.00              1.00          -
+CMA-ES f=4     0.99          -   0.36      0.56              0.48          -
+-- geometrisches Mittel von ERT / ERT(f=16): alle / ohne Rosenbrock --
+Regel A        0.778 / 0.826
+Regel B        0.844 / 0.862
+f=16           1.000 / 1.000
+f=64           0.749 / 0.810
+f=128          2.426 / 2.381
+DLR Standard   nan / 2.530
+CMA-ES         nan / 1.636
+CMA-ES f=4     nan / nan
+
+-- ERT --
+             Sphere Bent-Cigar  Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+Regel A       32641      81193   44849    235081           2823366    1728359
+Regel B       32879      79191   47250    289366           2733542    2281492
+f=16          33817      81284   76139    375648           2604847    3007573
+f=64          33551      80941   50806    174258           2963219    1524949
+f=128         34006      84644   55594  54000000          54000000    8018248
+DLR Standard  34531     107212  540491   3699514           2869090          -
+CMA-ES        34454     107282  543144   2282980            523908          -
+CMA-ES f=4    34279          -  195041   1277171            253463          -
+-- Erfolge k/N --
+             Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+Regel A         3/3        3/3    3/3       3/3               3/3        5/5
+Regel B         3/3        3/3    3/3       3/3               3/3        4/5
+f=16            3/3        3/3    3/3       3/3               3/3        4/5
+f=64            3/3        3/3    3/3       3/3               3/3        5/5
+f=128           3/3        3/3    3/3       0/3               0/3        3/5
+DLR Standard    3/3        3/3    3/3       3/3               3/3          -
+CMA-ES          3/3        3/3    3/3       3/3               3/3          -
+CMA-ES f=4      3/3          -    3/3       3/3               3/3          -
+-- mittlerer Rang --
+             Sphere Bent-Cigar Discus Ellipsoid Rotated Ellipsoid Rosenbrock
+Regel A         1.1        1.9    1.4      27.9               5.3       17.3
+Regel B         1.1        1.8    1.4      49.3               6.4       14.7
+f=16            1.0        1.9    1.7      12.6               9.4        8.5
+f=64            1.0        1.7    1.5       5.0               4.1        8.8
+f=128           1.0        1.8    1.3       nan               nan        3.4
+DLR Standard    1.0        1.6    1.6      28.1               7.5          -
+CMA-ES        300.0      300.0  300.0     300.0             300.0          -
+CMA-ES f=4    300.0          -  300.0     300.0             300.0          -
+
+-- Bester fester Faktor: f=64 (alle), f=64 (ohne Rosenbrock) --
+G(Regel A / f=16)  alle 0.778 [0.633, 0.872]  ohne Rosenbrock 0.826 [0.801, 0.860]
+G(Regel A / f=64)  alle 1.039 [1.011, 1.075]  ohne Rosenbrock 1.021 [0.989, 1.065]
+G(Regel A / f=128)  alle 0.342 [0.301, 0.376]  ohne Rosenbrock 0.375 [0.374, 0.376]
+Regel A: E1 (nicht schlechter als f=16) True, E2 (besser als f=16 um 1,15) True, E3 (nah am besten festen Faktor) True, E4 (Nebenbedingung gegen DLR Standard) True 
+
+G(Regel B / f=16)  alle 0.844 [0.666, 1.071]  ohne Rosenbrock 0.862 [0.846, 0.881]
+G(Regel B / f=64)  alle 1.127 [1.034, 1.324]  ohne Rosenbrock 1.064 [1.045, 1.088]
+G(Regel B / f=128)  alle 0.360 [0.302, 0.447]  ohne Rosenbrock 0.378 [0.377, 0.379]
+Regel B: E1 (nicht schlechter als f=16) True, E2 (besser als f=16 um 1,15) True, E3 (nah am besten festen Faktor) True, E4 (Nebenbedingung gegen DLR Standard) True 
+
+-- Nebenbedingung der festen Faktoren --
+f=16: ok
+f=64: ok
+f=128: Ellipsoid: ERT 14.60x; Ellipsoid: 0/3 gegen 3/3; Rotated Ellipsoid: ERT 18.82x; Rotated Ellipsoid: 0/3 gegen 3/3
+
+-- Fehlschläge je Konfiguration und Funktion --
+Regel B, Rosenbrock: 1x SIGMA_BELOW_THRESH f=4
+f=128, Ellipsoid: 1x EXCEPTION LinAlgError f=6.6e+02, 1x EXCEPTION LinAlgError f=1.8e+02, 1x EXCEPTION LinAlgError f=4e+02
+f=128, Rosenbrock: 2x SIGMA_BELOW_THRESH f=4
+f=128, Rotated Ellipsoid: 1x EXCEPTION LinAlgError f=17, 1x EXCEPTION LinAlgError f=46, 1x EXCEPTION LinAlgError f=51
+f=16, Rosenbrock: 1x SIGMA_BELOW_THRESH f=4
+
+-- Mittlerer Faktor auf c_1 (Traces, Seeds 0 und 210) --
+Regel A: Sphere 150.5, Bent-Cigar 117.9, Discus 135.7, Ellipsoid 30.1, Rotated Ellipsoid 58.3, Rosenbrock 23.0
+Regel B: Sphere 102.6, Bent-Cigar 82.4, Discus 90.7, Ellipsoid 27.0, Rotated Ellipsoid 40.4, Rosenbrock 29.2
