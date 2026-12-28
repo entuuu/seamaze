@@ -1,7 +1,8 @@
 # Plan: DLR-CMA-ES gegen LM-MA-ES bei $n=1000$ (Stufen V0–V2)
 
-Stand: 28.12.2026, vor dem ersten Lauf noch einmal geprüft und korrigiert
-(Abschnitt 7). Abschließender Vergleich, keine
+Stand: 28.12.2026, vor dem ersten Lauf geprüft und korrigiert (Abschnitt 7).
+**V0 gerechnet, Prüfung 2 nicht bestanden** (Abschnitt 8); V1 mit der Regel aus
+Abschnitt 8 am 28.12.2026 freigegeben und gestartet. Abschließender Vergleich, keine
 weitere Verbesserung am Algorithmus.
 
 ## 1. Frage
@@ -180,3 +181,32 @@ aus T8c vorhanden, es fehlte nur L), aber nur auf Nachfrage.
 - **Prüfung von L:** Vorher nur „löst“. Jetzt gegen die Zahlen im Paper.
 - **Laufzeit:** L löst laut Paper vieles, dafür ist das Budget größer. Erwartet
   sind zusammen 9–12 h statt 6–8 h.
+
+## 8. Ergebnis V0 (28.12.2026)
+
+Prüfungen 1 (Lauf bitweise gleich) und 3 (gedreht/ungedreht 0,98) bestanden.
+**Prüfung 2 nicht bestanden** `[numerical]` (`results/V0/V0_check.txt`), $n=128$,
+Median aus 5 Seeds bis $10^{-10}$:
+
+| | gelöst | gemessen (Tsd.) | Paper, abgelesen (Tsd.) | Verhältnis |
+|---|---|---|---|---|
+| Sphere | 5/5 | 17 | 10 | 1,71 |
+| Ellipsoid | 5/5 | 3278 | 2000 | 1,64 |
+| Discus | **0/5** | über 3840 | 1500 | – |
+| Bent-Cigar | 5/5 | 395 | 330 | 1,20 |
+| Sum of Diff. Powers | 5/5 | 472 | 160 | 2,95 |
+| Rosenbrock | 4/5 | 447 | 370 | 1,21 |
+
+**Ursache: nicht die Bibliothek.** Eine eigene Abschrift von Algorithmus 1 aus dem
+Paper (`analysis/check_lmma_reference.py`, Ausgabe `results/V0/lmma_reference.txt`)
+verhält sich auf Sphere, Sum of Different Powers, Bent-Cigar und Discus fast wie die
+Bibliothek `[numerical]`. Zwei fremde Implementierungen (pypop7 und das Paket
+`lmmaes` nach dem Code von Glasmachers) verwenden dieselben Raten `[code]`. Die
+Kurven im Paper lassen sich mit dem veröffentlichten Algorithmus also nicht
+erreichen; warum, ist offen.
+
+**Festgelegt vor V1 (mit OK des Nutzers):** L unverändert aus der Bibliothek, dazu
+die Zahlen aus dem Paper als zweite Vergleichsspalte. „A gewinnt gegen L“ gilt auf
+einer Funktion nur, wenn A auch gegen den Wert aus dem Paper um Faktor 1,25 vorn
+liegt, soweit es einen gibt. Die Werte im Paper gelten bis $10^{-10}$, unsere bis
+$10^{-8}$; das hilft A etwas und wird dazugeschrieben. Budget und Laufzeit bleiben: 3–4 h für V1.

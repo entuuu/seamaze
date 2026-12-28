@@ -480,6 +480,9 @@ def _solver_class(name):
         return importlib.import_module(f'dlr_variant_{name[4:]}').DLRCMAES
     if name == 'dlr':
         return DLRCMAES
+    if name == 'lmmaes':
+        from seamaze.optimizers import LMMAES
+        return LMMAES
     raise ValueError(name)
 
 
@@ -508,7 +511,7 @@ class _Tracker:
             self.stamps.append(perf_counter())
         n = solver._number_of_variables
         r = getattr(solver, 'rank', n)
-        k = solver._update_interval
+        k = getattr(solver, '_update_interval', 1)   # LMMAES has none
         self.rank_sum += r
         self.int_sum += k
         self.count += 1

@@ -38,7 +38,8 @@ RESULTS = HERE / 'results'
 CSV = HERE / 'csv_data' / 'results'
 
 # Expensive first for load balancing
-ORDER_F = {'Ellipsoid': 0, 'Rosenbrock': 1, 'Rotated Ellipsoid': 2}
+ORDER_F = {'Ellipsoid': 0, 'Rosenbrock': 1, 'Rotated Ellipsoid': 2,
+           'Turned Ellipsoid': 0}
 
 
 def _order(task):

@@ -15,6 +15,9 @@ import sys
 from math import ceil
 from pathlib import Path
 
+import numpy as np
+from scipy.fft import dct
+
 HERE = Path(__file__).resolve().parent
 _PARAM = HERE.parent / 'parameter_study'
 _LR_STUDY = HERE.parent / 'learning_rate_study'
@@ -31,7 +34,7 @@ from study import (  # noqa: E402
 # Importing study_lr also registers the solver key 'cma_lr' (T3)
 from study_lr import lr as lr_factor  # noqa: E402
 
-from seamaze.benchmarks import Ackley, SumOfDiffPowers  # noqa: E402
+from seamaze.benchmarks import Ackley, Griewank, SumOfDiffPowers  # noqa: E402
 
 import space  # noqa: E402
 
@@ -517,6 +520,80 @@ def stageT11a_configs():
                for f in T11_FACTORS])
 
 
+# %% V (PLAN_VERGLEICH.md): DLR against LM-MA-ES at n = 1000
+
+class _Turned:
+    """f(Rx) with R = orthonormal DCT * permutation * random signs. R is
+    the same for all methods and seeds; bounds as for f."""
+
+    base = None
+
+    def __init__(self, n):
+        self._f = self.base(n)
+        self.ndim, self.bounds = n, self._f.bounds
+        rng = np.random.default_rng(30_000)
+        self._sign = rng.choice([-1.0, 1.0], n)
+        self._perm = rng.permutation(n)
+
+    def turn(self, x):
+        return dct((self._sign * x)[self._perm], norm='ortho')
+
+    def __call__(self, x):
+        return self._f(self.turn(np.asarray(x)))
+
+
+TURNED = []
+for _name in ('Ellipsoid', 'Discus', 'Bent-Cigar', 'Sum of Diff Powers'):
+    TURNED.append(f'Turned {_name}')
+    study.FUNCTIONS[TURNED[-1]] = type('Turned', (_Turned,), {
+        'base': study.FUNCTIONS[_name]})
+study.FUNCTIONS.setdefault('Griewank', Griewank)
+
+V_LONG = ['Ellipsoid', 'Turned Ellipsoid', 'Rosenbrock', 'Rotated Ellipsoid']
+V_MID = ['Sphere', 'Discus', 'Bent-Cigar', 'Sum of Diff Powers',
+         'Turned Discus', 'Turned Bent-Cigar', 'Turned Sum of Diff Powers']
+V_MULTI = ['Rastrigin', 'Ackley', 'Griewank']
+V_BUDGET = ((V_LONG, 3e4), (V_MID, 1e4), (V_MULTI, 2e3))    # factor x n
+
+
+def lmma(group, funcs, n):
+    """Library LM-MA-ES with default parameters."""
+    lam = default_pop(n)
+    return (group, f'LM-MA-ES | lam={lam} | s0={S0_DEFAULT:g}',
+            {'_solver': 'lmmaes', 'number_of_individuals': lam},
+            S0_DEFAULT, funcs)
+
+
+def stageV0_configs():
+    """LM-MA-ES with the settings of its paper (target 1e-10)."""
+    g, lab, kw, s0, fs = lmma('V0', ['Sphere', 'Ellipsoid', 'Discus',
+                                     'Bent-Cigar', 'Sum of Diff Powers',
+                                     'Rosenbrock', 'Turned Ellipsoid'], V0_N)
+    return [(g, f'{lab} | target=1e-10', {**kw, 'fitness_threshold': 1e-10},
+             s0, fs)]
+
+
+def _v_configs(group):
+    out, lam = [], default_pop(T11_N)
+    for funcs, factor in V_BUDGET:
+        for cfg in (capped(t8_rule(group, funcs, 'A', T11_N)),
+                    capped(tune(group, space.default_point(), funcs,
+                                budget_factor=None, lam=lam)),
+                    lmma(group, funcs, T11_N)):
+            out.append(with_budget(cfg, factor, T11_N))
+    return out
+
+
+def stageV1_configs():
+    return _v_configs('V1')
+
+
+def stageV2_configs():
+    return _v_configs('V2')
+
+
+V0_N = 128
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
@@ -566,13 +643,16 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T11r': (stageT11r_configs, [0, 1, 2], T11_N),
           'T8r': (stageT8r_configs, SEEDS_T8C, T3_N),
           'T11b': (stageT11b_configs, [0, 1], T11_N),
-          'T11c': (stageT11c_configs, [0, 1], T11_N)}
+          'T11c': (stageT11c_configs, [0, 1], T11_N),
+          'V0': (stageV0_configs, [10, 11, 12, 13, 14], V0_N),
+          'V1': (stageV1_configs, [10], T11_N),
+          'V2': (stageV2_configs, [11, 12], T11_N)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0, 130, 140, 150, 160, 210, 230}
 # Stages with a trace for every seed (share of generations at the rank cap)
 TRACE_STAGES = {'T11k', 'T11a', 'T11r', 'T11b',
-                'T11c'}
+                'T11c', 'V1', 'V2'}
 
 
 def build_tasks(stage):

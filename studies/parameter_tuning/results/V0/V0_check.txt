@@ -1,0 +1,53 @@
+1. bitwise equal to stored run: True
+   R orthogonal, max error 6.7e-16
+2. median evaluations to 1e-10, n = 128
+   Sphere               5/5       17100  paper     10000  ratio 1.71  NOT OK
+   Ellipsoid            5/5     3278394  paper   2000000  ratio 1.64  NOT OK
+   Discus               0/5         nan  paper   1500000  ratio nan  NOT OK
+   Bent-Cigar           5/5      394668  paper    330000  ratio 1.20  ok
+   Sum of Diff Powers   5/5      472230  paper    160000  ratio 2.95  NOT OK
+   Rosenbrock           4/5      446544  paper    370000  ratio 1.21  ok
+3. turned / plain Ellipsoid: 0.978 (ok)
+V1: 42 tasks
+   Ellipsoid                   1250000 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=30000n
+   Turned Ellipsoid            1250000 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=30000n
+   Rosenbrock                  1250000 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=30000n
+   Rotated Ellipsoid           1250000 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=30000n
+   Ellipsoid                   1250000 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=30000n
+   Turned Ellipsoid            1250000 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=30000n
+   Rosenbrock                  1250000 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=30000n
+   Rotated Ellipsoid           1250000 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=30000n
+   Ellipsoid                   1250000 gens  LM-MA-ES | lam=24 | s0=0.3 | B=30000n
+   Turned Ellipsoid            1250000 gens  LM-MA-ES | lam=24 | s0=0.3 | B=30000n
+   Rosenbrock                  1250000 gens  LM-MA-ES | lam=24 | s0=0.3 | B=30000n
+   Rotated Ellipsoid           1250000 gens  LM-MA-ES | lam=24 | s0=0.3 | B=30000n
+   Sphere                       416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=10000n
+   Discus                       416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=10000n
+   Bent-Cigar                   416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=10000n
+   Sum of Diff Powers           416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=10000n
+   Turned Discus                416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=10000n
+   Turned Bent-Cigar            416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=10000n
+   Turned Sum of Diff Powers    416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=10000n
+   Sphere                       416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=10000n
+   Discus                       416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=10000n
+   Bent-Cigar                   416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=10000n
+   Sum of Diff Powers           416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=10000n
+   Turned Discus                416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=10000n
+   Turned Bent-Cigar            416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=10000n
+   Turned Sum of Diff Powers    416667 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=10000n
+   Sphere                       416667 gens  LM-MA-ES | lam=24 | s0=0.3 | B=10000n
+   Discus                       416667 gens  LM-MA-ES | lam=24 | s0=0.3 | B=10000n
+   Bent-Cigar                   416667 gens  LM-MA-ES | lam=24 | s0=0.3 | B=10000n
+   Sum of Diff Powers           416667 gens  LM-MA-ES | lam=24 | s0=0.3 | B=10000n
+   Turned Discus                416667 gens  LM-MA-ES | lam=24 | s0=0.3 | B=10000n
+   Turned Bent-Cigar            416667 gens  LM-MA-ES | lam=24 | s0=0.3 | B=10000n
+   Turned Sum of Diff Powers    416667 gens  LM-MA-ES | lam=24 | s0=0.3 | B=10000n
+   Rastrigin                     83334 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=2000n
+   Ackley                        83334 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=2000n
+   Griewank                      83334 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescale=20 | rule=A | rmax=20 | B=2000n
+   Rastrigin                     83334 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=2000n
+   Ackley                        83334 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=2000n
+   Griewank                      83334 gens  DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=1 D=0 | rmax=20 | B=2000n
+   Rastrigin                     83334 gens  LM-MA-ES | lam=24 | s0=0.3 | B=2000n
+   Ackley                        83334 gens  LM-MA-ES | lam=24 | s0=0.3 | B=2000n
+   Griewank                      83334 gens  LM-MA-ES | lam=24 | s0=0.3 | B=2000n
