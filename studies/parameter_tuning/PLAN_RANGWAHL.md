@@ -280,3 +280,7 @@ auch auf der Sphere bei 0,76–0,99, die Größe war schlecht gewählt.
   Koordinaten dort harmlos wäre.
 - Die Schattenmatrizen brauchen $O(n^2)$ Speicher und taugen nur zur Messung,
   nicht als Rangregel.
+- **Nachtrag:** $r_{H1+H2}$ (größere Schwelle und richtige Basis) taugt so
+  nicht als Regel. Von Rang 1 aus käme keine neue Richtung über die Schwelle;
+  hier war der Rang schon vom alten Code aufgebaut. Lösung und Prüfung in
+  `PLAN_RANGREGEL.md`, Abschnitte 2 und 3.
