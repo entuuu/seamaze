@@ -214,9 +214,17 @@ $C\leftarrow TCT$ mit diagonalem $T$ und der Dämpfung aus dd-CMA-ES
 > waren falsch eingestellt. Die Struktur lief mit Faktor 128, die Diagonale nur
 > mit 64 (alter Deckel in `space.py`). Die Abstürze und das schlechte Ergebnis
 > sagen deshalb nichts über den Faktor 128. Mit mitlaufender Diagonale lösten
-> bei $n=1000$ auch 256 und 512 alle Läufe (`PLAN_N1000.md`, Abschnitt 7). Bei
-> $n=300$ ist 128 nicht nachgeholt; „bester fester Faktor 64“ heißt dort nur:
-> bester von 16 und 64. E3 ist gegen diesen Wert erfüllt, gegen 128 ungeprüft.
+> bei $n=1000$ auch 256 und 512 alle Läufe (`PLAN_N1000.md`, Abschnitt 7).
+>
+> **Nachgeholt als T8r** (Faktor 128, $n=300$, gleiche Seeds, 20/20 gelöst)
+> `[numerical]`: **128 ist dort der beste feste Faktor, und Regel A verletzt E3
+> knapp**, $G(A/128)=1{,}153$ (95 %: 1,11–1,22; Grenze 1,15), ohne Rosenbrock
+> 1,070 (1,02–1,13). E1, E2 und E4 bleiben erfüllt. Nach der Tabelle in
+> Abschnitt 6 heißt das für $n=300$: „richtige Richtung, falsche Stärke“. Der
+> Rückstand kommt vom Ellipsoid (235k gegen 145k) und von Rosenbrock (1,73M
+> gegen 1,03M), wo der Rang ohne Obergrenze hochläuft und die Rate drückt (27,9
+> und 17,3 gegen 4,0 und 2,8). Auf dem Rotated Ellipsoid ist Regel A besser
+> (2,82M gegen 3,24M). 128 liegt am Rand des Rasters.
 
 ### T8a ($n=100$) und T8b ($n=30$), je 315 Läufe, kein Absturz (28.12.2026)
 
@@ -273,19 +281,19 @@ parallel) `[numerical]`:
 | Regel A | 0,778 | 0,826 | 5/5 | 27,9 | 786 s |
 | Regel B | 0,844 | 0,862 | 4/5 | 49,3 | 1608 s |
 | fest 16 ($W$) | 1 | 1 | 4/5 | 12,6 | 139 s |
-| fest 64 | **0,749** | **0,810** | 5/5 | 5,0 | 23 s |
-| fest 128 (**falsch eingestellt**, siehe Korrektur) | 2,43 | 2,38 | 3/5 | – | Absturz |
+| fest 64 | 0,749 | 0,810 | 5/5 | 5,0 | 23 s |
+| fest 128 (T8r, korrekt eingestellt) | **0,674** | **0,773** | 5/5 | 4,0 | 11 s |
 
-- **Kriterien in der geänderten Fassung (nur $n=300$): A erfüllt E1 bis
-  E4.** E1/E2 gegen $W$: 0,778 / 0,826 (nötig 1,15 bzw. 0,870). E3 gegen
+- **Kriterien in der geänderten Fassung (nur $n=300$): A erfüllt E1, E2 und
+  E4; E3 nur gegen 16 und 64, gegen 128 knapp nicht (Korrektur oben).** E1/E2 gegen $W$: 0,778 / 0,826 (nötig 1,15 bzw. 0,870). E3 gegen
   den besten festen Faktor 64: 1,039 / 1,021. E4 (Nebenbedingung gegen DLR
   Standard) ohne Verletzung. B erfüllt sie ebenfalls (0,844 / 0,862;
   1,127 / 1,064), überall etwas schwächer als A.
 - **Nach der ursprünglichen Fassung bleibt A verworfen** (E1 bei $n=30$).
 - **Kein fester Faktor passt überall:** Der beste getestete ist 16 bei
-  $n=30$, 32 bei $n=100$ und 64 bei $n=300$. A liegt bei $n=100$ und
-  $n=300$ ohne Einstellen innerhalb von 4 % davon.
-- **Hinfällig, siehe Korrektur oben:** Fest 128 bricht auf Ellipsoid und
+  $n=30$, 32 bei $n=100$ und 128 bei $n=300$. A liegt ohne Einstellen bei
+  $n=100$ innerhalb von 4 %, bei $n=300$ um 15 % dahinter.
+- **Hinfällig (falsche Einstellung, Korrektur oben):** Fest 128 bricht auf Ellipsoid und
   Rotated Ellipsoid in 6/6 Läufen mit `LinAlgError` ab. A erreicht bei
   Rang 1 sogar 155 und bleibt stabil. In L2 (automatisches Intervall,
   ohne Reskalierung) löste $f=128$ den Ellipsoid 3/3, dort lief die

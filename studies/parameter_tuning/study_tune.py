@@ -466,6 +466,19 @@ def stageT11r_configs():
             for f in T11_FACTORS if f > 64]
 
 
+def stageT8r_configs():
+    """Repeats f = 128 of T8c with uncapped diagonal rates; no rank cap, as
+    in T8c."""
+    return [t11_fixed('T8r', SMOOTH, 128, T3_N)]
+
+
+def stageT11b_configs():
+    """Rotated Ellipsoid: rule A and the best constant factor of T11a/r."""
+    funcs = ['Rotated Ellipsoid']
+    return [capped(t8_rule('T11b', funcs, 'A', T11_N)),
+            capped(t11_fixed('T11b', funcs, 512, T11_N))]
+
+
 def stageT11p_configs():
     ells = ['Ellipsoid', 'Rotated Ellipsoid']
     n = T11_N
@@ -545,12 +558,14 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T11p': (stageT11p_configs, [0], T11_N),
           'T11k': (stageT11k_configs, [0, 1, 2], T3_N),
           'T11a': (stageT11a_configs, [0, 1, 2], T11_N),
-          'T11r': (stageT11r_configs, [0, 1, 2], T11_N)}
+          'T11r': (stageT11r_configs, [0, 1, 2], T11_N),
+          'T8r': (stageT8r_configs, SEEDS_T8C, T3_N),
+          'T11b': (stageT11b_configs, [0, 1], T11_N)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0, 130, 140, 150, 160, 210, 230}
 # Stages with a trace for every seed (share of generations at the rank cap)
-TRACE_STAGES = {'T11k', 'T11a', 'T11r'}
+TRACE_STAGES = {'T11k', 'T11a', 'T11r', 'T11b'}
 
 
 def build_tasks(stage):

@@ -1,7 +1,8 @@
 # Plan: Überträgt sich die Ratenregel auf $n=1000$? (Stufe T11)
 
 Stand: 28.12.2026, **T11p, T11k und T11a gerechnet, Ergebnisse in
-Abschnitt 7**; T11b (Rotated Ellipsoid) offen. Branch `learning-rate-rule`.
+Abschnitt 7**; T11b (Rotated Ellipsoid) gerechnet,
+**kein Lauf gelöst** (Ende von Abschnitt 7). Branch `learning-rate-rule`.
 Schließt die Lernratenfrage aus `PLAN_RATENREGEL.md` ab. Regeln und
 Einstellungen wie in `PLAN.md`, Abschnitt 6.
 
@@ -29,7 +30,7 @@ Generationen), Update in jeder Generation, mit Reskalierung.
 | Konfiguration | Rolle |
 |---|---|
 | Regel A | zu prüfen |
-| Faktor 64 | bester getesteter Faktor bei $n=300$, unverändert übernommen |
+| Faktor 64 | bester getesteter Faktor bei $n=300$ (Stand vor T8r), unverändert übernommen |
 | Faktor 256, 512 | Kandidaten für den besten Faktor bei $n=1000$ |
 
 Faktor 16 (die Wahl $W$ aus $n=100$) entfällt: Er war schon bei $n=300$
@@ -64,6 +65,18 @@ Seeds 0, 1).
   dem Start.
 - **Rosenbrock fehlt:** hochgerechnet 0,85 Mio. Generationen je Lauf, und
   wegen des lokalen Minimums bräuchte es viele Seeds.
+
+**Festgelegt am 28.12.2026 vor T11b:** Bester fester Faktor ist 512. Berichtet
+wird der ERT je Konfiguration. Löst ein Lauf im Budget nicht, wird der
+erreichte Funktionswert verglichen, nur beschreibend. „Hält auch bei echter
+Struktur“ heißt: Regel A löst mindestens so viele Läufe wie Faktor 512, und
+ihr ERT ist höchstens 1,15-mal so hoch.
+
+**T8r (Nachholung):** Faktor 128 bei $n=300$ mit mitlaufender Diagonale, sonst
+genau wie in T8c (sechs Funktionen, dieselben Seeds, keine Obergrenze), 20
+Läufe. Geprüft wird E3 aus `PLAN_RATENREGEL.md` (Regel A höchstens 1,15-mal so
+teuer wie der beste feste Faktor, mit und ohne Rosenbrock), jetzt gegen den
+besten aus 16, 64 und 128.
 
 **Kappungstest:** bestanden, wenn alle 3 Läufe lösen und der ERT höchstens
 1,15-mal so hoch ist wie ohne Obergrenze (235k). Sonst berichte ich, bevor
@@ -129,7 +142,9 @@ Obergrenze sein, und mit Obergrenze 20 darf der Rang nie über 20 liegen.
 
 ## 7. Ergebnisse (28.12.2026)
 
-**Regel A überträgt sich auf $n=1000$: M1, M2 und M3 sind erfüllt.** Alle
+**Auf den vier Funktionen von T11a überträgt sich Regel A auf $n=1000$: M1, M2
+und M3 sind erfüllt. Auf dem Rotated Ellipsoid (T11b) scheitert sie, ebenso
+Faktor 512.** Alle
 Zahlen `[numerical]`; Tabelle `results/T11a/T11a_table.txt`, Grafik
 `results/T11a/T11a.png`.
 
@@ -167,7 +182,7 @@ ERT in Tausend Evaluierungen, alle Läufe gelöst (3/3):
   256 auf dem Ellipsoid. Regel A trifft beides, weil der Rang auf dem
   Ellipsoid höher ist (im Mittel 7 statt 1,5) und die Rate dort senkt.
 - **Faktor 64 ist bei $n=1000$ zu klein**, obwohl er bei $n=300$ der beste
-  getestete war.
+  unter den bis dahin richtig gerechneten war.
 - **Obergrenze:** Regel A erreicht auf dem Ellipsoid zwar Rang 20, bleibt aber
   im Median unter 1 % der Generationen dort. Risiko 2 ist nicht eingetreten.
 - **Zeit:** Ellipsoid 173 s je Lauf gegen 475 s bei Faktor 64.
@@ -185,3 +200,39 @@ ERT in Tausend Evaluierungen, alle Läufe gelöst (3/3):
 - Bei $n=30$ war Regel A schlechter als Faktor 16 (T8b). „Überträgt sich“ gilt
   für $n=100$ bis 1000.
 - Ohne Rangobergrenze ist Regel A bei $n=1000$ nicht geprüft.
+
+**T8r, Faktor 128 bei $n=300$ korrekt nachgeholt** (20/20 gelöst): 128 ist dort
+der beste feste Faktor. Regel A (ohne Obergrenze) liegt um 15,3 % dahinter
+(ohne Rosenbrock 7,0 %) und verfehlt die Grenze von 15 % knapp. Einzelheiten in
+`PLAN_RATENREGEL.md`, Abschnitt 9. Damit ist der Satz „bei $n=300$ gleichauf mit
+dem besten festen Faktor“ aus Abschnitt 1 überholt.
+
+### T11b, Rotated Ellipsoid bei $n=1000$: 0 von 4 gelöst
+
+Tabelle `results/T11b/T11b_table.txt`, Grafik `results/T11b/T11b.png`
+`[numerical]`:
+
+| | Seed | bester Wert | Evaluierungen | Ende |
+|---|---|---|---|---|
+| Regel A | 0 | 337 | 6,7 Mio. | Kondition zu groß |
+| Regel A | 1 | 1032 | 5,7 Mio. | singuläre Matrix |
+| Faktor 512 | 0 | 9043 | 2,5 Mio. | Kondition zu groß |
+| Faktor 512 | 1 | 14661 | 2,3 Mio. | Kondition zu groß |
+
+- **Die Bedingung „hält auch bei echter Struktur“ ist damit nicht belegt.**
+  Formal sind es 0 gegen 0 gelöste Läufe, ein ERT existiert nicht. Regel A
+  kommt weiter und entgleist später, löst aber nichts.
+- **Was passiert:** Die Varianzen in $\psi$ laufen auseinander, während der
+  Funktionswert stehen bleibt. $\psi_{\max}/\psi_{\min}$ steigt von $10^4$
+  (Faktor 512 nach 31–34 Tsd. Generationen, Regel A nach 121 Tsd.) auf
+  $10^{28}$ bis $10^{30}$ am Ende. Das Budget war nicht der Grund: Es war erst
+  zu 8–22 % verbraucht.
+- **Hinweis auf die Rate als Ursache** `[conjecture]`: Bei $n=300$ (alle
+  gelöst, Seed 0) wächst der größte Wert von $\psi_{\max}/\psi_{\min}$ mit dem
+  Faktor: 48 bei 16, 730 bei Regel A, 2600 bei 64, $2\cdot10^5$ bei 128
+  `[numerical]`. Bei $n=1000$ entgleist die schnellere Einstellung früher. Ob
+  ein kleiner Faktor bei $n=1000$ löst, ist nicht gerechnet.
+
+**Folge für die Entscheidung:** Die Einstufung aus T11a bleibt wie im Plan
+festgelegt, gilt aber nur für Funktionen ohne Korrelation zwischen den
+Koordinaten. Allgemein sicher ist Regel A bei $n=1000$ nicht.

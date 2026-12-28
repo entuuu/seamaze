@@ -1,0 +1,6 @@
+T11b: 4 tasks to run (0 already done), 5 workers
+[1/4     357s] DLR-tune | lam=24 | s0=0.3 | B=full | f1u=512 fmuu=512 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | re Rotated Ellipsoid  s=1 ok=0 f=1.47e+04 evals= 2326104 r=  3.7 k= 1.0 t= 295.7s MAX_COND_NUM_EXCEEDED
+[2/4     386s] DLR-tune | lam=24 | s0=0.3 | B=full | f1u=512 fmuu=512 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | re Rotated Ellipsoid  s=0 ok=0 f=9.04e+03 evals= 2499528 r=  3.9 k= 1.0 t= 325.0s MAX_COND_NUM_EXCEEDED
+[3/4     921s] DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescal Rotated Ellipsoid  s=1 ok=0 f=1.03e+03 evals= 5679888 r=  nan k= nan t= 875.7s EXCEPTION LinAlgError: Matrix is singular to machine precision.
+[4/4    1083s] DLR-tune | lam=24 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescal Rotated Ellipsoid  s=0 ok=0 f=3.37e+02 evals= 6697608 r=  5.8 k= 1.0 t=1022.0s MAX_COND_NUM_EXCEEDED
+done in 1084s

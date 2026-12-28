@@ -1,0 +1,16 @@
+T11b: Rotated Ellipsoid, n = 1000, Rang hoechstens 20; geloest 0 von 4
+
+Faktor 512  Seed 0: 104147 Gen., 2.50 Mio. Evaluierungen, f = 9043, mittlerer Rang 3.9, 5 min, MAX_COND_NUM_EXCEEDED
+            psi_max / psi_min ueber 1e+04 ab Gen. 33910 (f = 23832), 1e+06 ab Gen. 49380 (f = 13880), 1e+10 ab Gen. 72180 (f = 9399); Ende 2e+28
+Faktor 512  Seed 1: 96921 Gen., 2.33 Mio. Evaluierungen, f = 14661, mittlerer Rang 3.7, 5 min, MAX_COND_NUM_EXCEEDED
+            psi_max / psi_min ueber 1e+04 ab Gen. 31170 (f = 33909), 1e+06 ab Gen. 49820 (f = 19953), 1e+10 ab Gen. 60170 (f = 17322); Ende 2e+29
+Regel A     Seed 0: 279067 Gen., 6.70 Mio. Evaluierungen, f = 337, mittlerer Rang 5.8, 17 min, MAX_COND_NUM_EXCEEDED
+            psi_max / psi_min ueber 1e+04 ab Gen. 120810 (f = 2333), 1e+06 ab Gen. 182140 (f = 578), 1e+10 ab Gen. 223090 (f = 360); Ende 2e+30
+Regel A     Seed 1: 236662 Gen., 5.68 Mio. Evaluierungen, f = 1032, mittlerer Rang nan, 15 min, EXCEPTION LinAlgError: Matrix is singular to machine precision.
+
+Zum Vergleich n = 300, Seed 0 (geloest): groesstes psi_max / psi_min Regel A, n = 300: 7e+02, Faktor 128, n = 300: 2e+05
+
+Bester Wert nach gleich vielen Evaluierungen (Laeufe mit Trace)
+  0.58 Mio.: Faktor 512 Seed 0: 35670, Faktor 512 Seed 1: 43482, Regel A Seed 0: 38514
+  1.16 Mio.: Faktor 512 Seed 0: 14255, Faktor 512 Seed 1: 20627, Regel A Seed 0: 16170
+  2.33 Mio.: Faktor 512 Seed 0: 9051, Faktor 512 Seed 1: 14661, Regel A Seed 0: 4073

@@ -5,7 +5,8 @@ Usage: python analysis/analyze_T8.py [T8a] [T8b] [T8c]   (default: all)
 
 T8c (n = 300) takes DLR Standard and CMA-ES from stage F2 and CMA-ES f = 4
 from L2 / T3c (same seeds 0-2, no Rosenbrock), so q and E4 have no
-Rosenbrock there.
+Rosenbrock there. Its runs with f = 128 had the diagonal rates capped at 64
+(space.to_kwargs) and are replaced by stage T8r (same seeds, uncapped).
 
 G(X/Y) = geometric mean over the functions of ERT_X / ERT_Y, clipped to
 [0.1, 10] per function, with and without Rosenbrock; paired bootstrap over
@@ -33,8 +34,8 @@ STD, CMA, CMA4 = 'DLR Standard', 'CMA-ES', 'CMA-ES f=4'
 LIMIT = 1.15
 TITLES = {'T8b': '$n = 30$: Faktor 16 ist trotz kleinem $n$ nicht zu schnell',
           'T8a': '$n = 100$: Regel A gleichauf mit Faktor 32',
-          'T8c': '$n = 300$: Regel A gleichauf mit Faktor 64,\n'
-                 '128 scheitert auf beiden Ellipsoiden (x)'}
+          'T8c': '$n = 300$: Faktor 128 am besten,\n'
+                 'Regel A 15 % dahinter'}
 N_BOOT = 4000
 
 
@@ -52,7 +53,10 @@ def load(stage):
     d = pd.read_csv(NEW / stage / f'{stage}.csv')
     d['conf'] = d.label.map(name)
     if stage == 'T8c':
-        d = pd.concat([d, references()], ignore_index=True)
+        r = pd.read_csv(NEW / 'T8r' / 'T8r.csv')
+        assert len(r) == 20 and r.label.str.contains('fd=128').all()
+        d = pd.concat([d[d.conf != 'f=128'], r.assign(conf='f=128'),
+                       references()], ignore_index=True)
     return d
 
 
@@ -263,11 +267,11 @@ def plot(data):
         ax.axhline(1, color='0.7', lw=0.8, zorder=0)
         ax.set_xscale('log')
         ax.set_yscale('log')
-        ax.set_ylim(0.42, 3.2)
+        ax.set_ylim(0.3, 3.2)
         ticks = x + [max(x) * 2 ** 0.7, max(x) * 2 ** 1.2]
         ax.set_xticks(ticks, [f'{v:g}' for v in x] + ['A', 'B'])
-        ax.set_yticks([0.5, 0.7, 1, 1.4, 2],
-                      ['0,5', '0,7', '1', '1,4', '2'])
+        ax.set_yticks([0.35, 0.5, 0.7, 1, 1.4, 2],
+                      ['0,35', '0,5', '0,7', '1', '1,4', '2'])
         ax.minorticks_off()
         ax.set_xlabel('fester Faktor auf $c_1$, $c_\\mu$; '
                       'rechts Regel A und B')
