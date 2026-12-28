@@ -50,7 +50,7 @@ Seeds 0, 1).
 
 | Stufe | Inhalt | Läufe | Dauer |
 |---|---|---|---|
-| **T11p** Pilot | Zeit je Generation: je 2000 Generationen; Regel A und Faktor 64 auf beiden Ellipsoiden, dazu fester Rang 20 auf dem Ellipsoid (teuerster Fall unter der Obergrenze) | 5 | wenige min |
+| **T11p** Pilot | Zeit je Generation: je 2000 Generationen; Regel A und Faktor 64 auf beiden Ellipsoiden, dazu Rang 20 festgehalten, aber mit laufender Rangwahl auf dem Ellipsoid (teuerster Fall unter der Obergrenze) | 5 | wenige min |
 | **T11k** Kappungstest | $n=300$, Ellipsoid, Regel A mit Obergrenze 20, Seeds 0–2, gegen die vorhandenen Läufe ohne Obergrenze | 3 | wenige min |
 | **T11a** Hauptstufe | Sphere, Bent-Cigar, Discus, Ellipsoid; 4 Konfigurationen; Seeds 0–2 | 48 | 10–30 min `[conjecture]`, nach dem Piloten neu berechnet |
 | **T11b** nur nach Rückfrage | Rotated Ellipsoid; Regel A und bester fester Faktor aus T11a; Seeds 0, 1 | 4 | vermutlich 1–3 h `[conjecture]` |

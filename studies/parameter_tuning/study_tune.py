@@ -431,6 +431,55 @@ def stageT8c_configs():
             + [t8_fixed('T8c', SMOOTH, f, T3_N) for f in (16, 64, 128)])
 
 
+# %% T11 (PLAN_N1000.md): rate rule A against constant factors at n = 1000,
+# all with the rank cap T11_RMAX
+
+T11_N, T11_RMAX, T11_PILOT_ITER = 1000, 20, 2000
+T11_FACTORS = (64, 256, 512)
+T11_FUNCS = ['Sphere', 'Bent-Cigar', 'Discus', 'Ellipsoid']
+
+
+def capped(cfg, rmax=T11_RMAX):
+    """Same configuration with low_rank_max_dimension = rmax."""
+    g, lab, kw, s0, fs = cfg
+    new = f'{lab} | rmax={rmax}'
+    POINTS[new] = POINTS[lab]
+    return (g, new, {**kw, 'low_rank_max_dimension': rmax}, s0, fs)
+
+
+def stageT11p_configs():
+    ells = ['Ellipsoid', 'Rotated Ellipsoid']
+    n = T11_N
+    # Most expensive case the cap allows: rank held at the cap (start there,
+    # no way down). A fixed rank would skip the rank selection and its 32
+    # eigendecompositions, so the rank stays adaptive.
+    g, lab, kw, s0, fs = capped(rescaled(tune(
+        'T11p', {**t2_point(**{**T2B_WINNER, 'f_u': 64.0}),
+                 'pdown': 10 ** 6},
+        ['Ellipsoid'], budget_factor=None, lam=default_pop(n))))
+    held = (g, f'{lab} | r0={T11_RMAX}',
+            {**kw, 'low_rank_init_dimension': T11_RMAX}, s0, fs)
+    POINTS[held[1]] = POINTS[lab]
+    out = []
+    for g, lab, kw, s0, fs in (capped(t8_rule('T11p', ells, 'A', n)),
+                               capped(t8_fixed('T11p', ells, 64, n)), held):
+        new = f'{lab} | it={T11_PILOT_ITER}'
+        POINTS[new] = POINTS[lab]
+        out.append(timed((g, new, {**kw, 'maximum_iterations':
+                                   T11_PILOT_ITER}, s0, fs)))
+    return out
+
+
+def stageT11k_configs():
+    return [capped(t8_rule('T11k', ['Ellipsoid'], 'A', T3_N))]
+
+
+def stageT11a_configs():
+    return ([capped(t8_rule('T11a', T11_FUNCS, 'A', T11_N))]
+            + [capped(t8_fixed('T11a', T11_FUNCS, f, T11_N))
+               for f in T11_FACTORS])
+
+
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
 SEEDS_T1 = {f: [100, 101] for f in SMOOTH}
 SEEDS_T1['Rosenbrock'] = [100, 101, 102, 103]
@@ -473,10 +522,15 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T8p': (stageT8p_configs, [230], T3_N),
           'T8a': (stageT8a_configs, SEEDS_T8, NDIM),
           'T8b': (stageT8b_configs, SEEDS_T8, T8_N_SMALL),
-          'T8c': (stageT8c_configs, SEEDS_T8C, T3_N)}
+          'T8c': (stageT8c_configs, SEEDS_T8C, T3_N),
+          'T11p': (stageT11p_configs, [0], T11_N),
+          'T11k': (stageT11k_configs, [0, 1, 2], T3_N),
+          'T11a': (stageT11a_configs, [0, 1, 2], T11_N)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0, 130, 140, 150, 160, 210, 230}
+# Stages with a trace for every seed (share of generations at the rank cap)
+TRACE_STAGES = {'T11k', 'T11a'}
 
 
 def build_tasks(stage):

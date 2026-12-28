@@ -4,6 +4,7 @@ Usage (from studies/parameter_tuning):
     python run_tune.py <stage> [workers]   e.g. T0p, T0h; default 4 workers
     python run_tune.py idcheck             variant == library and L variants
     python run_tune.py ratecheck           checks of the rate rule (T8)
+    python run_tune.py capcheck            checks of the rank cap (T11)
 
 Results: csv_data/results/<stage>/<stage>.csv, traces in
 csv_data/results/traces/<stage>/; console output to results/logs/<stage>.log
@@ -25,8 +26,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from time import perf_counter
 
-from study_tune import (POINTS, TRACE_SEEDS, build_tasks, run_single,
-                        task_key, tune)
+from study_tune import (POINTS, TRACE_SEEDS, TRACE_STAGES, build_tasks,
+                        run_single, task_key, tune)
 
 import space
 from study import TRACE_COLS, cma, dlr   # parameter study (path: study_tune)
@@ -110,7 +111,9 @@ def run_task(task):
     prog = _Progress()
     t0 = perf_counter()
     try:
-        row = run_single(task, trace=task[6] in TRACE_SEEDS, callback=prog)
+        row = run_single(task, trace=(task[6] in TRACE_SEEDS
+                                      or task[0] in TRACE_STAGES),
+                         callback=prog)
     except Exception as exc:                  # solver crash, e.g. LinAlgError
         row = _crash_row(task, prog, exc, perf_counter() - t0)
         if 'maximum_iterations' in task[2]:
@@ -391,10 +394,39 @@ def rate_check():
     return ok
 
 
+def cap_check():
+    """PLAN_N1000.md, section 6: a cap at n changes nothing, a cap at 20
+    holds and the rates of rule A still follow the rank."""
+    from study_tune import capped, t8_rule
+    ok = True
+    for fname, n, seed in (('Ellipsoid', 100, 230),
+                           ('Rotated Ellipsoid', 30, 230)):
+        base = t8_rule('check', [], 'A', n)
+        rows = []
+        for cfg in (base, capped(base, n), capped(base, 20)):
+            chk = _RateCheck('A', n)
+            rows.append(run_single(('check', cfg[1], cfg[2], cfg[3], fname,
+                                    n, seed), trace=False, callback=chk))
+            rows[-1]['bad'] = chk.bad
+        a, b, c = rows
+        good = (all(a[k] == b[k] for k in KEYS) and c['max_rank'] <= 20
+                and not any(r['bad'] for r in rows))
+        ok &= good
+        print(f'{"OK " if good else "BAD"} {fname}, n={n}: no cap / cap n / '
+              f'cap 20: iterations {a["iterations"]} / {b["iterations"]} / '
+              f'{c["iterations"]}, max. rank {a["max_rank"]} / '
+              f'{b["max_rank"]} / {c["max_rank"]}, wrong rates '
+              f'{a["bad"]} / {b["bad"]} / {c["bad"]}', flush=True)
+    print('CAPCHECK OK' if ok else 'CAPCHECK FAILED')
+    return ok
+
+
 if __name__ == '__main__':
     stage = sys.argv[1] if len(sys.argv) > 1 else 'T0p'
     if stage == 'idcheck':
         sys.exit(0 if id_check() else 1)
     if stage == 'ratecheck':
         sys.exit(0 if rate_check() else 1)
+    if stage == 'capcheck':
+        sys.exit(0 if cap_check() else 1)
     run_stage(stage, int(sys.argv[2]) if len(sys.argv) > 2 else 4)

@@ -1,0 +1,3 @@
+OK  Ellipsoid, n=100: no cap / cap n / cap 20: iterations 3319 / 3319 / 3452, max. rank 73 / 73 / 20, wrong rates 0 / 0 / 0
+OK  Rotated Ellipsoid, n=30: no cap / cap n / cap 20: iterations 2476 / 2476 / 2476, max. rank 4 / 4 / 4, wrong rates 0 / 0 / 0
+CAPCHECK OK

@@ -1,0 +1,5 @@
+T11k: 3 tasks to run (0 already done), 5 workers
+[1/3     105s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescal Ellipsoid          s=1 ok=1 f=9.99e-09 evals=  198471 r=  8.3 k= 1.0 t=  31.4s FITNESS_BELOW_THRESH
+[2/3     109s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescal Ellipsoid          s=2 ok=1 f=9.90e-09 evals=  195321 r=  8.5 k= 1.0 t=  35.3s FITNESS_BELOW_THRESH
+[3/3     131s] DLR-tune | lam=21 | s0=0.3 | B=full | f1u=1 fmuu=1 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | rescal Ellipsoid          s=0 ok=1 f=9.95e-09 evals=  237909 r= 12.5 k= 1.0 t=  63.0s FITNESS_BELOW_THRESH
+done in 133s
