@@ -1,0 +1,125 @@
+# Plan: Überträgt sich die Ratenregel auf $n=1000$? (Stufe T11)
+
+Stand: 28.12.2026, **noch nichts gerechnet**. Branch `learning-rate-rule`.
+Schließt die Lernratenfrage aus `PLAN_RATENREGEL.md` ab. Regeln und
+Einstellungen wie in `PLAN.md`, Abschnitt 6.
+
+## 1. Frage
+
+Regel A berechnet die Raten $c_1$, $c_\mu$ aus $n$ und dem Rang $r$ (dd-CMA-ES,
+Gl. (36), (37), mit $m=nr-r(r-1)/2$). Bei $n=300$ war sie 22 % besser als der
+feste Faktor 16 und gleichauf mit Faktor 64 `[numerical]` (T8c, Ratenregeln
+gegen feste Faktoren). Der beste feste Faktor wächst aber mit $n$.
+
+**Trifft Regel A bei $n=1000$ ohne Nachstellen den besten festen Faktor?**
+Dann muss man ihn nicht für jedes $n$ neu suchen, und das wäre ihr Nutzen.
+
+Faktor, den Regel A bei $n=1000$ wählt `[numerical]`:
+
+| Rang | 1 | 2 | 3 | 5 | 10 | 20 |
+|---|---|---|---|---|---|---|
+| Faktor auf $c_1$ | 701 | 468 | 352 | 235 | 129 | 68 |
+
+## 2. Einstellungen
+
+$n=1000$, $\lambda=24$, Ziel $10^{-8}$, Budget $3\cdot10^4n$ (1,25 Mio.
+Generationen), Update in jeder Generation, mit Reskalierung.
+
+| Konfiguration | Rolle |
+|---|---|
+| Regel A | zu prüfen |
+| Faktor 64 | bester getesteter Faktor bei $n=300$, unverändert übernommen |
+| Faktor 256, 512 | Kandidaten für den besten Faktor bei $n=1000$ |
+
+Faktor 16 (die Wahl $W$ aus $n=100$) entfällt: Er war schon bei $n=300$
+klar schlechter.
+
+**Rangobergrenze 20 für alle Konfigurationen** (`low_rank_max_dimension`,
+vorhandenes Argument). Grund: Unter Regel A lief der Rang auf dem Ellipsoid
+bei $n=300$ bis 222, ein Lauf dauerte 38 min (T8c). Mit festem Faktor 64 lag er
+bei $n=300$ auf keiner Funktion über 14, die Grenze greift also
+voraussichtlich nur bei Regel A. Ihr
+Faktor bleibt dadurch $\ge68$.
+
+**Kein CMA-ES:** Ein Lauf auf der Sphere dauerte 36 min (F3, Skalierung über
+$n$), die anderen Funktionen dauern Stunden bis Tage. Verglichen wird unter
+den DLR-Varianten. DLR Standard liegt aus F3 vor (Sphere, Bent-Cigar, Discus;
+Seeds 0, 1).
+
+## 3. Stufen
+
+| Stufe | Inhalt | Läufe | Dauer |
+|---|---|---|---|
+| **T11p** Pilot | Zeit je Generation: je 2000 Generationen; Regel A und Faktor 64 auf beiden Ellipsoiden, dazu fester Rang 20 auf dem Ellipsoid (teuerster Fall unter der Obergrenze) | 5 | wenige min |
+| **T11k** Kappungstest | $n=300$, Ellipsoid, Regel A mit Obergrenze 20, Seeds 0–2, gegen die vorhandenen Läufe ohne Obergrenze | 3 | wenige min |
+| **T11a** Hauptstufe | Sphere, Bent-Cigar, Discus, Ellipsoid; 4 Konfigurationen; Seeds 0–2 | 48 | 10–30 min `[conjecture]`, nach dem Piloten neu berechnet |
+| **T11b** nur nach Rückfrage | Rotated Ellipsoid; Regel A und bester fester Faktor aus T11a; Seeds 0, 1 | 4 | vermutlich 1–3 h `[conjecture]` |
+
+- **Woher die Dauer kommt:** Generationen mit dem Wachstum von $n=100$ auf
+  $n=300$ (T8, Regel A) hochgerechnet: Sphere 4k, Discus 5k, Bent-Cigar 10k,
+  Ellipsoid 39k, Rotated Ellipsoid 1,2 Mio. Angenommen sind 3–8 ms je
+  Generation; F3 maß 2,5–2,9 ms bei Rang 1–2.
+- **Zeitregel:** Ergibt der Pilot für T11a mehr als 1 h, melde ich mich vor
+  dem Start.
+- **Rosenbrock fehlt:** hochgerechnet 0,85 Mio. Generationen je Lauf, und
+  wegen des lokalen Minimums bräuchte es viele Seeds.
+
+**Kappungstest:** bestanden, wenn alle 3 Läufe lösen und der ERT höchstens
+1,15-mal so hoch ist wie ohne Obergrenze (235k). Sonst berichte ich, bevor
+T11a startet.
+
+## 4. Auswertung (vorab festgelegt)
+
+ERT = Evaluierungen aller Läufe / Zahl der Erfolge. $G$ = geometrisches Mittel
+der ERT-Verhältnisse über **Discus und Ellipsoid**. Sphere und Bent-Cigar
+hängen kaum von der Rate ab (bei $n=300$ höchstens 4 % Unterschied zwischen
+Regel A, Faktor 16 und 64 `[numerical]`) und würden $G$ nur verwässern; sie
+zählen als Nebenbedingung. $f^\ast$ ist der feste Faktor mit dem kleinsten ERT
+im geometrischen Mittel über Discus und Ellipsoid unter denen, die alle Läufe
+lösen.
+
+| | Bedingung |
+|---|---|
+| **M1** zuverlässig | Regel A löst alle 12 Läufe, kein Absturz |
+| **M2** besser als der alte Faktor | $G(A/64)\le1/1{,}15$ |
+| **M3** nah am besten Faktor | $G(A/f^\ast)\le1{,}15$; Sphere und Bent-Cigar je $\le1{,}15$ |
+
+| Ergebnis | Folgerung |
+|---|---|
+| M1, M2, M3 | Regel A überträgt sich; sie ersetzt das Suchen eines Faktors |
+| M1, M3, nicht M2 | Regel gut, aber Faktor 64 reicht auch bei $n=1000$; kein Nutzen belegt |
+| M1, M2, nicht M3 | richtige Richtung, falsche Stärke; berichten, nicht nachstellen |
+| M1, weder M2 noch M3 | Regel A überträgt sich nicht |
+| nicht M1 | Regel A für große $n$ verworfen |
+
+**Damit endet die Lernratenfrage**, egal wie es ausgeht. Regel und
+Obergrenze werden nach den Läufen nicht angepasst. T11b ist eine Ergänzung und
+ändert die Entscheidung nicht, zeigt aber, ob sie auf einer Funktion mit
+echter Struktur hält.
+
+**Berichtet wird außerdem:** Rang, Anteil der Generationen an der Obergrenze,
+mittlerer Faktor von Regel A, Zeit je Lauf.
+
+## 5. Risiken
+
+1. **Absturz:** Faktor 128 brach bei $n=300$ auf beiden Ellipsoiden mit einer
+   singulären Matrix ab ($c=c_1+c_\mu=0{,}016$). Bei $n=1000$ liegt Regel A mit
+   höchstens $0{,}009$ darunter, Faktor 512 bei $0{,}007$. Ob $c$ allein den
+   Absturz bestimmt, ist offen `[conjecture]`.
+2. **Obergrenze prägt das Ergebnis:** Hängt Regel A lange bei Rang 20, misst
+   T11a eher „Faktor 68“ als die Regel. Liegt der Anteil auf dem Ellipsoid über
+   50 %, steht das als Einschränkung im Ergebnis.
+3. **Bester Faktor am Rand:** Ist $f^\ast=512$, kann ein größerer noch besser
+   sein. M3 gilt dann nur gegen die getesteten Faktoren.
+
+**Grenzen:** 3 Seeds. Entscheidend sind zwei Funktionen ohne Korrelation
+zwischen den Koordinaten, dort lernt vor allem die Diagonale. Für Funktionen
+mit echter Struktur sagt erst T11b etwas, mit nur 2 Seeds.
+
+## 6. Code und Ausgaben
+
+Keine neue Variante. Stufen `T11p`, `T11k`, `T11a`, `T11b` in `study_tune.py`
+mit Label-Zusatz `| rmax=20`; `analysis/analyze_T11.py`; Daten in
+`csv_data/results/T11*/`, Tabellen und Grafiken in `results/T11*/`. Vor dem
+Start: ein Lauf mit Obergrenze $n$ muss bitweise gleich dem Lauf ohne
+Obergrenze sein, und mit Obergrenze 20 darf der Rang nie über 20 liegen.

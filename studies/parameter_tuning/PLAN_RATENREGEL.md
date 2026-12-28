@@ -133,6 +133,7 @@ Warten auf Okay.
   bei $n = 30$ eingetreten (Abschnitt 9).
 - $n = 1000$ wird nicht gerechnet (Entscheidung 28.12.2026): Die Kosten auf
   dem Ellipsoid sind dort nicht abschätzbar, ein Lauf kann Stunden dauern.
+  Nachtrag: Mit einer Rangobergrenze ist das jetzt geplant (`PLAN_N1000.md`).
 
 ## 6. Auswertung und Entscheidung (vorab festgelegt)
 
