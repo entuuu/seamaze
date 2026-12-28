@@ -1,0 +1,14 @@
+pilot: 12 runs, 5 workers
+[1/12     85s] n=100 f=1      Rotated Ellipsoid  s=238 ok=0 it=2000 r=1.3 err=1.3e-15 agree=0.95 t=26s 
+[2/12     86s] n=100 f=16     Rotated Ellipsoid  s=238 ok=0 it=2000 r=2.3 err=2.9e-15 agree=0.95 t=26s 
+[3/12     88s] n=100 f=64     Rotated Ellipsoid  s=238 ok=0 it=2000 r=2.1 err=3.8e-15 agree=1.00 t=27s 
+[4/12     90s] n=100 f=1      Ellipsoid          s=238 ok=0 it=2000 r=2.1 err=1.4e-15 agree=1.00 t=5s 
+[5/12     94s] n=100 f=16     Ellipsoid          s=238 ok=0 it=2000 r=4.2 err=4.0e-15 agree=0.98 t=6s 
+[6/12     96s] n=100 f=64     Ellipsoid          s=238 ok=0 it=2000 r=2.7 err=3.7e-15 agree=0.99 t=6s 
+[7/12     99s] n=300 f=16     Rotated Ellipsoid  s=238 ok=0 it=2000 r=1.6 err=2.4e-15 agree=1.00 t=38s 
+[8/12     99s] n=300 f=64     Rotated Ellipsoid  s=238 ok=0 it=2000 r=1.9 err=1.8e-15 agree=1.00 t=39s 
+[9/12    110s] n=300 f=16     Ellipsoid          s=238 ok=0 it=2000 r=2.3 err=2.7e-15 agree=1.00 t=17s 
+[10/12    112s] n=300 f=64     Ellipsoid          s=238 ok=0 it=2000 r=3.0 err=3.9e-15 agree=0.99 t=16s 
+[11/12    123s] n=300 Regel A  Rotated Ellipsoid  s=238 ok=0 it=2000 r=2.4 err=1.7e-15 agree=0.98 t=38s 
+[12/12    133s] n=300 Regel A  Ellipsoid          s=238 ok=0 it=2000 r=2.8 err=3.4e-15 agree=1.00 t=34s 
+done in 135s

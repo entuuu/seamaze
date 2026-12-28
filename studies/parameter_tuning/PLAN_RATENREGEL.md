@@ -325,6 +325,8 @@ Grafik `results/T8/T8_rank.png`. Nur ein Lauf je Konfiguration.
   Die Rangwahl entfernt die Diagonale in der Basis des Niedrigrangteils
   statt in den Koordinaten und misst dadurch auch Varianzunterschiede.
   Beide Erklärungen prüft `PLAN_RANGWAHL.md`.
+  Außerdem gilt $1/\sqrt{2c}$ nur für den Rang-$\mu$-Teil; mit dem Pfad-Term
+  $c_1p_cp_c^\top$ ist das angesammelte Rauschen 2,4- bis 3,9-mal größer.
 - **Folge für $n\ge1000$** `[conjecture]`: Die Raten der Bibliothek fallen
   etwa wie $1/n^2$, das Verhältnis wächst also wie $n$. Die Rangwahl wird
   mit $n$ schlechter, auch ohne Ratenregel.

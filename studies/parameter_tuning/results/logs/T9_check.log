@@ -1,0 +1,22 @@
+OK  Ellipsoid, n=100, f=16: run unchanged, 2692 iterations, max. rank 10
+OK      core and psi reproduced, max. error 4.4e-15
+OK      same sign of the rank pressure in 0.98 of 127 generations
+OK  Rotated Ellipsoid, n=100, f=16: run unchanged, 3000 iterations, max. rank 5
+OK      core and psi reproduced, max. error 3.6e-15
+OK      same sign of the rank pressure in 0.96 of 135 generations
+OK  Ellipsoid, n=100, Regel A: run unchanged, 3371 iterations, max. rank 74
+OK      core and psi reproduced, max. error 6.3e-15
+OK      same sign of the rank pressure in 0.98 of 144 generations
+OK  Rotated Ellipsoid, n=100, f=1: run unchanged, 3000 iterations, max. rank 3
+OK      core and psi reproduced, max. error 1.4e-15
+OK      same sign of the rank pressure in 0.99 of 135 generations
+OK  Sphere, n=100, f=64: run unchanged, 655 iterations, max. rank 2
+OK      core and psi reproduced, max. error 1.3e-15
+OK      same sign of the rank pressure in 0.97 of 32 generations
+OK  Ellipsoid, n=300, f=64: run unchanged, 3000 iterations, max. rank 6
+OK      core and psi reproduced, max. error 4.3e-15
+OK      same sign of the rank pressure in 0.99 of 135 generations
+OK  shadow noise n=100, f=16: 9.551e-02, independent simulation 9.919e-02
+OK  shadow noise n=100, f=64: 1.692e-01, independent simulation 1.725e-01
+OK  shadow noise n=300, f=64: 9.407e-02, independent simulation 9.270e-02
+CHECK OK
