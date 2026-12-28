@@ -1,0 +1,182 @@
+# Plan: DLR-CMA-ES gegen LM-MA-ES bei $n=1000$ (Stufen V0–V2)
+
+Stand: 28.12.2026, vor dem ersten Lauf noch einmal geprüft und korrigiert
+(Abschnitt 7). Abschließender Vergleich, keine
+weitere Verbesserung am Algorithmus.
+
+## 1. Frage
+
+**Wo steht DLR-CMA-ES bei $n=1000$ gegen LM-MA-ES, über eine breite Auswahl von
+Funktionen?** LM-MA-ES (Loshchilov, Glasmachers, Beyer) ist für großes $n$
+gebaut und liegt in der Bibliothek; in den bisherigen Studien kommt es nicht
+vor. Nebenfrage: Was bringt Regel A gegenüber DLR Standard auf Funktionen, die
+beim Einstellen nicht dabei waren?
+
+Keine einzelne Funktion entscheidet (Regeln in Abschnitt 4).
+
+## 2. Verfahren
+
+| Kürzel | Verfahren |
+|---|---|
+| **A** | DLR mit Regel A (Raten aus $n$ und Rang), Update in jeder Generation, Quantil 0,95, Reskalierung; wie in T11a (Hauptstufe bei $n=1000$) |
+| **S** | DLR Standard: Bibliothek mit adaptivem Rang und automatischem Intervall, ohne Reskalierung; gerechnet über `dlr_variant_tune` mit Standardwerten (bitweise gleich, `idcheck`) |
+| **L** | LM-MA-ES: Bibliothek mit Standardwerten (24 Speichervektoren) |
+
+- **Rangobergrenze 20 für A und S.** Ohne sie lief der Rang auf dem Ellipsoid
+  bei $n=300$ bis 222. L hat mit 24 Vektoren einen ähnlich großen Speicher.
+- **Gemeinsam:** $\lambda=24$, Startpunkt zufällig im Suchbereich und je Seed
+  gleich, $\sigma_0=0{,}3\times$ Breite, Ziel $10^{-8}$, kein Gradient, Abbruch bei
+  Stillstand aus.
+- **CMA-ES fehlt:** 343 ms je Generation (28 ms mit seltenem Update) `[numerical]`
+  (F1, Zeit je Iteration). Ein Lauf mit 30 Mio. Evaluierungen dauerte rund
+  120 h bzw. 10 h. Vorhanden ist nur die Sphere (F3: 115 Tsd. Evaluierungen, 36 min).
+
+## 3. Funktionen (vorab festgelegt)
+
+| Gruppe | Funktionen |
+|---|---|
+| **G1** achsenparallel | Sphere, Ellipsoid, Discus, Bent-Cigar, Sum of Different Powers |
+| **G2** dieselben gedreht | Ellipsoid, Discus, Bent-Cigar, Sum of Different Powers, je $f(Rx)$ |
+| **G3** abhängige Koordinaten | Rosenbrock, Doppelsumme (heißt in seamaze `RotatedEllipsoid`) |
+| **G4** multimodal | Rastrigin, Ackley, Griewank |
+
+**Budget** nach dem Bedarf von LM-MA-ES im Paper, damit L nicht kurz vor dem Ziel
+abgeschnitten wird. Abgelesen aus arXiv:1705.06693, Abbildung 3, $n=1024$, Ziel
+$10^{-10}$ `[paper]`, auf etwa 10 % genau:
+
+| Funktion | Bedarf von L im Paper | Budget |
+|---|---|---|
+| Ellipsoid (auch gedreht) | 16 Mio. | $3\cdot10^4n$ = 30 Mio. |
+| Rosenbrock | 14 Mio. | 30 Mio. |
+| Doppelsumme | nicht im Paper | 30 Mio. |
+| Discus | 5 Mio. | $10^4n$ = 10 Mio. |
+| Bent-Cigar, Sum of Different Powers | je 2 Mio. | 10 Mio. |
+| Sphere | 0,08 Mio. | 10 Mio. |
+| Rastrigin, Ackley, Griewank | nicht im Paper | $2\cdot10^3n$ = 2 Mio. |
+
+- **Warum G2:** Die meisten Funktionen der Bibliothek sind achsenparallel. Das
+  begünstigt DLR, weil $\psi$ genau diese Struktur abbildet. LM-MA-ES hängt nicht
+  von der Drehung ab `[paper]` (arXiv:1705.06693, Abschnitt 3). Ohne G2 wäre der
+  Vergleich unfair.
+- **Drehung $R$:** zufällige Vorzeichen, zufällige Reihenfolge, dann eine
+  orthonormale Kosinustransformation (`scipy.fft.dct`). $R$ ist orthogonal
+  (Fehler $7\cdot10^{-16}$) und kostet nur 0,65 ms je Generation. $R$ ist für alle
+  Verfahren und Seeds gleich.
+- **G4** hat ein kleineres Budget, weil Rastrigin bisher früh stehen blieb und
+  dort nur der erreichte Wert zählt.
+- **Nicht dabei:** Schwefel und Styblinski-Tang (Ziel $10^{-8}$ passt nicht, bei
+  Schwefel stören die weggelassenen Schranken), Linear Slope (ohne Schranken
+  unbeschränkt), Rotated Rastrigin (nur blockweise gedreht).
+
+**Seeds 10, 11, 12** (bei $n=1000$ noch nicht benutzt).
+
+## 4. Auswertung (vor dem Rechnen festgelegt)
+
+**Je Funktion**, A gegen L und A gegen S (je 3 Seeds):
+
+1. Beide lösen mindestens einen Lauf: Es gewinnt der ERT (Evaluierungen aller
+   Läufe durch Zahl der gelösten), wenn er mindestens um Faktor 1,25 kleiner
+   ist, sonst unentschieden. Nicht gelöste Läufe erhöhen den ERT von selbst.
+2. Nur einer löst: Er gewinnt, wenn er mindestens 2 von 3 löst. Bei nur einem
+   gelösten Lauf unentschieden.
+3. Keiner löst: Es gewinnt, wessen Median des besten Werts mindestens um
+   Faktor 10 kleiner ist (G4: 1,25), sonst unentschieden.
+
+Abbrüche (Kondition, singuläre Matrix) gelten als nicht gelöst und werden
+einzeln aufgeführt.
+
+**Je Gruppe:** Es gewinnt, wer mehr Funktionen gewinnt; bei Gleichstand
+unentschieden.
+
+**Gesamt** (genauso für A gegen S):
+
+| Ergebnis | Aussage |
+|---|---|
+| A gewinnt mindestens 3 Gruppen | A ist bei $n=1000$ insgesamt vorzuziehen |
+| L gewinnt mindestens 3 Gruppen | L ist insgesamt vorzuziehen |
+| sonst | hängt vom Funktionstyp ab; es wird je Gruppe berichtet |
+
+- **Schwäche von DLR** heißt nur, wenn A auf mindestens 3 Funktionen aus
+  mindestens 2 Gruppen gegen L verliert und dort dasselbe Verhalten zeigt
+  (zum Beispiel Abbruch oder Stillstand). Nur das wäre Anlass für eine Änderung.
+- **Zusätzlich berichtet:** Rechenzeit, Verlauf von $f$ über den Evaluierungen,
+  Rang.
+
+**Grenzen:**
+- 3 Seeds zeigen nur große Unterschiede. Rosenbrock hängt stark vom Startpunkt
+  ab und bleibt deshalb unsicher.
+- Einstellungen von A (Quantil, Updates, Reskalierung) wurden bei $n=100$
+  auch an Funktionen aus G1 und G3 gewählt; L läuft ungetunt. Deshalb wird G2
+  zusammen mit Rastrigin und Griewank noch einmal getrennt berichtet.
+
+## 5. Laufzeit
+
+Gemessen bei $n=1000$, ein Prozess `[numerical]`:
+
+| | ms je Generation | 30 Mio. Evaluierungen (1,25 Mio. Generationen) |
+|---|---|---|
+| L | 3,4–3,9 | 71–81 min |
+| S (Rang klein) | 1,9–2,9 | 40–60 min |
+| A (Rang 1–4) | 3,2–3,6 | 67–75 min |
+| A (Rang dauerhaft 20) | 13 | 270 min |
+| Zuschlag für die Drehung | 0,65 | 14 min |
+
+Die Zeiten für A stammen aus T11p (Zeitpilot), die für S aus der neuen Messung
+und F1/F3, die für L aus der neuen Messung.
+
+| Stufe | Inhalt | Läufe | erwartet, 5 Prozesse | höchstens |
+|---|---|---|---|---|
+| **V0** | Prüfungen (Abschnitt 6) | 36 | 5–10 min | 30 min |
+| **V1** | alle 14 Funktionen, 3 Verfahren, Seed 10 | 42 | **3–4 h** | 10 h |
+| **V2** | Seeds 11, 12 | 84 | **6–8 h** | 19 h |
+
+- **Erwartet** `[conjecture]`: L braucht so viel wie im Paper, auf der Doppelsumme
+  das volle Budget. A löst G1 wie in T11a und den gedrehten Bent-Cigar, bricht auf
+  der Doppelsumme ab wie in T11b und braucht sonst das volle Budget. S braucht
+  das volle Budget auf beiden Ellipsoiden, G3, dem gedrehten Discus und der
+  gedrehten Sum of Different Powers.
+- **Höchstens:** alle Läufe mit vollem Budget und A dauerhaft bei Rang 20.
+- Nach V1 wird die Zeit für V2 aus den echten Läufen neu berechnet.
+
+## 6. Stufen und Prüfungen
+
+**V0, vor dem ersten großen Lauf:**
+1. `_Tracker` in `study.py` liest `_update_interval`, das LM-MA-ES nicht hat.
+   Nötig ist ein Ersatzwert 1. Danach prüfen, dass ein vorhandener DLR-Lauf
+   bitweise gleich bleibt.
+2. LM-MA-ES gegen das Paper: Speicher, $c_\sigma$, $c_{d,i}$, $c_{c,i}$ stimmen
+   überein `[code]`. Die Schrittweite nutzt $\|p_\sigma\|/\chi_n-1$ und eine
+   Dämpfung statt $\tfrac12(\|p_\sigma\|^2/n-1)$; nahe am Gleichgewicht ist das bei
+   $n=1000$ bis auf rund 5 % dasselbe. Test mit den Einstellungen des Papers
+   ($n=128$, Start in $[-5,5]^n$, $\sigma_0=3$, Ziel $10^{-10}$, Median aus 5 Seeds):
+
+   | | Sphere | Ellipsoid | Discus | Bent-Cigar | Sum of Diff. Powers | Rosenbrock |
+   |---|---|---|---|---|---|---|
+   | Paper, abgelesen (Tsd.) | 10 | 2000 | 1500 | 330 | 160 | 370 |
+
+   Bestanden, wenn alle Funktionen mindestens 3 von 5 Läufen lösen und der Median
+   höchstens um Faktor 1,5 vom Paper abweicht. Rosenbrock wird nur berichtet
+   (lokales Minimum).
+3. Drehung: L auf dem gedrehten Ellipsoid, sonst gleich. Der Median darf
+   höchstens um Faktor 1,25 vom ungedrehten abweichen.
+
+Scheitert 2 oder 3, wird nicht weitergerechnet, sondern berichtet.
+
+**V1:** Bericht und Zeitschätzung, **keine Wertung** (nur ein Seed), dann
+Rückfrage.
+**V2:** Auswertung nach Abschnitt 4, dann ist der Vergleich fertig.
+
+**Bewusst nicht enthalten:** neue Varianten, andere $\lambda$, Nachstellen
+einzelner Funktionen. Ein Vergleich mit CMA-ES wäre bei $n=300$ möglich (Läufe
+aus T8c vorhanden, es fehlte nur L), aber nur auf Nachfrage.
+
+## 7. Korrekturen vor dem Start (28.12.2026)
+
+- **Budget:** Vorher 10 Mio. für alle Funktionen in G1 bis G3. Damit wäre L auf
+  beiden Ellipsoiden und Rosenbrock vor dem Ziel abgebrochen worden, der
+  Vergleich also zugunsten von A verzerrt.
+- **Regel je Funktion:** Vorher gewann, wer mehr Läufe löst. Bei 3 Seeds hätte
+  ein einziger Lauf (3 gegen 2) entschieden, auch gegen den ERT.
+- **Prüfung von L:** Vorher nur „löst“. Jetzt gegen die Zahlen im Paper.
+- **Laufzeit:** L löst laut Paper vieles, dafür ist das Budget größer. Erwartet
+  sind zusammen 9–12 h statt 6–8 h.

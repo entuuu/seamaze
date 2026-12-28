@@ -1,0 +1,22 @@
+Rotated Ellipsoid, n = 100: eigenvalues of H 0.5 .. 8.19e+03, H^-1 tridiagonal: True
+  diagonal only                      cond(HC)= 2.61e+04  tr/(n*lmin)=      375  KL=     182  diag ratio=100
+  diag + rank 5 (current model)      cond(HC)= 2.12e+04  tr/(n*lmin)=      321  KL=     169  diag ratio=200
+  (diag + rank 5)^-1 (inverse)       cond(HC)=      188  tr/(n*lmin)=     13.4  KL=    48.9  diag ratio=5.75
+  diag + rank 20 (current model)     cond(HC)= 1.24e+04  tr/(n*lmin)=      228  KL=     131  diag ratio=122
+  (diag + rank 20)^-1 (inverse)      cond(HC)=     10.3  tr/(n*lmin)=     2.63  KL=    9.67  diag ratio=2.52
+  diag + rank 50 (current model)     cond(HC)= 2.87e+03  tr/(n*lmin)=     90.1  KL=    65.7  diag ratio=50.1
+  (diag + rank 50)^-1 (inverse)      cond(HC)=     2.19  tr/(n*lmin)=     1.43  KL=  0.0907  diag ratio=2
+Rotated Ellipsoid, n = 300: eigenvalues of H 0.5 .. 7.32e+04, H^-1 tridiagonal: True
+  diagonal only                      cond(HC)= 2.42e+05  tr/(n*lmin)= 1.16e+03  KL=     707  diag ratio=300
+  diag + rank 5 (current model)      cond(HC)= 2.27e+05  tr/(n*lmin)= 1.11e+03  KL=     692  diag ratio=578
+  (diag + rank 5)^-1 (inverse)       cond(HC)= 2.17e+03  tr/(n*lmin)=     50.8  KL=     283  diag ratio=16.3
+  diag + rank 20 (current model)     cond(HC)= 1.86e+05  tr/(n*lmin)=      965  KL=     645  diag ratio=390
+  (diag + rank 20)^-1 (inverse)      cond(HC)=      117  tr/(n*lmin)=     9.44  KL=     118  diag ratio=4.55
+Rosenbrock at the optimum, n = 100: eigenvalues of H 0.499 .. 1.8e+03, H^-1 tridiagonal: False
+  diagonal only                      cond(HC)=  1.6e+03  tr/(n*lmin)=      801  KL=    13.7  diag ratio=5.01
+  diag + rank 1 (current model)      cond(HC)=      8.9  tr/(n*lmin)=     4.95  KL=    10.8  diag ratio=1.51e+03
+  (diag + rank 1)^-1 (inverse)       cond(HC)=      342  tr/(n*lmin)=      171  KL=    12.8  diag ratio=24.9
+  diag + rank 5 (current model)      cond(HC)=     8.58  tr/(n*lmin)=     4.87  KL=    9.14  diag ratio=1.51e+03
+  (diag + rank 5)^-1 (inverse)       cond(HC)=     24.4  tr/(n*lmin)=     12.7  KL=      11  diag ratio=338
+  diag + rank 20 (current model)     cond(HC)=     5.02  tr/(n*lmin)=      3.3  KL=    4.06  diag ratio=1.08e+03
+  (diag + rank 20)^-1 (inverse)      cond(HC)=     9.87  tr/(n*lmin)=     5.43  KL=    7.98  diag ratio=812
