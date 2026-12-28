@@ -1,0 +1,4 @@
+OK  f=32, n=100, Discus: evals 15912 / rule path 15912 / t8_fixed 15912; generations with a wrong rate 0 / 0 / 0
+OK  f=128, n=100, Discus: evals 14892 / rule path 14892 / t8_fixed 15827; generations with a wrong rate 0 / 0 / 931
+OK  f=128, n=300, Discus: evals 44457 / rule path 44457 / t8_fixed 55041; generations with a wrong rate 0 / 0 / 2621
+FACTORCHECK OK

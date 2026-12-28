@@ -1,6 +1,7 @@
 # Plan: Überträgt sich die Ratenregel auf $n=1000$? (Stufe T11)
 
-Stand: 28.12.2026, **noch nichts gerechnet**. Branch `learning-rate-rule`.
+Stand: 28.12.2026, **T11p, T11k und T11a gerechnet, Ergebnisse in
+Abschnitt 7**; T11b (Rotated Ellipsoid) offen. Branch `learning-rate-rule`.
 Schließt die Lernratenfrage aus `PLAN_RATENREGEL.md` ab. Regeln und
 Einstellungen wie in `PLAN.md`, Abschnitt 6.
 
@@ -105,7 +106,9 @@ mittlerer Faktor von Regel A, Zeit je Lauf.
 1. **Absturz:** Faktor 128 brach bei $n=300$ auf beiden Ellipsoiden mit einer
    singulären Matrix ab ($c=c_1+c_\mu=0{,}016$). Bei $n=1000$ liegt Regel A mit
    höchstens $0{,}009$ darunter, Faktor 512 bei $0{,}007$. Ob $c$ allein den
-   Absturz bestimmt, ist offen `[conjecture]`.
+   Absturz bestimmt, ist offen `[conjecture]`. **Nachtrag:** Die Läufe mit
+   Faktor 128 waren falsch eingestellt (Abschnitt 7), der Vergleich ist
+   hinfällig.
 2. **Obergrenze prägt das Ergebnis:** Hängt Regel A lange bei Rang 20, misst
    T11a eher „Faktor 68“ als die Regel. Liegt der Anteil auf dem Ellipsoid über
    50 %, steht das als Einschränkung im Ergebnis.
@@ -123,3 +126,62 @@ mit Label-Zusatz `| rmax=20`; `analysis/analyze_T11.py`; Daten in
 `csv_data/results/T11*/`, Tabellen und Grafiken in `results/T11*/`. Vor dem
 Start: ein Lauf mit Obergrenze $n$ muss bitweise gleich dem Lauf ohne
 Obergrenze sein, und mit Obergrenze 20 darf der Rang nie über 20 liegen.
+
+## 7. Ergebnisse (28.12.2026)
+
+**Regel A überträgt sich auf $n=1000$: M1, M2 und M3 sind erfüllt.** Alle
+Zahlen `[numerical]`; Tabelle `results/T11a/T11a_table.txt`, Grafik
+`results/T11a/T11a.png`.
+
+**Vorstufen:** Kappungstest T11k (Obergrenze 20 bei $n=300$, Ellipsoid)
+bestanden: ERT 211k mit gegen 235k ohne Obergrenze; Seed 0 in 63 s statt
+2265 s. Pilot T11p: 3,2–3,6 ms je Generation bei kleinem Rang, 13 ms dauerhaft
+an der Obergrenze.
+
+**Fehler in T11a, behoben:** Bei den Faktoren 256 und 512 blieb die Rate der
+Diagonale bei 64 stehen. Der Deckel stammt aus dem Parameterraum von T1/T2
+(`F_DIAG_MAX` in `space.py`, `PLAN.md`, Abschnitt 3) und wurde hier übersehen.
+Aufgefallen ist es, weil Regel A auf dem Discus bei mittlerem Faktor 587 mit
+140k Evaluierungen löste, der feste Faktor 512 aber 334k brauchte. Die 24
+betroffenen Läufe sind als **T11r** mit mitlaufender Diagonale wiederholt
+(Label `fd=256`, `fd=512`; Prüfung `run_tune.py factorcheck`). Regel A und
+Faktor 64 sind nicht betroffen. Die falschen Läufe stehen in der Tabelle mit
+Stern und zählen nicht. Kriterien und Konfigurationen blieben wie geplant.
+
+ERT in Tausend Evaluierungen, alle Läufe gelöst (3/3):
+
+| | Regel A | Faktor 64 | Faktor 256 | Faktor 512 | mittlerer Faktor von A |
+|---|---|---|---|---|---|
+| Sphere | 112 | 113 | 112 | 112 | 662 |
+| Bent-Cigar | 265 | 260 | 257 | 270 | 531 |
+| Discus | **140** | 214 | 160 | 143 | 587 |
+| Ellipsoid | **685** | 1246 | 749 | 818 | 233 |
+
+| Bedingung | Wert | |
+|---|---|---|
+| M1, Regel A löst alles | 12/12, kein Absturz | erfüllt |
+| M2, $G(A/64)\le0{,}87$ | 0,60 (95 %: 0,58–0,62) | erfüllt |
+| M3, $G(A/f^\ast)\le1{,}15$, $f^\ast=512$ | 0,91 (0,88–0,94); Sphere 1,00, Bent-Cigar 0,98 | erfüllt |
+
+- **Der beste feste Faktor hängt von der Funktion ab:** 512 auf dem Discus,
+  256 auf dem Ellipsoid. Regel A trifft beides, weil der Rang auf dem
+  Ellipsoid höher ist (im Mittel 7 statt 1,5) und die Rate dort senkt.
+- **Faktor 64 ist bei $n=1000$ zu klein**, obwohl er bei $n=300$ der beste
+  getestete war.
+- **Obergrenze:** Regel A erreicht auf dem Ellipsoid zwar Rang 20, bleibt aber
+  im Median unter 1 % der Generationen dort. Risiko 2 ist nicht eingetreten.
+- **Zeit:** Ellipsoid 173 s je Lauf gegen 475 s bei Faktor 64.
+- **Gegen DLR Standard** (F3, 2 Seeds): Discus 140k statt 3699k, Bent-Cigar
+  265k statt 354k, Sphere gleich.
+- **Abstürze:** Mit mitlaufender Diagonale gibt es keine mehr. Bei $n=1000$
+  lagen sie an den ungleichen Raten von Struktur und Diagonale, nicht am großen
+  Faktor.
+
+**Grenzen:**
+- 3 Seeds, vier Funktionen; entscheidend sind zwei ohne Korrelation zwischen
+  den Koordinaten. Für echte Struktur fehlt T11b.
+- $f^\ast=512$ liegt am Rand des Rasters, ein größerer Faktor ist nicht
+  geprüft. 256 und 512 sind im Mittel fast gleich gut.
+- Bei $n=30$ war Regel A schlechter als Faktor 16 (T8b). „Überträgt sich“ gilt
+  für $n=100$ bis 1000.
+- Ohne Rangobergrenze ist Regel A bei $n=1000$ nicht geprüft.

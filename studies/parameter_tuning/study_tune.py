@@ -393,7 +393,10 @@ def ruled(cfg, rule):
 
 
 def t8_fixed(group, funcs, f, n):
-    """W with the constant factor f instead of 16."""
+    """W with the constant factor f instead of 16. Only for f <= 64: above,
+    space.to_kwargs caps the diagonal rates at F_DIAG_MAX = 64 (T8p, T8c
+    with f = 128 and T11a with f = 256, 512 ran like that). Use t11_fixed
+    for larger factors."""
     return rescaled(tune(group, t2_point(**{**T2B_WINNER, 'f_u': float(f)}),
                          funcs, budget_factor=None, lam=default_pop(n)))
 
@@ -445,6 +448,22 @@ def capped(cfg, rmax=T11_RMAX):
     new = f'{lab} | rmax={rmax}'
     POINTS[new] = POINTS[lab]
     return (g, new, {**kw, 'low_rank_max_dimension': rmax}, s0, fs)
+
+
+def t11_fixed(group, funcs, f, n):
+    """Constant factor f on all four rates, without the cap of the diagonal
+    rates in space.to_kwargs; own label (`fd`)."""
+    g, lab, kw, s0, fs = t8_fixed(group, funcs, f, n)
+    new = f'{lab} | fd={f:g}'
+    POINTS[new] = POINTS[lab]
+    return (g, new, {**kw, 'lr_one_d': float(f), 'lr_mu_d': float(f)}, s0,
+            fs)
+
+
+def stageT11r_configs():
+    """Repeats the factors above 64 of T11a with uncapped diagonal rates."""
+    return [capped(t11_fixed('T11r', T11_FUNCS, f, T11_N))
+            for f in T11_FACTORS if f > 64]
 
 
 def stageT11p_configs():
@@ -525,12 +544,13 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T8c': (stageT8c_configs, SEEDS_T8C, T3_N),
           'T11p': (stageT11p_configs, [0], T11_N),
           'T11k': (stageT11k_configs, [0, 1, 2], T3_N),
-          'T11a': (stageT11a_configs, [0, 1, 2], T11_N)}
+          'T11a': (stageT11a_configs, [0, 1, 2], T11_N),
+          'T11r': (stageT11r_configs, [0, 1, 2], T11_N)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0, 130, 140, 150, 160, 210, 230}
 # Stages with a trace for every seed (share of generations at the rank cap)
-TRACE_STAGES = {'T11k', 'T11a'}
+TRACE_STAGES = {'T11k', 'T11a', 'T11r'}
 
 
 def build_tasks(stage):

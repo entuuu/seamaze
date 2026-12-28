@@ -5,6 +5,7 @@ Usage (from studies/parameter_tuning):
     python run_tune.py idcheck             variant == library and L variants
     python run_tune.py ratecheck           checks of the rate rule (T8)
     python run_tune.py capcheck            checks of the rank cap (T11)
+    python run_tune.py factorcheck         constant factors above 64 (T11r)
 
 Results: csv_data/results/<stage>/<stage>.csv, traces in
 csv_data/results/traces/<stage>/; console output to results/logs/<stage>.log
@@ -421,12 +422,60 @@ def cap_check():
     return ok
 
 
+class _AllRates:
+    """Read-only callback: rates of the low-rank part, the diagonal and the
+    weights are all f times the library rates in every generation."""
+
+    def __init__(self, f, n):
+        # library rates: a new solver with all factors at 1 (the attributes
+        # _lr_*_base of a running solver already contain the factor)
+        lib = _fresh(None, n, 1)
+        self.one, self.mu = f * lib._lr_rank_one, f * lib._lr_rank_mu
+        self.bad = 0
+
+    def __call__(self, s):
+        from math import isclose
+        self.bad += not (
+            all(isclose(x, self.one, rel_tol=1e-14) for x in
+                (s._lr_rank_one, s._lr_rank_one_diag, s._lr_weights[0]))
+            and all(isclose(x, self.mu, rel_tol=1e-14) for x in
+                    (s._lr_rank_mu, s._lr_rank_mu_diag, s._lr_weights[1])))
+
+
+def factor_check():
+    """Constant factor above 64: every rate follows the factor (T11r), the
+    old configuration (t8_fixed) fails this, and the run equals the one
+    through the code path of the rate rules."""
+    from study_tune import ruled, t8_fixed, t11_fixed
+    ok = True
+    for f, n in ((32, 100), (128, 100), (128, 300)):
+        rows = []
+        new = t11_fixed('check', [], f, n)
+        for cfg in (new, ruled(new, 'const'), t8_fixed('check', [], f, n)):
+            chk = _AllRates(f, n)
+            task = ('check', cfg[1], cfg[2], cfg[3], 'Discus', n, 230)
+            rows.append(run_single(task, trace=False, callback=chk))
+            rows[-1]['bad'] = chk.bad
+        a, b, old = rows
+        good = (all(a[k] == b[k] for k in KEYS) and a['bad'] == b['bad'] == 0
+                and (old['bad'] > 0) == (f > 64))
+        ok &= good
+        print(f'{"OK " if good else "BAD"} f={f}, n={n}, Discus: evals '
+              f'{a["evals"]} / rule path {b["evals"]} / t8_fixed '
+              f'{old["evals"]}; generations with a wrong rate {a["bad"]} / '
+              f'{b["bad"]} / {old["bad"]}', flush=True)
+    print('FACTORCHECK OK' if ok else 'FACTORCHECK FAILED')
+    return ok
+
+
 if __name__ == '__main__':
     stage = sys.argv[1] if len(sys.argv) > 1 else 'T0p'
     if stage == 'idcheck':
         sys.exit(0 if id_check() else 1)
     if stage == 'ratecheck':
         sys.exit(0 if rate_check() else 1)
+    if stage == 'factorcheck':
+        sys.exit(0 if factor_check() else 1)
     if stage == 'capcheck':
         sys.exit(0 if cap_check() else 1)
     run_stage(stage, int(sys.argv[2]) if len(sys.argv) > 2 else 4)

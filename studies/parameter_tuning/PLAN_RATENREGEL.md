@@ -210,6 +210,14 @@ $C\leftarrow TCT$ mit diagonalem $T$ und der Dämpfung aus dd-CMA-ES
   endet bei beiden im lokalen Minimum 3,987 (227 s und 422 s).
 - T8c dauert danach eher 45–75 min `[conjecture]`.
 
+> **Korrektur 28.12.2026 (gilt für T8p und T8c):** Alle Läufe mit „fest 128“
+> waren falsch eingestellt. Die Struktur lief mit Faktor 128, die Diagonale nur
+> mit 64 (alter Deckel in `space.py`). Die Abstürze und das schlechte Ergebnis
+> sagen deshalb nichts über den Faktor 128. Mit mitlaufender Diagonale lösten
+> bei $n=1000$ auch 256 und 512 alle Läufe (`PLAN_N1000.md`, Abschnitt 7). Bei
+> $n=300$ ist 128 nicht nachgeholt; „bester fester Faktor 64“ heißt dort nur:
+> bester von 16 und 64. E3 ist gegen diesen Wert erfüllt, gegen 128 ungeprüft.
+
 ### T8a ($n=100$) und T8b ($n=30$), je 315 Läufe, kein Absturz (28.12.2026)
 
 Tabellen: `results/T8a/T8a_table.txt`, `results/T8b/T8b_table.txt`;
@@ -266,7 +274,7 @@ parallel) `[numerical]`:
 | Regel B | 0,844 | 0,862 | 4/5 | 49,3 | 1608 s |
 | fest 16 ($W$) | 1 | 1 | 4/5 | 12,6 | 139 s |
 | fest 64 | **0,749** | **0,810** | 5/5 | 5,0 | 23 s |
-| fest 128 | 2,43 | 2,38 | 3/5 | – | Absturz |
+| fest 128 (**falsch eingestellt**, siehe Korrektur) | 2,43 | 2,38 | 3/5 | – | Absturz |
 
 - **Kriterien in der geänderten Fassung (nur $n=300$): A erfüllt E1 bis
   E4.** E1/E2 gegen $W$: 0,778 / 0,826 (nötig 1,15 bzw. 0,870). E3 gegen
@@ -277,11 +285,11 @@ parallel) `[numerical]`:
 - **Kein fester Faktor passt überall:** Der beste getestete ist 16 bei
   $n=30$, 32 bei $n=100$ und 64 bei $n=300$. A liegt bei $n=100$ und
   $n=300$ ohne Einstellen innerhalb von 4 % davon.
-- **Zu schnell ist gefährlich:** Fest 128 bricht auf Ellipsoid und
+- **Hinfällig, siehe Korrektur oben:** Fest 128 bricht auf Ellipsoid und
   Rotated Ellipsoid in 6/6 Läufen mit `LinAlgError` ab. A erreicht bei
   Rang 1 sogar 155 und bleibt stabil. In L2 (automatisches Intervall,
-  ohne Reskalierung) löste $f=128$ den Ellipsoid 3/3; die Ursache des
-  Unterschieds ist offen.
+  ohne Reskalierung) löste $f=128$ den Ellipsoid 3/3, dort lief die
+  Diagonale mit.
 - **Schwäche: Rang und Rechenzeit.** Auf dem Ellipsoid und auf Rosenbrock
   schaukelt sich der Rang hoch (A: 27,9 und 17,3; fest 64: 5,0 und 8,8).
   A braucht dort 34- bzw. 3,5-mal so viel Rechenzeit wie fest 64. Die

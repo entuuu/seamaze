@@ -1,0 +1,42 @@
+T11a: Regel A gegen feste Faktoren, n = 1000, Rang hoechstens 20, 72 Laeufe; * = Diagonalrate bei 64 gedeckelt (T11a, zaehlt nicht)
+
+Funktion    Konf. geloest  ERT/1e3 A/Konf.  Rang  max  Grenze  Faktor  Zeit s ms/Gen.
+Sphere          A     3/3    112.2    1.00   1.2    2      0%     662      14     3.1
+Sphere         64     3/3    113.0    0.99   1.0    2      0%      64      13     2.8
+Sphere        256     3/3    111.9    1.00   1.1    2      0%     256      13     2.8
+Sphere        512     3/3    112.4    1.00   1.2    2      0%     512      14     2.9
+Sphere       256*     3/3    116.1    0.97   1.0    2      0%     256      14     2.8
+Sphere       512*     3/3    121.5    0.92   1.0    2      0%     512      14     2.8
+Bent-Cigar      A     3/3    265.1    1.00   1.8    4      0%     531      34     3.1
+Bent-Cigar     64     3/3    259.8    1.02   2.0    5      0%      64      35     3.2
+Bent-Cigar    256     3/3    257.3    1.03   1.8    4      0%     256      33     3.1
+Bent-Cigar    512     3/3    269.5    0.98   1.8    4      0%     512      36     3.2
+Bent-Cigar   256*     3/3    284.4    0.93   1.7    4      0%     256      37     3.2
+Bent-Cigar   512*     3/3    300.2    0.88   1.4    3      0%     512      38     3.1
+Discus          A     3/3    139.9    1.00   1.5    2      0%     587      17     3.0
+Discus         64     3/3    214.1    0.65   1.9    4      0%      64      28     3.2
+Discus        256     3/3    159.6    0.88   1.6    3      0%     256      20     3.1
+Discus        512     3/3    142.7    0.98   1.5    3      0%     512      17     2.8
+Discus       256*     3/3    285.5    0.49   1.5    3      0%     256      36     3.1
+Discus       512*     3/3    333.5    0.42   1.3    2      0%     512      40     2.9
+Ellipsoid       A     3/3    685.4    1.00   7.0   20      0%     233     173     6.3
+Ellipsoid      64     3/3   1246.2    0.55  11.2   20     19%      64     475     8.8
+Ellipsoid     256     3/3    749.0    0.92   6.8   20      1%     256     182     5.7
+Ellipsoid     512     3/3    818.1    0.84   5.8   20      0%     512     170     5.1
+Ellipsoid    256*     0/3      inf    0.00   nan  nan    nan%     nan      73     nan
+Ellipsoid    512*     0/3      inf    0.00   nan  nan    nan%     nan      49     nan
+
+nicht geloest: Ellipsoid, 256*, Seed 0: EXCEPTION LinAlgError: Matrix is singular to machine precision., f = 1.6e+04, 14366 Gen.
+nicht geloest: Ellipsoid, 256*, Seed 1: EXCEPTION LinAlgError: Matrix is singular to machine precision., f = 6.1e+02, 17588 Gen.
+nicht geloest: Ellipsoid, 256*, Seed 2: EXCEPTION LinAlgError: Matrix is singular to machine precision., f = 1.0e+04, 15342 Gen.
+nicht geloest: Ellipsoid, 512*, Seed 0: EXCEPTION LinAlgError: Matrix is singular to machine precision., f = 2.7e+03, 15273 Gen.
+nicht geloest: Ellipsoid, 512*, Seed 1: EXCEPTION LinAlgError: Matrix is singular to machine precision., f = 1.6e+03, 15950 Gen.
+nicht geloest: Ellipsoid, 512*, Seed 2: EXCEPTION LinAlgError: Matrix is singular to machine precision., f = 1.8e+04, 13265 Gen.
+
+f* = 512 (unter 64, 256, 512)
+M1 (A loest alles): True
+M2 G(A/64) = 0.60 [0.58, 0.62] <= 0.87: True
+M3 G(A/512) = 0.91 [0.88, 0.94] <= 1.15; Sphere 1.00, Bent-Cigar 0.98: True
+Entscheidung: Regel A uebertraegt sich
+
+Zur Einordnung, DLR Standard aus F3 (Seeds 0, 1), ERT/1e3: Bent-Cigar 354, Discus 3699, Sphere 115

@@ -128,6 +128,8 @@ $n=300$ (Faktor 64) und je 2 Seeds.
    Rang 3 78. Faktor 128 ist dort in T8c (Ratenregeln gegen feste Faktoren) auf
    beiden Ellipsoiden in allen Läufen gescheitert `[numerical]`. Deshalb läuft
    die Rangregel auch mit festem Faktor.
+   **Nachtrag:** Diese Läufe waren falsch eingestellt (`PLAN_N1000.md`,
+   Abschnitt 7), das Risiko ist damit nicht belegt.
 3. **Rückkopplung unter Regel A in beide Richtungen** `[conjecture]`: $\tau$
    sinkt mit dem Rang ($n=300$: 36,6 bei Rang 1, 22,9 bei Rang 5, 10,5 bei
    Rang 20 `[numerical]`). Kleiner Rang hebt also die Schwelle und hält den
