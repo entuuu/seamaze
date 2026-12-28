@@ -1,8 +1,9 @@
 # Plan: Überträgt sich die Ratenregel auf $n=1000$? (Stufe T11)
 
 Stand: 28.12.2026, **T11p, T11k und T11a gerechnet, Ergebnisse in
-Abschnitt 7**; T11b (Rotated Ellipsoid) gerechnet,
-**kein Lauf gelöst** (Ende von Abschnitt 7). Branch `learning-rate-rule`.
+Abschnitt 7**; T11b und T11c (Rotated Ellipsoid)
+gerechnet, **kein Lauf gelöst** (Ende von Abschnitt 7). **Die Lernratenfrage
+ist damit abgeschlossen**, Fazit am Ende. Branch `learning-rate-rule`.
 Schließt die Lernratenfrage aus `PLAN_RATENREGEL.md` ab. Regeln und
 Einstellungen wie in `PLAN.md`, Abschnitt 6.
 
@@ -236,3 +237,66 @@ Tabelle `results/T11b/T11b_table.txt`, Grafik `results/T11b/T11b.png`
 **Folge für die Entscheidung:** Die Einstufung aus T11a bleibt wie im Plan
 festgelegt, gilt aber nur für Funktionen ohne Korrelation zwischen den
 Koordinaten. Allgemein sicher ist Regel A bei $n=1000$ nicht.
+
+### T11c, letzter Test: Faktor 64 auf dem Rotated Ellipsoid
+
+Festgelegt am 28.12.2026 vor dem Start. Faktor 64, sonst wie T11b
+(Obergrenze 20, Seeds 0 und 1, volles Budget). Entgleist heißt
+$\psi_{\max}/\psi_{\min}>10^{10}$ oder Abbruch wegen Kondition oder singulärer
+Matrix.
+
+| Ergebnis (beide Seeds) | Folgerung |
+|---|---|
+| gelöst | Regel A und Faktor 512 sind hier zu schnell |
+| nicht gelöst, nicht entgleist | kleine Rate ist stabil, das Budget reicht nicht; Vergleich über den besten Wert |
+| entgleist | keine der getesteten Raten schafft die Funktion bei $n=1000$ |
+| Seeds uneinig | offen; so berichten |
+
+Danach kommt zur Lernrate nichts mehr dazu.
+
+**Ergebnis T11c** `[numerical]` (`analysis/analyze_T11c.py`,
+`results/T11c/T11c_table.txt`): 0 von 2 gelöst, beide Läufe nutzen das volle
+Budget von 30 Mio. Evaluierungen.
+
+| | Seed | bester Wert | Evaluierungen | größtes $\psi_{\max}$ | $\psi_{\max}/\psi_{\min}$ am Ende |
+|---|---|---|---|---|---|
+| Faktor 64 | 0 | $1{,}4\cdot10^{-6}$ | 30 Mio. (Budget) | 3,8 | $1{,}5\cdot10^{3}$ |
+| Faktor 64 | 1 | $3{,}1\cdot10^{-6}$ | 30 Mio. (Budget) | 80 | $1{,}0\cdot10^{4}$ |
+| Regel A | 0 | 337 | 6,7 Mio. (Abbruch) | $4\cdot10^{8}$ | $2\cdot10^{30}$ |
+| Faktor 512 | 0 | 9043 | 2,5 Mio. (Abbruch) | $6\cdot10^{8}$ | $2\cdot10^{28}$ |
+| Faktor 512 | 1 | 14661 | 2,3 Mio. (Abbruch) | $3\cdot10^{8}$ | $2\cdot10^{29}$ |
+
+Regel A, Seed 1 (1032 nach 5,7 Mio.) brach mit einer Ausnahme ab und hat
+keinen Verlauf. Faktor 64 stand mit Seed 1 dort bei 1017, also gleichauf; mit
+Seed 0 lag er nach 6,7 Mio. bei 220 gegen 337.
+
+- **Nach der festgelegten Regel: „entgleist“.** Beide Seeds überschreiten
+  zeitweise $\psi_{\max}/\psi_{\min}>10^{10}$ (Seed 0 um Generation 582–595
+  Tsd., Seed 1 um 928–961 Tsd.). Wörtlich hieße das: keine getestete Rate
+  schafft die Funktion bei $n=1000$. Im Budget stimmt das.
+- **Nachträgliche Einordnung (nicht vorab festgelegt):** Das Kriterium trennt
+  zwei verschiedene Vorgänge nicht. Bei Faktor 64 fällt nur $\psi_{\min}$
+  vorübergehend auf etwa $10^{-15}$; $\psi_{\max}$ bleibt klein, $f$ fällt
+  weiter, und das Verhältnis erholt sich. Bei Regel A und Faktor 512 wächst
+  auch $\psi_{\max}$ auf über $10^8$, $f$ bleibt stehen, und der Lauf bricht
+  ab. Inhaltlich passt daher die Zeile „kleine Rate ist stabil, das Budget
+  reicht nicht“ besser.
+- **Fehlendes Budget** `[conjecture]`: $f$ fällt zuletzt um 0,31
+  Zehnerpotenzen je 1 Mio. Evaluierungen. Hochgerechnet fehlen 7–8 Mio., also
+  rund ein Viertel mehr. Gerechnet ist das nicht.
+
+## 8. Fazit zur Lernrate
+
+- **Meist überträgt sich Regel A** ohne Nachstellen, verglichen mit dem besten
+  getesteten festen Faktor `[numerical]`: $n=100$ innerhalb von 4 %, $n=300$
+  15 % dahinter (beide mit Rosenbrock und Rotated Ellipsoid), $n=1000$ 9 %
+  besser (nur Discus und Ellipsoid, mit Rangobergrenze 20). Ausnahme: Bei
+  $n=30$ ist sie schlechter als Faktor 16.
+- **Beim Rotated Ellipsoid, $n=1000$, ist sie zu schnell.** Faktor 64 läuft
+  dort stabil, Regel A (Faktor 68 bis 701 je nach Rang) und Faktor 512
+  nicht `[numerical]`, 2 Seeds.
+- **Folge:** Eine Rate nur aus $n$ und Rang reicht nicht für alle Funktionen.
+  Auf Discus und Ellipsoid ist Faktor 64 bei $n=1000$ im Mittel rund 1,7-mal so
+  teuer wie Regel A, auf dem Rotated Ellipsoid ist er der einzige stabile.
+- **Offen:** warum die Varianzen bei hoher Rate auseinanderlaufen; wo zwischen
+  64 und Regel A die Grenze liegt; Verhalten ohne Rangobergrenze.

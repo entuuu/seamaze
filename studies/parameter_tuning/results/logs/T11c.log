@@ -1,0 +1,5 @@
+T11c: 2 tasks to run (0 already done), 5 workers
+[1/2    4728s] DLR-tune | lam=24 | s0=0.3 | B=full | f1u=64 fmuu=64 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rotated Ellipsoid  s=1 ok=0 f=3.11e-06 evals=30000000 r=  6.2 k= 1.0 t=4670.0s MAX_ITER_REACHED
+[2/2    4962s] DLR-tune | lam=24 | s0=0.3 | B=full | f1u=64 fmuu=64 g1=1 gmu=1 tol=0.01 q=0.95 bs=32 pu=5 pd=2 k=0 D=0 | resc Rotated Ellipsoid  s=0 ok=0 f=1.39e-06 evals=30000000 r=  6.7 k= 1.0 t=4903.9s MAX_ITER_REACHED
+done in 4962s
+finished 
