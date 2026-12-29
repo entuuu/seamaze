@@ -2,7 +2,8 @@
 
 Stand: 28.12.2026, vor dem ersten Lauf geprüft und korrigiert (Abschnitt 7).
 **V0 gerechnet, Prüfung 2 nicht bestanden** (Abschnitt 8); V1 mit der Regel aus
-Abschnitt 8 am 28.12.2026 freigegeben und gestartet. Abschließender Vergleich, keine
+Abschnitt 8 gerechnet (Abschnitt 9). **V2 am 29.12.2026 fertig, Vergleich
+abgeschlossen: Ergebnis in Abschnitt 10, DLR Standard gegen LM-MA-ES in Abschnitt 11.** Abschließender Vergleich, keine
 weitere Verbesserung am Algorithmus.
 
 ## 1. Frage
@@ -210,3 +211,121 @@ die Zahlen aus dem Paper als zweite Vergleichsspalte. „A gewinnt gegen L“ gi
 einer Funktion nur, wenn A auch gegen den Wert aus dem Paper um Faktor 1,25 vorn
 liegt, soweit es einen gibt. Die Werte im Paper gelten bis $10^{-10}$, unsere bis
 $10^{-8}$; das hilft A etwas und wird dazugeschrieben. Budget und Laufzeit bleiben: 3–4 h für V1.
+
+## 9. Zwischenbericht V1 (29.12.2026, Seed 10, keine Wertung)
+
+42/42 Läufe fertig, kein Programmfehler, 3,2 h `[numerical]`. Tabelle und Bilder:
+`results/V1/V_table.txt`, `V_evals.png`, `V_curves.png` (`analysis/analyze_V.py V1`).
+Evaluierungen bis $10^{-8}$; „–“: nicht gelöst, dahinter der beste Wert.
+
+| Funktion | A (DLR, Regel A) | S (DLR Standard) | L (LM-MA-ES) | L im Paper |
+|---|---|---|---|---|
+| Sphere | 113 Tsd. | 115 Tsd. | 86 Tsd. | 80 Tsd. |
+| Ellipsoid | 0,73 Mio. | – ($3\cdot10^{-5}$) | 18,8 Mio. | 16 Mio. |
+| Discus | 0,14 Mio. | 3,7 Mio. | – (0,33) | 5 Mio. |
+| Bent-Cigar | 0,26 Mio. | 0,35 Mio. | 1,8 Mio. | 2 Mio. |
+| Sum of Diff. Powers | 0,23 Mio. | 3,2 Mio. | 1,3 Mio. | 2 Mio. |
+| Ellipsoid, gedreht | – (43, Abbruch Kondition) | – (131) | 18,6 Mio. | 16 Mio. |
+| Discus, gedreht | – (0,13) | – (959) | – (0,34) | 5 Mio. |
+| Bent-Cigar, gedreht | 0,28 Mio. | 0,36 Mio. | 1,9 Mio. | 2 Mio. |
+| Sum of Diff. Powers, gedreht | 2,3 Mio. | 2,8 Mio. | 1,2 Mio. | 2 Mio. |
+| Rosenbrock | – (3,99, lokales Minimum) | – (514) | 7,5 Mio. | 14 Mio. |
+| Doppelsumme | – (500, Abbruch Kondition) | 28,9 Mio. | 24,0 Mio. | – |
+| Rastrigin | – (4610) | – (5609) | – (4093) | – |
+| Ackley | – (1,04) | – (1,08) | – (1,71) | – |
+| Griewank | 0,11 Mio. | 0,21 Mio. | 0,16 Mio. | – |
+
+- Auf dem gedrehten Discus sinken A und L beim Ende des Budgets noch steil: Dort
+  entscheidet das Budget, nicht das Verfahren. Das Budget bleibt trotzdem für V2
+  gleich und wird bei der Wertung dazugeschrieben.
+- **Zeit für V2:** doppelt so viele Läufe wie V1, also rund 6,5 h.
+
+**Klarstellungen zur Regel aus Abschnitt 8.** Festgelegt nach V1, aber bevor ein
+Lauf aus V2 fertig war:
+- Die Paper-Werte gelten auch für die gedrehten Funktionen, weil L nicht von der
+  Drehung abhängt.
+- Die Paper-Regel gilt auch, wenn nur A löst. Verglichen wird der ERT von A.
+- Löst A eine Funktion gar nicht, kann A dort nicht gewinnen, falls es einen
+  Paper-Wert gibt.
+
+## 10. Ergebnis (29.12.2026, V1 und V2, Seeds 10–12)
+
+**Wer vorn liegt, hängt vom Funktionstyp ab.** DLR mit Regel A (A) gewinnt gegen
+LM-MA-ES (L) eine Gruppe, L gewinnt zwei, eine ist unentschieden `[numerical]`.
+
+126/126 Läufe; einer endete mit einer singulären Matrix (A, Doppelsumme, Seed 11) und
+zählt als nicht gelöst. Ausgaben: `results/V/V_table.txt`, `V_evals.png`,
+`V_curves.png` (`analysis/analyze_V.py V1 V2`). ERT in Mio. Evaluierungen, dahinter
+gelöste Läufe, wenn nicht 3/3:
+
+| Funktion | A (DLR, Regel A) | S (DLR Standard) | L (LM-MA-ES) | A gegen L | A gegen S |
+|---|---|---|---|---|---|
+| Sphere | 0,113 | 0,115 | 0,085 | L | – |
+| Ellipsoid | 0,69 | 0/3 | 18,3 | **A** | **A** |
+| Discus | 0,14 | 3,69 | 0/3 | **A** | **A** |
+| Bent-Cigar | 0,27 | 0,35 | 1,82 | **A** | **A** |
+| Sum of Diff. Powers | 0,23 | 2,95 | 1,30 | **A** | **A** |
+| Ellipsoid, gedreht | 0/3 | 0/3 | 18,7 | L | – |
+| Discus, gedreht | 0/3 | 0/3 | 0/3 | – | **A** |
+| Bent-Cigar, gedreht | 0,28 | 0,36 | 1,83 | **A** | **A** |
+| Sum of Diff. Powers, gedreht | 2,49 | 3,47 | 1,27 | L | **A** |
+| Rosenbrock | 35,3 (1/3) | 86,6 (1/3) | 13,5 | L | **A** |
+| Doppelsumme | 0/3 | 28,3 | 24,0 | L | S |
+| Rastrigin | 0/3 | 0/3 | 0/3 | – | **A** |
+| Ackley | 0/3 | 0/3 | 0/3 | **A** | – |
+| Griewank | 1,10 (2/3) | 0,21 | 0,16 | L | S |
+
+| Gruppe | A gegen L | A gegen S |
+|---|---|---|
+| G1 achsenparallel | **A** (4:1) | **A** (4:0) |
+| G2 gedreht | **L** (1:2) | **A** (3:0) |
+| G3 abhängige Koordinaten | **L** (0:2) | – (1:1) |
+| G4 multimodal | – (1:1) | – (1:1) |
+| **Gesamt** | hängt vom Funktionstyp ab | hängt vom Funktionstyp ab |
+
+Auf den Funktionen, die beim Einstellen nicht benutzt wurden (G2, Rastrigin,
+Griewank): A gegen L 1:3 bei 2 Unentschieden, A gegen S 4:1 bei einem Unentschieden.
+
+- **Vorteil von A nur mit passenden Achsen oder kleinem Rang.** Achsenparallel ist A auf
+  Ellipsoid, Bent-Cigar und Sum of Different Powers um Faktor 5,7–26,6 sparsamer als L
+  (Sphere: L um 1,3 sparsamer; Discus: nur A löst). Gedreht bleibt das nur beim Bent-Cigar (6,7), der
+  mit Rang 1 bis 2 auskommt. Passend zur Diagonalen $\psi$, die an den Achsen hängt
+  `[conjecture]`.
+- **A bricht ab, wenn beides fehlt:** 3/3 auf dem gedrehten Ellipsoid und 3/3 auf der
+  Doppelsumme, bei mittlerem Rang 3–5. S löst die Doppelsumme 3/3; der Abbruch gehört dort also
+  zu Regel A mit Update in jeder Generation und Reskalierung, nicht zur Darstellung.
+- **Schwäche von DLR nach Abschnitt 4:** A verliert 6 Funktionen aus 4 Gruppen, aber
+  nicht mit demselben Verhalten: Abbruch auf 2 Funktionen, Festlaufen bei zu kleinem
+  $\sigma$ auf 2 (Rosenbrock 2/3, Griewank 1/3), nur langsamer auf 2 (Sphere, gedrehte
+  Sum of Different Powers). Das Kriterium (3 Funktionen, gleiches Verhalten) ist
+  nicht erfüllt.
+
+**Grenzen:**
+- Griewank hängt an einem einzigen Lauf (Seed 12, fest bei $f=0{,}0099$). Die beiden
+  anderen Läufe von A sind schneller als L. Auch mit A als Sieger stünde es 2:2
+  Gruppen, die Gesamtaussage bliebe.
+- Gedrehter Discus: Alle Verfahren sinken am Ende des Budgets noch; mehr Budget könnte
+  das Unentschieden ändern.
+- A und S unterscheiden sich in Raten, Intervall und Reskalierung. Der Vergleich A
+  gegen S misst alles zusammen.
+- 3 Seeds, nur $n=1000$, Rangobergrenze 20.
+
+## 11. Nachtrag: DLR Standard gegen LM-MA-ES (29.12.2026)
+
+**LM-MA-ES (L) ist bei $n=1000$ insgesamt vorzuziehen: L gewinnt alle vier Gruppen gegen
+DLR Standard (S)** `[numerical]`. Dieses Paar stand nicht im Plan und kam erst nach V2 dazu.
+Regeln aus den Abschnitten 4 und 8 unverändert, die Paper-Regel gilt entsprechend für S.
+
+| Gruppe | S : L | S gewinnt | L gewinnt |
+|---|---|---|---|
+| G1 achsenparallel | 2 : 3 | Bent-Cigar (5,2), Discus (nur S löst) | Ellipsoid (nur L löst), Sum of Diff. Powers (2,3), Sphere (1,35) |
+| G2 gedreht | 1 : 3 | Bent-Cigar (5,2) | Ellipsoid (nur L löst), Sum of Diff. Powers (2,7), Discus (keiner löst, L endet tiefer) |
+| G3 abhängige Koordinaten | 0 : 1 | – | Rosenbrock (6,4; S löst 1/3, L 3/3) |
+| G4 multimodal | 1 : 2 | Ackley (keiner löst, S endet tiefer) | Griewank (1,3), Rastrigin (keiner löst, L endet tiefer) |
+
+In Klammern: Faktor im ERT. Doppelsumme unentschieden (1,18 zugunsten von L).
+
+- **G1 ist knapp:** Die Sphere entscheidet (1,35 bei einer Grenze von 1,25). Auch ohne G1
+  hätte L drei Gruppen.
+- **Grenze:** S lief mit Rangobergrenze 20. Der Vergleich gilt nicht für die Bibliothek
+  ohne Obergrenze.

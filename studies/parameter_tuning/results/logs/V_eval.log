@@ -1,0 +1,103 @@
+Vergleich bei n = 1000, Stufen V1 V2, Seeds 10, 11, 12
+A = DLR mit Regel A, S = DLR Standard, L = LM-MA-ES
+
+Funktion                       V  geloest  ERT         Zeit/Loesung  Median f   Rang   nicht geloest wegen
+Sphere                         A  3/3      113.0k          0.2 min   9.88e-09   1.2   
+                               S  3/3      115.2k          0.2 min   9.93e-09   1.0   
+                               L  3/3      85.3k           0.2 min   9.97e-09     -   
+                               Paper        80.0k
+Ellipsoid                      A  3/3      688.6k          2.5 min   9.99e-09   7.8   
+                               S  0/3      -                 -       2.76e-05  16.7   3x Budget
+                               L  3/3      18.29 Mio.     48.3 min   1.00e-08     -   
+                               Paper        16.00 Mio.
+Discus                         A  3/3      141.1k          0.3 min   9.94e-09   1.5   
+                               S  3/3      3.69 Mio.       7.6 min   9.95e-09   1.3   
+                               L  0/3      -                 -       4.61e-01     -   3x Budget
+                               Paper        5.00 Mio.
+Bent-Cigar                     A  3/3      267.6k          0.6 min   9.93e-09   1.9   
+                               S  3/3      353.1k          0.7 min   9.97e-09   1.7   
+                               L  3/3      1.82 Mio.       5.4 min   9.99e-09     -   
+                               Paper        2.00 Mio.
+Sum of Diff Powers             A  3/3      229.2k          0.6 min   1.00e-08   2.2   
+                               S  3/3      2.95 Mio.       7.7 min   1.00e-08   2.2   
+                               L  3/3      1.30 Mio.       4.7 min   1.00e-08     -   
+                               Paper        2.00 Mio.
+Ellipsoid (gedreht)            A  0/3      -                 -       7.99e+01   2.8   3x Kondition
+                               S  0/3      -                 -       1.31e+02   3.8   3x Budget
+                               L  3/3      18.68 Mio.     66.7 min   1.00e-08     -   
+                               Paper        16.00 Mio.
+Discus (gedreht)               A  0/3      -                 -       1.85e-01  12.1   3x Budget
+                               S  0/3      -                 -       9.59e+02   2.1   3x Budget
+                               L  0/3      -                 -       6.54e-01     -   3x Budget
+                               Paper        5.00 Mio.
+Bent-Cigar (gedreht)           A  3/3      275.8k          0.8 min   9.81e-09   1.6   
+                               S  3/3      355.8k          1.0 min   9.94e-09   1.6   
+                               L  3/3      1.83 Mio.       6.6 min   1.00e-08     -   
+                               Paper        2.00 Mio.
+Sum of Diff Powers (gedreht)   A  3/3      2.49 Mio.       8.8 min   1.00e-08   2.8   
+                               S  3/3      3.47 Mio.      11.4 min   1.00e-08   2.6   
+                               L  3/3      1.27 Mio.       5.1 min   1.00e-08     -   
+                               Paper        2.00 Mio.
+Rosenbrock                     A  1/3      35.26 Mio.    308.8 min   3.99e+00  17.0   2x Sigma zu klein
+                               S  1/3      86.57 Mio.    199.5 min   5.14e+02   5.2   2x Budget
+                               L  3/3      13.50 Mio.     43.2 min   9.99e-09     -   
+                               Paper        14.00 Mio.
+Doppelsumme                    A  0/3      -                 -       1.01e+03   5.4   2x Kondition, 1x EXCEPTION LinAlgError: Matrix is singula
+                               S  3/3      28.29 Mio.     87.3 min   1.00e-08   9.7   
+                               L  3/3      24.03 Mio.     74.0 min   1.00e-08     -   
+Rastrigin                      A  0/3      -                 -       4.17e+03   3.9   2x Budget, 1x Sigma zu klein
+                               S  0/3      -                 -       5.61e+03   1.2   3x Budget
+                               L  0/3      -                 -       3.83e+03     -   3x Budget
+Ackley                         A  0/3      -                 -       1.05e+00   5.3   3x Budget
+                               S  0/3      -                 -       1.16e+00   1.2   3x Budget
+                               L  0/3      -                 -       1.78e+00     -   3x Budget
+Griewank                       A  2/3      1.10 Mio.       3.5 min   9.99e-09   2.7   1x Sigma zu klein
+                               S  3/3      212.7k          0.5 min   9.88e-09   1.1   
+                               L  3/3      162.0k          0.5 min   9.97e-09     -   
+
+== DLR, Regel A (A) gegen LM-MA-ES (L) ==
+G1 achsenparallel: A 4, L 1, unentschieden 0  => A
+    Sphere                         L   ERT L/A = 0.76
+    Ellipsoid                      A   ERT L/A = 26.56, Paper/A = 23.24
+    Discus                         A   nur A loest (3/3), Paper/A = 35.45
+    Bent-Cigar                     A   ERT L/A = 6.81, Paper/A = 7.47
+    Sum of Diff Powers             A   ERT L/A = 5.66, Paper/A = 8.72
+G2 gedreht: A 1, L 2, unentschieden 1  => L
+    Ellipsoid (gedreht)            L   nur L loest (3/3)
+    Discus (gedreht)               -   keiner loest, f L/A = 3.54
+    Bent-Cigar (gedreht)           A   ERT L/A = 6.65, Paper/A = 7.25
+    Sum of Diff Powers (gedreht)   L   ERT L/A = 0.51
+G3 abhaengige Koordinaten: A 0, L 2, unentschieden 0  => L
+    Rosenbrock                     L   ERT L/A = 0.38
+    Doppelsumme                    L   nur L loest (3/3)
+G4 multimodal: A 1, L 1, unentschieden 1  => -
+    Rastrigin                      -   keiner loest, f L/A = 0.919
+    Ackley                         A   keiner loest, f L/A = 1.69
+    Griewank                       L   ERT L/A = 0.15
+Gesamt: A 1 Gruppen, L 2 Gruppen  => haengt vom Funktionstyp ab
+Nicht beim Einstellen benutzt (G2, Rastrigin, Griewank): A 1, L 3, unentschieden 2
+A verliert 6 Funktionen aus 4 Gruppen
+
+== DLR, Regel A (A) gegen DLR Standard (S) ==
+G1 achsenparallel: A 4, S 0, unentschieden 1  => A
+    Sphere                         -   ERT S/A = 1.02
+    Ellipsoid                      A   nur A loest (3/3)
+    Discus                         A   ERT S/A = 26.15
+    Bent-Cigar                     A   ERT S/A = 1.32
+    Sum of Diff Powers             A   ERT S/A = 12.86
+G2 gedreht: A 3, S 0, unentschieden 1  => A
+    Ellipsoid (gedreht)            -   keiner loest, f S/A = 1.64
+    Discus (gedreht)               A   keiner loest, f S/A = 5.2e+03
+    Bent-Cigar (gedreht)           A   ERT S/A = 1.29
+    Sum of Diff Powers (gedreht)   A   ERT S/A = 1.40
+G3 abhaengige Koordinaten: A 1, S 1, unentschieden 0  => -
+    Rosenbrock                     A   ERT S/A = 2.46
+    Doppelsumme                    S   nur S loest (3/3)
+G4 multimodal: A 1, S 1, unentschieden 1  => -
+    Rastrigin                      A   keiner loest, f S/A = 1.35
+    Ackley                         -   keiner loest, f S/A = 1.1
+    Griewank                       S   ERT S/A = 0.19
+Gesamt: A 2 Gruppen, S 0 Gruppen  => haengt vom Funktionstyp ab
+Nicht beim Einstellen benutzt (G2, Rastrigin, Griewank): A 4, S 1, unentschieden 1
+A verliert 2 Funktionen aus 2 Gruppen
+
