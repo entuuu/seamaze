@@ -592,6 +592,28 @@ def stageV2_configs():
     return _v_configs('V2')
 
 
+V3_TURNED = ['Turned Bent-Cigar', 'Turned Discus', 'Turned Ellipsoid']
+
+
+def stageV3_configs():
+    """CMA-ES, DLR Standard and LM-MA-ES at n = 300
+    (PLAN_DREIERVERGLEICH.md). CMA-ES and DLR on the other functions come
+    from F2; same labels."""
+    lam = default_pop(T3_N)
+    return [lmma('V3', ['Sphere', 'Bent-Cigar', 'Discus', 'Ellipsoid',
+                        'Rotated Ellipsoid'] + V3_TURNED, T3_N),
+            study.dlr('V3', V3_TURNED, lam=lam, n=T3_N),
+            study.cma('V3', V3_TURNED, lam=lam)]
+
+
+def stageV4_configs():
+    """The same three algorithms on Rosenbrock, seeds of T8c."""
+    lam = default_pop(T3_N)
+    return [lmma('V4', ['Rosenbrock'], T3_N),
+            study.dlr('V4', ['Rosenbrock'], lam=lam, n=T3_N),
+            study.cma('V4', ['Rosenbrock'], lam=lam)]
+
+
 V0_N = 128
 
 # Seeds per function: tuning seeds from 100, Rosenbrock twice as many
@@ -646,13 +668,15 @@ STAGES = {'T0p': (stageT0p_configs, [100], NDIM),
           'T11c': (stageT11c_configs, [0, 1], T11_N),
           'V0': (stageV0_configs, [10, 11, 12, 13, 14], V0_N),
           'V1': (stageV1_configs, [10], T11_N),
-          'V2': (stageV2_configs, [11, 12], T11_N)}
+          'V2': (stageV2_configs, [11, 12], T11_N),
+          'V3': (stageV3_configs, [0, 1, 2], T3_N),
+          'V4': (stageV4_configs, SEEDS_T8C, T3_N)}
 
 # Seeds with a trace (every 10 iterations)
 TRACE_SEEDS = {100, 0, 130, 140, 150, 160, 210, 230}
 # Stages with a trace for every seed (share of generations at the rank cap)
 TRACE_STAGES = {'T11k', 'T11a', 'T11r', 'T11b',
-                'T11c', 'V1', 'V2'}
+                'T11c', 'V1', 'V2', 'V3', 'V4'}
 
 
 def build_tasks(stage):

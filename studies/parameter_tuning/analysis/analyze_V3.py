@@ -200,8 +200,8 @@ def main():
              'aus F2)', 'C = CMA-ES, S = DLR Standard, L = LM-MA-ES', '']
     lines += table(st) + verdicts(st) + rotation(st)
     counts = df.groupby(['function', 'method']).size()
-    missing = [(f, m) for f in PLAIN + TURNED for m in 'CSL'
-               if counts.get((f, m), 0) != 3]
+    missing = [(f, m) for f in ORDER for m in 'CSL'
+               if counts.get((f, m), 0) != (5 if f == 'Rosenbrock' else 3)]
     if missing:
         lines.append(f'UNVOLLSTAENDIG, vorlaeufig: {missing}')
     text = '\n'.join(lines)

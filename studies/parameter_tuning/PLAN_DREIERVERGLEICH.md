@@ -1,7 +1,7 @@
 # Plan: CMA-ES, DLR Standard und LM-MA-ES bei $n=300$ (Stufen V3, V4)
 
-Stand: 29.12.2026, **V3 und V4 vom Nutzer freigegeben, Prüfungen bestanden**
-(Abschnitt 5). V2 (Vergleich bei $n=1000$, Seeds 11 und 12) ist fertig. Ergänzt `PLAN_VERGLEICH.md`.
+Stand: 29.12.2026, **V3 fertig (Abschnitt 9), V4 (Rosenbrock) bis auf einen Lauf
+fertig (Abschnitt 10)**. V2 (Vergleich bei $n=1000$, Seeds 11 und 12) ist fertig. Ergänzt `PLAN_VERGLEICH.md`.
 
 ## 1. Frage
 
@@ -135,3 +135,55 @@ Keine neue Variante. In `study_tune.py` Stufen `V3`, `V4`: S und C über `study.
 `study.cma` (gleiche Labels wie F2), L über `lmma`; Verläufe für alle Seeds. Eigenes
 Skript `analysis/analyze_V3.py`, das F2 dazulädt. Daten in `csv_data/results/V3/`, `V4/`;
 Tabellen und Bilder in `results/V3/`. `study_tune.py` wird erst nach V2 geändert.
+
+## 9. Ergebnis V3 (29.12.2026)
+
+**Bei $n=300$ hält DLR Standard (S) nur mit, wenn die Achsen passen oder ein sehr kleiner
+Rang reicht. Der Ellipsoid und der Discus werden durch die Drehung für S unlösbar**
+`[numerical]`. 42/42 Läufe, kein Programmfehler, 77 min. Ausgaben: `results/V3/V3_table.txt`,
+`V3_cost.png`, `V3_curves.png` (`analysis/analyze_V3.py`). Läufe gelöst 3/3, wenn nicht anders
+angegeben. C = CMA-ES (Update in jeder Generation), L = LM-MA-ES.
+
+| Funktion | ERT C | ERT S | ERT L | Zeit C | Zeit S | Zeit L |
+|---|---|---|---|---|---|---|
+| Sphere | 34,5 Tsd. | 34,5 Tsd. | 29,3 Tsd. | 0,6 min | 0,04 min | 0,03 min |
+| Bent-Cigar | 107 Tsd. | 107 Tsd. | 666 Tsd. | 1,9 min | 0,1 min | 0,7 min |
+| Discus | 543 Tsd. | 541 Tsd. | 0/3 | 7,7 min | 0,6 min | – |
+| Ellipsoid | 2,28 Mio. | 3,70 Mio. | 6,35 Mio. | 32 min | 21 min | 6,5 min |
+| Doppelsumme | 0,52 Mio. | 2,87 Mio. | 2,11 Mio. | 9,2 min | 5,1 min | 2,3 min |
+| Bent-Cigar, gedreht | 107 Tsd. | 108 Tsd. | 679 Tsd. | 1,7 min | 0,2 min | 1,0 min |
+| Discus, gedreht | 540 Tsd. | 0/3 | 0/3 | 8,3 min | – | – |
+| Ellipsoid, gedreht | 2,30 Mio. | 0/3 | 6,20 Mio. | 35 min | – | 9,4 min |
+
+- **Evaluierungen:** S gegen C dreimal gleichauf ungedreht und einmal gedreht (Bent-Cigar),
+  sonst schlechter: 1,62 (Ellipsoid), 5,48 (Doppelsumme), zweimal ungelöst. S gegen L: S
+  besser auf Bent-Cigar (6,2, auch gedreht 6,3), Discus und Ellipsoid (1,7); L besser auf
+  der Doppelsumme (1,36) und dem gedrehten Ellipsoid.
+- **Rechenzeit:** Wo S löst, ist es 1,5- bis 16-mal schneller als C. L ist auf dem Ellipsoid
+  3,2-mal und auf der Doppelsumme 2,2-mal schneller als S. Auf dem Ellipsoid wächst der
+  Rang von S bis 70, und die Generation kostet bis 8,4 ms statt 1,3 ms bei L.
+- **Drehung:** C und L ändern sich um höchstens 2 %, soweit sie lösen. S löst Discus und Ellipsoid
+  ungedreht 3/3 und gedreht 0/3; der Rang bleibt gedreht bei höchstens 19 und 8. Passend zur
+  Diagonalen $\psi$, die an den Achsen hängt `[conjecture]`.
+- **Discus:** L und (gedreht) S fallen am Ende des Budgets noch. Dort entscheidet das Budget,
+  ob gelöst wird; C ist aber mindestens 16-mal sparsamer.
+- **Vorhersagen aus Abschnitt 6:** P1, P2 und P3 sind eingetroffen.
+
+## 10. Ergebnis V4 (29.12.2026, Rosenbrock, 14 von 15 Läufen)
+
+**Unvollständig:** Der Lauf von C mit Seed 213 ist abgebrochen, bevor er sein Ergebnis
+geschrieben hat. Um 18:36 rechnete er noch, nach rund 105 min. `run_tune.py V4 5` holt nur
+ihn nach (höchstens 2,5 h).
+
+| Verfahren | gelöst | ERT | Zeit je Lösung | Fehllauf |
+|---|---|---|---|---|
+| C | 4/4, einer fehlt | 3,43 Mio. (vorläufig) | 58 min (vorläufig) | – |
+| S | 4/5 | 9,05 Mio. | 14,6 min | Seed 211, $f=3{,}99$, Budget |
+| L | 4/5 | 2,78 Mio. | 3,5 min | Seed 210, $f=3{,}99$, $\sigma$ zu klein |
+
+- **S braucht 3,3-mal so viele Evaluierungen wie L** `[numerical]`. Kein Urteil nach
+  Abschnitt 6, Rosenbrock wird nur berichtet.
+- **C:** Der fehlende Lauf hebt den ERT auf rund 4,0 bis 5,7 Mio. (Schätzung aus seiner
+  Rechenzeit und dem Budget) `[conjecture]`. C bliebe damit sparsamer als S und wäre
+  teurer als L.
+- Beide Fehlläufe enden im bekannten lokalen Minimum.

@@ -1,0 +1,58 @@
+Dreiervergleich bei n = 300 (Stufen V3, V4; C und S ungedreht aus F2)
+C = CMA-ES, S = DLR Standard, L = LM-MA-ES
+
+Funktion                 V  geloest  ERT         Zeit/Loesung  Median f   Rang   nicht geloest wegen
+Sphere                   C  3/3      34.5k           0.6 min   9.82e-09     -   
+                         S  3/3      34.5k           0.0 min   9.91e-09   1.0   
+                         L  3/3      29.3k           0.0 min   9.74e-09     -   
+Bent-Cigar               C  3/3      107.3k          1.9 min   9.84e-09     -   
+                         S  3/3      107.2k          0.1 min   9.81e-09   1.6   
+                         L  3/3      665.6k          0.7 min   9.99e-09     -   
+Discus                   C  3/3      543.1k          7.7 min   9.97e-09     -   
+                         S  3/3      540.5k          0.6 min   9.87e-09   1.6   
+                         L  0/3      -                 -       1.30e-03     -   3x Budget
+Ellipsoid                C  3/3      2.28 Mio.      32.0 min   9.99e-09     -   
+                         S  3/3      3.70 Mio.      21.1 min   9.99e-09  28.1   
+                         L  3/3      6.35 Mio.       6.5 min   1.00e-08     -   
+Doppelsumme              C  3/3      523.9k          9.2 min   9.94e-09     -   
+                         S  3/3      2.87 Mio.       5.1 min   9.98e-09   7.5   
+                         L  3/3      2.11 Mio.       2.3 min   9.99e-09     -   
+Bent-Cigar (gedreht)     C  3/3      107.4k          1.7 min   9.87e-09     -   
+                         S  3/3      107.9k          0.2 min   9.63e-09   1.5   
+                         L  3/3      678.8k          1.0 min   9.98e-09     -   
+Discus (gedreht)         C  3/3      539.6k          8.3 min   9.88e-09     -   
+                         S  0/3      -                 -       2.31e-01   8.1   3x Budget
+                         L  0/3      -                 -       9.08e-04     -   3x Budget
+Ellipsoid (gedreht)      C  3/3      2.30 Mio.      35.3 min   1.00e-08     -   
+                         S  0/3      -                 -       1.82e+01   4.0   3x Budget
+                         L  3/3      6.20 Mio.       9.4 min   1.00e-08     -   
+Rosenbrock               C  4/4      3.43 Mio.      57.6 min   9.91e-09     -   
+                         S  4/5      9.05 Mio.      14.6 min   9.96e-09   7.2   1x Budget
+                         L  4/5      2.78 Mio.       3.5 min   9.97e-09     -   1x Sigma zu klein
+
+Vergleich je Paar: besseres Verfahren (Verhaeltnis erstes / zweites); "=" gleichauf, "?" offen, "-" keiner loest
+                                  S gegen C                   S gegen L                   L gegen C          
+Funktion                  Evaluierungen          Zeit Evaluierungen          Zeit Evaluierungen          Zeit
+-- achsenparallel und Doppelsumme --
+Sphere                         = (1.00)      S (0.07)      = (1.18)      = (1.29)      = (0.85)      L (0.05)
+Bent-Cigar                     = (1.00)      S (0.06)      S (0.16)      S (0.17)      C (6.20)      L (0.36)
+Discus                         = (1.00)      S (0.08)             S             S             C             C
+Ellipsoid                      C (1.62)      S (0.66)      S (0.58)      L (3.25)      C (2.78)      L (0.20)
+Doppelsumme                    C (5.48)      S (0.55)      L (1.36)      L (2.23)      C (4.02)      L (0.25)
+-- gedreht --
+Bent-Cigar (gedreht)           = (1.00)      S (0.10)      S (0.16)      S (0.17)      C (6.32)      L (0.62)
+Discus (gedreht)                      C             C             -             -             C             C
+Ellipsoid (gedreht)                   C             C             L             L      C (2.70)      L (0.27)
+
+Wirkung der Drehung: ERT gedreht / ungedreht (deutlich ab Faktor 1.25)
+  Bent-Cigar   CMA-ES        1.00
+  Bent-Cigar   DLR Standard  1.01
+  Bent-Cigar   LM-MA-ES      1.02
+  Discus       CMA-ES        0.99
+  Discus       DLR Standard  nur ungedreht geloest  deutlich
+  Discus       LM-MA-ES      in keiner Fassung geloest
+  Ellipsoid    CMA-ES        1.01
+  Ellipsoid    DLR Standard  nur ungedreht geloest  deutlich
+  Ellipsoid    LM-MA-ES      0.98
+
+UNVOLLSTAENDIG, vorlaeufig: [('Rosenbrock', 'C')]
