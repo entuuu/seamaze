@@ -286,7 +286,7 @@ $\beta = 0{,}5;\ 0{,}75;\ 1$, bei vollem Rang 1 `[numerical]`
 | `analysis/analyze_L.py`, `analyze_L3.py`, `analyze_D.py` | Tabellen und Bilder |
 | `results/<stufe>/` | Tabellen, Bilder, Task-Listen |
 | `results/logs/` | Lauf-Logs |
-| `csv_data/` | Rohdaten (git-ignoriert, nur auf dem Ryzen-PC) |
+| `csv_data/` | Ergebnis je Lauf (getrackt); Verläufe in `traces/` git-ignoriert, nur auf dem Ryzen-PC |
 
 ## Nachtrag: Woher kommt der Gewinn? (Stufe L4, 06.12.2026)
 

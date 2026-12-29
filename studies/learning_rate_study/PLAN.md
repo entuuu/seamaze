@@ -99,7 +99,7 @@ studies/learning_rate_study/
   analysis/analyze_L.py    Tabellen und Plots
   results/L0, results/L1   Tabellen, Plots, Task-Manifeste (getrackt)
   results/logs/            Logs (getrackt)
-  csv_data/                Rohdaten und Verläufe (git-ignoriert)
+  csv_data/                Ergebnis je Lauf (getrackt), Verläufe (git-ignoriert)
 ```
 
 - `study_lr.py` hängt `variants/` an `sys.path`. Damit findet
@@ -112,8 +112,8 @@ studies/learning_rate_study/
   fest nach `../parameter_study/csv_data/`. Der Runner ruft es deshalb mit
   `trace=True` (nur Seed 0) auf und schreibt die Zeilen selbst nach
   `csv_data/results/traces/<stufe>/`.
-- `.gitignore` braucht eine Zeile `studies/learning_rate_study/csv_data/`,
-  dazu Ausnahmen für `results/logs/*.log` wie bei der Parameterstudie.
+- `.gitignore` braucht eine Zeile
+  `studies/learning_rate_study/csv_data/**/traces/`, dazu Ausnahmen für `results/logs/*.log` wie bei der Parameterstudie.
 - Einstellungen wie in Stufe A (`../parameter_study/PLAN.md`, §3):
   $n = 100$, Ziel $10^{-8}$, Budget $3\cdot10^4 n$, $\sigma_0 = 0{,}3\times$
   Breite, $\lambda = 17$, `tolerance=0`, `sigma_threshold=1e-14`, Seeds 0–4,

@@ -1,0 +1,4 @@
+group,label,function,n,seed,pop,s0,sigma0,success,f_best,iterations,evals,budget,final_rank,mean_rank,max_rank,mean_interval,final_sigma,wall_time,time_per_iter_ms,stop,lr_factor
+L2c,CMA-ES korr. | lam=21 | s0=0.3 | int=1 | stop=rel | lr=16,Ellipsoid,300,1,21,0.3,3.0,1,9.995332678354293e-09,247472,5196912,9000000,300,300.0,300,1.0,0.034380321903668,5107.952215899946,20.640525861107303,FITNESS_BELOW_THRESH,16.0
+L2c,CMA-ES korr. | lam=21 | s0=0.3 | int=1 | stop=rel | lr=16,Ellipsoid,300,2,21,0.3,3.0,1,9.99926187717846e-09,252333,5298993,9000000,300,300.0,300,1.0,0.029036876950026817,5163.160430999938,20.461693203029085,FITNESS_BELOW_THRESH,16.0
+L2c,CMA-ES korr. | lam=21 | s0=0.3 | int=1 | stop=rel | lr=16,Ellipsoid,300,0,21,0.3,3.0,1,9.99935944485117e-09,252176,5295696,9000000,300,300.0,300,1.0,0.03400413041161188,5252.970047699986,20.83057090167179,FITNESS_BELOW_THRESH,16.0
